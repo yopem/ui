@@ -141,7 +141,8 @@ these default source prefixes:
 [
   "@/components/ui/",
   "@registry/components/ui/",
-  "@registry/ark/components/ui/",
+  "@registry/providers/base-ui/components/ui/",
+  "@registry/providers/ark-ui/components/ui/",
   "@yopem-ui/ui"
 ]
 ```
