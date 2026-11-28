@@ -48,6 +48,7 @@ const styles = stylex.create({
 export function Meter({
   xstyle: consumerXstyle,
   className,
+  asChild,
   children,
   "aria-label": label,
   "aria-labelledby": labelledBy,
@@ -58,27 +59,36 @@ export function Meter({
 
   return (
     <MeterPrimitive.Root
+      asChild={asChild}
+      aria-label={asChild ? label : undefined}
+      aria-labelledby={asChild ? labelledBy : undefined}
       data-slot="meter"
       {...mergeStylexProps(stylexProps(className, styles.root, xstyle), props)}
     >
-      <MeterPrimitive.Context>
-        {(state) => (
-          <meter
-            {...stylex.props(styles.native)}
-            aria-label={label}
-            aria-labelledby={
-              labelledBy ?? (label ? undefined : state.getLabelProps().id)
-            }
-            min={state.min}
-            max={state.max}
-            value={state.value ?? state.min}
-          />
-        )}
-      </MeterPrimitive.Context>
-      {children ?? (
-        <MeterTrack>
-          <MeterIndicator />
-        </MeterTrack>
+      {asChild ? (
+        children
+      ) : (
+        <>
+          <MeterPrimitive.Context>
+            {(state) => (
+              <meter
+                {...stylex.props(styles.native)}
+                aria-label={label}
+                aria-labelledby={
+                  labelledBy ?? (label ? undefined : state.getLabelProps().id)
+                }
+                min={state.min}
+                max={state.max}
+                value={state.value ?? state.min}
+              />
+            )}
+          </MeterPrimitive.Context>
+          {children ?? (
+            <MeterTrack>
+              <MeterIndicator />
+            </MeterTrack>
+          )}
+        </>
       )}
     </MeterPrimitive.Root>
   )

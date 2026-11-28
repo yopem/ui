@@ -76,6 +76,7 @@ const styles = stylex.create({
 export function ScrollArea({
   xstyle: consumerXstyle,
   className,
+  asChild,
   children,
   scrollFade = false,
   scrollbarGutter = false,
@@ -85,7 +86,7 @@ export function ScrollArea({
   "aria-label": ariaLabel,
   ...restProps
 }: StyleXComponentProps<
-  Omit<ScrollAreaPrimitive.RootProps, "asChild">,
+  ScrollAreaPrimitive.RootProps,
   {
     scrollFade?: boolean
     scrollbarGutter?: boolean
@@ -101,35 +102,43 @@ export function ScrollArea({
 
   return (
     <ScrollAreaPrimitive.Root
+      asChild={asChild}
+      aria-label={asChild ? ariaLabel : undefined}
       {...mergeStylexProps(stylexProps(className, styles.root, xstyle), props)}
     >
-      <ScrollAreaPrimitive.Viewport
-        {...stylex.props(
-          styles.viewport,
-          overscrollContain && styles.overscrollContain,
-          scrollFade && styles.scrollFade,
-          scrollbarGutter && styles.scrollbarGutter,
-        )}
-        aria-label={label}
-        data-slot="scroll-area-viewport"
-        // Base UI sets role="presentation"; a labeled scroll viewport needs a non-landmark role.
-        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
-        role="group"
-        tabIndex={0}
-      >
-        <ScrollAreaPrimitive.Content
-          {...stylex.props(
-            fill && styles.fill,
-            !clampContentMinWidth && styles.intrinsicContentMinWidth,
-          )}
-          data-slot="scroll-area-content"
-        >
-          {children}
-        </ScrollAreaPrimitive.Content>
-      </ScrollAreaPrimitive.Viewport>
-      <ScrollBar orientation="vertical" />
-      <ScrollBar orientation="horizontal" />
-      <ScrollAreaPrimitive.Corner data-slot="scroll-area-corner" />
+      {asChild ? (
+        children
+      ) : (
+        <>
+          <ScrollAreaPrimitive.Viewport
+            {...stylex.props(
+              styles.viewport,
+              overscrollContain && styles.overscrollContain,
+              scrollFade && styles.scrollFade,
+              scrollbarGutter && styles.scrollbarGutter,
+            )}
+            aria-label={label}
+            data-slot="scroll-area-viewport"
+            // Base UI sets role="presentation"; a labeled scroll viewport needs a non-landmark role.
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
+            role="group"
+            tabIndex={0}
+          >
+            <ScrollAreaPrimitive.Content
+              {...stylex.props(
+                fill && styles.fill,
+                !clampContentMinWidth && styles.intrinsicContentMinWidth,
+              )}
+              data-slot="scroll-area-content"
+            >
+              {children}
+            </ScrollAreaPrimitive.Content>
+          </ScrollAreaPrimitive.Viewport>
+          <ScrollBar orientation="vertical" />
+          <ScrollBar orientation="horizontal" />
+          <ScrollAreaPrimitive.Corner data-slot="scroll-area-corner" />
+        </>
+      )}
     </ScrollAreaPrimitive.Root>
   )
 }
@@ -138,8 +147,9 @@ export function ScrollBar({
   xstyle: consumerXstyle,
   className,
   orientation = "vertical",
+  children,
   ...restProps
-}: StyleXComponentProps<Omit<ScrollAreaPrimitive.ScrollbarProps, "asChild">>) {
+}: StyleXComponentProps<ScrollAreaPrimitive.ScrollbarProps>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -152,10 +162,12 @@ export function ScrollBar({
         props,
       )}
     >
-      <ScrollAreaPrimitive.Thumb
-        {...stylex.props(styles.thumb)}
-        data-slot="scroll-area-thumb"
-      />
+      {children ?? (
+        <ScrollAreaPrimitive.Thumb
+          {...stylex.props(styles.thumb)}
+          data-slot="scroll-area-thumb"
+        />
+      )}
     </ScrollAreaPrimitive.Scrollbar>
   )
 }
