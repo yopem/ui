@@ -61,15 +61,17 @@ test("select providers, navigate the Ark catalog, and reload a component", async
 test("expose Ark installation, Markdown API, and catalog discovery", async ({
   request,
 }) => {
-  const [catalog, checkbox, sitemap, llms, registry] = await Promise.all([
-    request.get("/components/ark-ui.md"),
-    request.get("/components/ark-ui/checkbox.md"),
-    request.get("/sitemap.xml"),
-    request.get("/llms.txt"),
-    request.get("/r/ark-ui/registry.json"),
-  ])
+  const [catalog, checkbox, sitemap, llms, registry, sidebar] =
+    await Promise.all([
+      request.get("/components/ark-ui.md"),
+      request.get("/components/ark-ui/checkbox.md"),
+      request.get("/sitemap.xml"),
+      request.get("/llms.txt"),
+      request.get("/r/ark-ui/registry.json"),
+      request.get("/components/ark-ui/sidebar.md"),
+    ])
 
-  for (const response of [catalog, checkbox, sitemap, llms, registry])
+  for (const response of [catalog, checkbox, sitemap, llms, registry, sidebar])
     expect(response.ok()).toBe(true)
   expect(checkbox.headers()["content-type"]).toContain("text/markdown")
 
@@ -86,7 +88,9 @@ test("expose Ark installation, Markdown API, and catalog discovery", async ({
   expect(source).toContain("--provider ark-ui")
   expect(source).toContain("/r/ark-ui/checkbox.json")
   expect(source).toMatch(/^### Checkbox\b/m)
-  expect(source).toContain("onCheckedChange")
+  expect(source).toMatch(
+    /onCheckedChange: [^\n]*CheckboxPrimitive\.CheckedChangeDetails/,
+  )
   expect(await sitemap.text()).toContain("/components/ark-ui/checkbox</loc>")
   expect(await llms.text()).toContain("/components/ark-ui/checkbox.md")
 })
