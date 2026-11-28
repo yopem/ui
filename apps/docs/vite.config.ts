@@ -102,7 +102,7 @@ const config = defineConfig({
                   name: "shared-runtime",
                   minShareCount: 2,
                   test: (id) =>
-                    !/[\\/]src[\\/]catalog[\\/]previews[\\/]/.test(id),
+                    !/[\\/]src[\\/]catalog[\\/](?:ark-)?previews[\\/]/.test(id),
                 },
               ],
             },
@@ -113,7 +113,7 @@ const config = defineConfig({
   },
   optimizeDeps: { exclude: ["@resvg/resvg-js"] },
   resolve: { dedupe: ["react", "react-dom"], tsconfigPaths: true },
-  ssr: { noExternal: ["@base-ui/react", "@base-ui/utils"] },
+  ssr: { noExternal: ["@ark-ui/react", "@base-ui/react", "@base-ui/utils"] },
   plugins: [
     devtools({ injectSource: { enabled: false } }),
     babel({ plugins: stylexPlugins }),
@@ -123,7 +123,7 @@ const config = defineConfig({
         server.middlewares.use((request, _response, next) => {
           if (
             request.method === "GET" &&
-            /^\/(?:components(?:\/[^/?]+)?|docs\/[^/?]+|index)\.md(?:\?|$)/.test(
+            /^\/(?:components(?:\/ark-ui)?(?:\/[^/?]+)?|docs\/[^/?]+|index)\.md(?:\?|$)/.test(
               request.url ?? "",
             )
           )
@@ -152,6 +152,12 @@ const config = defineConfig({
           "/",
           "/404",
           "/components.md",
+          "/components/ark-ui",
+          "/components/ark-ui.md",
+          "/components/ark-ui/label",
+          "/components/ark-ui/label.md",
+          "/components/ark-ui/sidebar",
+          "/components/ark-ui/sidebar.md",
           "/components/label.md",
           "/components/sidebar.md",
           "/index.md",
@@ -163,7 +169,12 @@ const config = defineConfig({
             .flatMap((name) => {
               const slug = name.replace(/\.tsx$/, "")
 
-              return [`/components/${slug}`, `/components/${slug}.md`]
+              return [
+                `/components/${slug}`,
+                `/components/${slug}.md`,
+                `/components/ark-ui/${slug}`,
+                `/components/ark-ui/${slug}.md`,
+              ]
             }),
           ...readdirSync(resolve(import.meta.dirname, "src/routes/docs"))
             .filter(
