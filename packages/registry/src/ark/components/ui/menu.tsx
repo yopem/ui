@@ -24,6 +24,7 @@ export const menuSlotStyles = stylex.create({
 const styles = stylex.create({
   positioner: { zIndex: 50 },
   popup: {
+    "[hidden]": { display: "none" },
     backgroundClip: "padding-box",
     backgroundColor: tokens["--popover"],
     borderRadius: tokens["--radius"],

@@ -1,13 +1,16 @@
 import { expect, test } from "@playwright/test"
 
+import { openPreview } from "./helpers"
+
 test("Ark menu positions its default popup in the viewport", async ({
   page,
 }) => {
-  await page.goto("/components/ark-ui/group")
+  await openPreview(page, "ark-ui/group")
   const trigger = page.getByRole("button", { name: "Menu", exact: true })
+  const archive = page.getByRole("menuitem", { name: "Archive", exact: true })
+  await expect(archive).toBeHidden()
   await trigger.click()
 
-  const archive = page.getByRole("menuitem", { name: "Archive", exact: true })
   await expect(archive).toBeInViewport()
   await archive.click()
   await expect(archive).toBeHidden()
@@ -17,11 +20,12 @@ test("Ark menu positions its default popup in the viewport", async ({
 test("Ark context menu slots checkbox and submenu content into consumer elements", async ({
   page,
 }) => {
-  await page.goto("/components/ark-ui/context-menu")
+  await openPreview(page, "ark-ui/context-menu")
   const trigger = page.getByText("Right-click a field note", { exact: true })
-  await trigger.click({ button: "right" })
-
   const pin = page.getByRole("menuitemcheckbox", { name: "Pin note" })
+  await expect(pin).toBeHidden()
+  await trigger.click({ button: "right" })
+  await expect(pin).toBeInViewport()
   await expect(pin).toHaveAttribute("data-slot", "context-menu-checkbox-item")
   await expect(pin).toHaveAttribute("data-preview-option", "pin")
   await expect(pin).not.toBeChecked()

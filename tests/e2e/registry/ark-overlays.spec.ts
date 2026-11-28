@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test"
 
+import { openPreview } from "./helpers"
+
 const modalPreviews = [
   {
     slug: "dialog",
@@ -20,7 +22,7 @@ for (const { slug, triggerName, title, field } of modalPreviews) {
   test(`Ark ${slug} names its modal and returns focus after dismissal`, async ({
     page,
   }) => {
-    await page.goto(`/components/ark-ui/${slug}`)
+    await openPreview(page, `ark-ui/${slug}`)
     const trigger = page.getByRole("button", { name: triggerName, exact: true })
     const dialog = page.getByRole("dialog", { name: title })
     await expect(dialog).toBeHidden()
@@ -51,7 +53,7 @@ for (const { slug, triggerName, title, field } of modalPreviews) {
 test("Ark drawer follows a drag and closes when released past its edge", async ({
   page,
 }) => {
-  await page.goto("/components/ark-ui/drawer")
+  await openPreview(page, "ark-ui/drawer")
   const trigger = page.getByRole("button", { name: "Open drawer" })
   await trigger.click()
   const drawer = page.getByRole("dialog", { name: "Station updates" })
@@ -79,7 +81,7 @@ test("Ark drawer follows a drag and closes when released past its edge", async (
 test("Ark alert dialog keeps focus on a safe action and ignores outside pointers", async ({
   page,
 }) => {
-  await page.goto("/components/ark-ui/alert-dialog")
+  await openPreview(page, "ark-ui/alert-dialog")
 
   const trigger = page.getByRole("button", {
     name: "Delete field note",
@@ -112,7 +114,7 @@ test("Ark alert dialog keeps focus on a safe action and ignores outside pointers
 test("Ark popover focuses its form and restores focus on Escape", async ({
   page,
 }) => {
-  await page.goto("/components/ark-ui/popover")
+  await openPreview(page, "ark-ui/popover")
   const trigger = page.getByRole("button", { name: "Open Popover" })
   await trigger.click()
 
@@ -133,7 +135,7 @@ test("Ark popover focuses its form and restores focus on Escape", async ({
 test("Ark preview card stays open when the pointer enters its content", async ({
   page,
 }) => {
-  await page.goto("/components/ark-ui/preview-card")
+  await openPreview(page, "ark-ui/preview-card")
   const trigger = page.getByRole("button", { name: "Willow Creek field notes" })
   const card = page.locator('[data-slot="preview-card-content"]')
   await expect(card).toBeHidden()
@@ -151,7 +153,7 @@ test("Ark preview card stays open when the pointer enters its content", async ({
 test("Ark tooltip describes its trigger on keyboard focus and closes on Escape", async ({
   page,
 }) => {
-  await page.goto("/components/ark-ui/tooltip")
+  await openPreview(page, "ark-ui/tooltip")
   const trigger = page.getByRole("button", { name: "Hover me" })
   await trigger.focus()
   await page.keyboard.press("Shift+Tab")
