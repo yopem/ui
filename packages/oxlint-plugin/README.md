@@ -26,7 +26,10 @@ The `yopem-ui/prefer-layout-primitives` rule checks native layout and text
 elements. Use Box for wrappers. Use `Box render={<section />}` or another
 semantic tag for landmarks and lists. Use Text for paragraphs and Blockquote for
 quotations. Use Em for emphasis and Mark for marked text. Use
-`Heading render={<h1 />}` through `render={<h6 />}` for headings.
+`Heading render={<h1 />}` through `render={<h6 />}` for headings with Base UI.
+For Ark UI React components that support `asChild`, pass one element child. For
+example, use `<Box asChild><section /></Box>`. The rule permits that host but
+still checks its contents.
 
 Choose layout components for the required layout, not through a CSS heuristic.
 Available components include Flex, Stack, HStack, VStack, Grid, Center,
@@ -53,7 +56,10 @@ native semantics, events, and ref types. See the
 
 Default component detection includes all public StyleX components except Link.
 This includes AspectRatio, Container, List, ListItem, Pre, Strong, and
-Figcaption.
+Figcaption. The rules use the same names for Base UI and Ark UI React copies.
+They also recognize the registry Ark source prefix
+`@registry/ark/components/ui/`. They do not apply Yopem styling contracts to
+direct `@ark-ui/react` imports.
 
 `no-restyle` resolves local styles through arrays, conditional expressions,
 logical results, and static string bracket access. It does not check dynamic

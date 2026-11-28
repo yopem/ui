@@ -15,6 +15,10 @@ Read the project's Oxlint configuration, package scripts, installed component
 paths, and plugin version. Preserve unrelated rules and explicit settings. Check
 the installed plugin before using options from newer documentation.
 
+Read `provider` in `ui.json`. A missing value selects `base-ui`. Ark UI React
+uses `ark-ui`. Use the same lint rules for both providers. Check the copied
+component props before you apply a lint recommendation.
+
 The plugin namespace is `yopem-ui`. Registration alone enables no rules. The
 recommended preset contains four error rules:
 
@@ -108,10 +112,15 @@ Use Pre for generic preformatted content. Preserve native props and refs.
 Codeblock adds a wrapper and toolbar; it cannot replace every native pre ref.
 
 The rule checks supported native tags regardless of styling or props. Native
-markup inside `render` is permitted. Native controls, tables, SVG, metadata,
-anchors, `strong`, and inline `code` are not default replacement targets.
-Component guidance also recommends List, ListItem, Strong, and Figcaption. These
-recommendations do not expand the rule's supported native tags.
+markup inside `render` is permitted. For Ark components that support `asChild`,
+pass one element child, for example `<Box asChild><section /></Box>`. The rule
+permits that host element. It still checks the host's contents. It also checks
+native tags when `asChild` is false or the slot has multiple children.
+
+Native controls, tables, SVG, metadata, anchors, `strong`, and inline `code` are
+not default replacement targets. Component guidance also recommends List,
+ListItem, Strong, and Figcaption. These recommendations do not expand the rule's
+supported native tags.
 
 Use narrow file overrides for primitive implementations or non-DOM JSX
 renderers. A filename or `data-slot` does not create an automatic exemption. Do
@@ -129,12 +138,22 @@ when app usage is restricted.
 these default source prefixes:
 
 ```json
-["@/components/ui/", "@registry/components/ui/", "@yopem-ui/ui"]
+[
+  "@/components/ui/",
+  "@registry/components/ui/",
+  "@registry/ark/components/ui/",
+  "@yopem-ui/ui"
+]
 ```
 
 The last entry is a detection pattern, not a component package to install.
-Default detection includes AspectRatio, Container, List, ListItem, Strong, and
-Figcaption and Pre. Registry Link is excluded from the default component-name
+Copied Ark and Base UI components use the same consumer paths and styling
+policies. Direct imports from `@ark-ui/react` and its subpaths are not Yopem
+components. Use `stylex.props` for these upstream components, not Yopem's
+`xstyle` prop.
+
+Default detection includes AspectRatio, Container, List, ListItem, Strong,
+Figcaption, and Pre. Registry Link is excluded from the default component-name
 set.
 
 For custom aliases or shared packages, set `componentSources` on both rules. The
