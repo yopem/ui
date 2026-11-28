@@ -65,6 +65,7 @@ test("Ark toolbar follows vertical orientation and inherited RTL direction", asy
   const grid = vertical.getByRole("button", { name: "Grid view" })
 
   await expect(vertical).toHaveAttribute("aria-orientation", "vertical")
+  await expect(grid).toHaveJSProperty("tabIndex", -1)
   await list.focus()
   await page.keyboard.press("ArrowRight")
   await expect(list).toBeFocused()
