@@ -14,7 +14,19 @@ description: >-
 
 Read `provider` in `ui.json`. A missing value selects `base-ui`. For Ark UI
 React, use `ark-ui`. Check the copied source before using a prop or callback.
-Base UI and Ark UI do not use the same part names or event signatures.
+Base UI and Ark UI do not use the same part names or event signatures. The
+`render` examples below apply to Base UI. Do not pass `render` to Ark
+components. For Ark composition, pass `asChild` and one child element to a part
+that supports it:
+
+```tsx
+<DialogTrigger asChild>
+  <Button variant="outline">Open details</Button>
+</DialogTrigger>
+```
+
+The trigger props and ref go to the button. A custom child must forward both to
+its host.
 
 ## Read the project first
 

@@ -257,6 +257,7 @@ A fluid Container uses full width without a maximum width.
 
 Prefer design system primitives in application JSX, including unstyled wrappers and conditional branches.
 Preserve semantic elements, native attributes, events, and ref types.
+${provider === "ark-ui" ? "Use asChild on Ark parts that accept it. Pass one element. Forward props and refs to its host. Do not use the Base-style render prop." : "Use the render prop on Base UI parts that accept it."}
 
 - Start with Box. Its default element is div.
 - Use a semantic host, such as \`${hostExample("Box", "section")}\`.

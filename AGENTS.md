@@ -150,6 +150,8 @@ Use Base UI by default. Keep its public registry URLs and consumer imports intac
 Use `ark-ui` for the Ark UI React catalog. Keep Ark variants in
 `packages/registry/src/ark/components/ui/`. Share source when it works with both providers.
 Keep consumer paths and Yopem component names where applicable. Use Ark props and callbacks in Ark variants.
+Use Ark `asChild` with one element for part composition. Forward native props and refs to that host.
+Do not add Base UI `render` props to Ark components.
 Do not import Base UI from an Ark installation. Check both registries after changes to shared source.
 
 ## Component conventions
