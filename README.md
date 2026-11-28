@@ -37,7 +37,13 @@ For Ark UI React, select the provider during setup:
 bunx --bun @yopem-ui/cli init --provider ark-ui
 ```
 
-In `ui.json`, set `"provider": "ark-ui"` before you install components. Existing
+Alternatively, create `ui.json` before the first init command:
+
+```json
+{ "version": 1, "provider": "ark-ui", "files": {} }
+```
+
+Run init without the provider flag. Do not replace an existing manifest with this example. Existing
 projects without a provider use Base UI. Ark components use Ark props and
 callbacks. Do not mix examples from different providers.
 
