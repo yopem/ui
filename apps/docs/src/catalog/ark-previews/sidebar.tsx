@@ -28,8 +28,10 @@ export function Preview() {
           </SidebarMenu>
         </SidebarContent>
       </Sidebar>
-      <SidebarInset xstyle={styles.inset}>
-        <SidebarTrigger />
+      <SidebarInset asChild xstyle={styles.inset}>
+        <section aria-label="Station workspace">
+          <SidebarTrigger />
+        </section>
       </SidebarInset>
     </SidebarProvider>
   )

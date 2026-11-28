@@ -857,12 +857,12 @@ export function SidebarInset({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<ComponentProps<"main">>) {
+}: StyleXComponentProps<ComponentProps<typeof ark.main>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
   return (
-    <main
+    <ark.main
       data-slot="sidebar-inset"
       {...mergeStylexProps(stylexProps(className, styles.inset, xstyle), props)}
     />
