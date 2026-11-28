@@ -43,9 +43,9 @@ Alternatively, create `ui.json` before the first init command:
 { "version": 1, "provider": "ark-ui", "files": {} }
 ```
 
-Run init without the provider flag. Do not replace an existing manifest with this example. Existing
-projects without a provider use Base UI. Ark components use Ark props and
-callbacks. Do not mix examples from different providers.
+Run init without the provider flag. Do not replace an existing manifest with
+this example. Existing projects without a provider use Base UI. Ark components
+use Ark props and callbacks. Do not mix examples from different providers.
 
 Use `--dry-run` with `init`, `add`, or `update` to validate and preview changes.
 A dry run does not write files or run a package manager. The init preview lists
