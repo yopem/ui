@@ -119,8 +119,12 @@ for (const framework of ["vite", "next", "astro"] as const) {
           entry.files.includes("design/widgets/**/*.{tsx,jsx}"),
         ),
       ).toBe(true)
-      expect(lint.rules["yopem-ui/no-restyle"][1].componentSources).toContain(
-        "@/../design/widgets/",
+      expect(lint.rules["yopem-ui/no-restyle"][1].componentSources).toEqual(
+        expect.arrayContaining([
+          "@/../design/widgets/",
+          "@registry/providers/base-ui/components/ui/",
+          "@registry/providers/ark-ui/components/ui/",
+        ]),
       )
       expect(readFileSync(join(root, "AGENTS.md"), "utf8")).toContain(
         "@/../design/widgets/<name>",

@@ -1532,6 +1532,8 @@ function lintConfig(content: string, uiPath: string, componentSource: string) {
       const sources = options.componentSources ?? [
         "@/components/ui/",
         "@registry/components/ui/",
+        "@registry/providers/base-ui/components/ui/",
+        "@registry/providers/ark-ui/components/ui/",
         "@yopem-ui/ui",
       ]
 
