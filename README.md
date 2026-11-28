@@ -1,8 +1,8 @@
 # Yopem UI
 
-Yopem UI provides source-owned React components with StyleX and Base UI. Copy
-components into your app. The first release does not publish a component
-package.
+Yopem UI provides source-owned React components with StyleX. Base UI is the
+default primitive provider. Copy components into your app. The first release
+does not publish a component package.
 
 ## Install source
 
@@ -30,6 +30,16 @@ conflicts with required settings.
 Interactive init offers optional custom folders for components, hooks, styles,
 and themes. The CLI saves choices in `ui.json` for later add and update
 commands.
+
+For Ark UI React, select the provider during setup:
+
+```sh
+bunx --bun @yopem-ui/cli init --provider ark-ui
+```
+
+In `ui.json`, set `"provider": "ark-ui"` before you install components. Existing
+projects without a provider use Base UI. Ark components use Ark props and
+callbacks. Do not mix examples from different providers.
 
 Use `--dry-run` with `init`, `add`, or `update` to validate and preview changes.
 A dry run does not write files or run a package manager. The init preview lists

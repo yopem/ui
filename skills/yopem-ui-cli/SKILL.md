@@ -10,6 +10,12 @@ description: >-
 
 # Yopem UI CLI
 
+## Primitive provider
+
+Read `provider` in `ui.json`. A missing value selects `base-ui`. For Ark UI
+React, use `ark-ui`. Check the copied source before using a prop or callback.
+Base UI and Ark UI do not use the same part names or event signatures.
+
 ## Inspect before running commands
 
 Read the project's instructions, `package.json`, lockfile, TypeScript settings,
