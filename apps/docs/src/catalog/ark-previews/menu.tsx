@@ -11,11 +11,13 @@ import {
 } from "@registry/ark/components/ui/menu"
 import { useState } from "react"
 
+const positioning = { placement: "bottom-start", strategy: "fixed" } as const
+
 export function Preview() {
   const [pinned, setPinned] = useState(false)
 
   return (
-    <Menu>
+    <Menu lazyMount positioning={positioning}>
       <MenuTrigger asChild>
         <Button variant="outline">Field recording actions</Button>
       </MenuTrigger>
