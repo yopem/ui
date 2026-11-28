@@ -10,7 +10,8 @@ import { dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { z } from "zod"
 
-import { componentDocs } from "./docs"
+import { componentDocs, createComponentDocs } from "./docs"
+import { compactDocs, extractDocs } from "./docs-extract"
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 
@@ -31,11 +32,18 @@ async function writeJson<Value>(path: string, value: Value) {
   await writeFile(path, `${JSON.stringify(value, null, 2)}\n`)
 }
 
-async function buildItem(sourceItem: SourceItem) {
+async function buildItem(sourceItem: SourceItem, ark = false) {
   const files = await Promise.all(
     sourceItem.files.map(async (file) => {
+      const source = await readFile(resolve(root, "src", file.path), "utf8")
+      const variant = resolve(root, "src/ark", file.path)
+
       const content = rewriteImports(
-        await readFile(resolve(root, "src", file.path), "utf8"),
+        ark &&
+          (source.includes("@base-ui/react") ||
+            (await Bun.file(variant).exists()))
+          ? await readFile(variant, "utf8")
+          : source,
       )
 
       return { ...file, content, integrity: integrity(content) }
@@ -44,6 +52,16 @@ async function buildItem(sourceItem: SourceItem) {
 
   return registryItemSchema.parse({
     ...sourceItem,
+    dependencies: ark
+      ? [
+          ...sourceItem.dependencies.filter(
+            (dependency) => !dependency.startsWith("@base-ui/react"),
+          ),
+          ...(files.some(({ content }) => content.includes("@ark-ui/react"))
+            ? ["@ark-ui/react@^5.40.1"]
+            : []),
+        ]
+      : sourceItem.dependencies,
     $schema: `${schemaBase}/registry-item.json`,
     files,
     registryVersion: version,
@@ -53,44 +71,95 @@ async function buildItem(sourceItem: SourceItem) {
 
 await rm(dist, { force: true, recursive: true })
 
-const items = await Promise.all(sourceItems.map(buildItem))
+const items = await Promise.all(sourceItems.map((item) => buildItem(item)))
 
 const brandLogo = await buildItem(brandLogoItem)
 
 await writeJson(resolve(dist, "private/r", `${brandLogo.name}.json`), brandLogo)
 
-for (const item of items) {
-  await writeJson(resolve(dist, "r", `${item.name}.json`), item)
-  await writeJson(resolve(dist, "r", version, `${item.name}.json`), item)
+async function publish(
+  items: Awaited<ReturnType<typeof buildItem>>[],
+  provider: string,
+) {
+  for (const item of items) {
+    await writeJson(resolve(dist, "r", provider, `${item.name}.json`), item)
+    await writeJson(
+      resolve(dist, "r", version, provider, `${item.name}.json`),
+      item,
+    )
+  }
+
+  const registry = registrySchema.parse({
+    $schema: `${schemaBase}/registry.json`,
+    homepage: "https://ui.yopem.com",
+    items: items.map(
+      ({ $schema: _, registryVersion: __, schemaVersion: ___, ...item }) => ({
+        ...item,
+        files: item.files.map(({ content: ____, ...file }) => file),
+      }),
+    ),
+    name: "yopem-ui",
+    schemaVersion: 1,
+    version,
+  })
+
+  await writeJson(resolve(dist, "r", provider, "registry.json"), registry)
+
+  if (provider)
+    await writeJson(
+      resolve(dist, "r", version, provider, "registry.json"),
+      registry,
+    )
 }
 
-const registry = registrySchema.parse({
-  $schema: `${schemaBase}/registry.json`,
-  homepage: "https://ui.yopem.com",
-  items: items.map(
-    ({ $schema: _, registryVersion: __, schemaVersion: ___, ...item }) => ({
-      ...item,
-      files: item.files.map(({ content: ____, ...file }) => file),
-    }),
-  ),
-  name: "yopem-ui",
-  schemaVersion: 1,
-  version,
-})
+await publish(items, "")
 
-for (const doc of componentDocs) {
-  await writeJson(resolve(dist, "r/docs", `${doc.name}.json`), doc)
-}
-
-await writeJson(
-  resolve(dist, "r", "docs.json"),
-  componentDocs.map(({ parts: _, ...doc }) => ({
-    ...doc,
-    apiUrl: `/r/docs/${doc.name}.json`,
-  })),
+const arkItems = await Promise.all(
+  sourceItems.map((item) => buildItem(item, true)),
 )
 
-await writeJson(resolve(dist, "r", "registry.json"), registry)
+const arkDocs = createComponentDocs(
+  compactDocs(extractDocs(true)),
+  arkItems,
+  true,
+)
+
+const docsByName = new Map(arkDocs.map((doc) => [doc.name, doc]))
+
+for (const item of arkItems) {
+  const doc = docsByName.get(item.name)
+
+  if (item.docs && doc)
+    item.docs = {
+      usage: doc.usage,
+      api: doc.parts
+        .map(({ name }) => name)
+        .filter((name) => !name.includes(".")),
+    }
+}
+
+await publish(arkItems, "ark-ui")
+
+async function publishDocs(docs: typeof componentDocs, provider: string) {
+  for (const doc of docs) {
+    await writeJson(
+      resolve(dist, "r", provider, "docs", `${doc.name}.json`),
+      doc,
+    )
+  }
+
+  await writeJson(
+    resolve(dist, "r", provider, "docs.json"),
+    docs.map(({ parts: _, ...doc }) => ({
+      ...doc,
+      apiUrl: `/r/${provider ? `${provider}/` : ""}docs/${doc.name}.json`,
+    })),
+  )
+}
+
+await publishDocs(componentDocs, "")
+
+await publishDocs(arkDocs, "ark-ui")
 
 await writeJson(
   resolve(dist, "schema", "registry.json"),

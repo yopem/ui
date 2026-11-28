@@ -7,7 +7,13 @@ import { sourceItems } from "./items/index"
 
 const root = dirname(fileURLToPath(import.meta.url))
 
-export function extractDocs() {
+export function extractDocs(ark = false) {
+  function sourcePath(path: string) {
+    const variant = resolve(root, "ark", path)
+
+    return ark && ts.sys.fileExists(variant) ? variant : resolve(root, path)
+  }
+
   const configPath = resolve(root, "../tsconfig.json")
   const config = ts.readConfigFile(configPath, (path) => ts.sys.readFile(path))
 
@@ -35,8 +41,17 @@ export function extractDocs() {
   const files = sourceItems.flatMap((item) =>
     item.files
       .filter((file) => /\.tsx?$/.test(file.path))
-      .map((file) => resolve(root, file.path)),
+      .map((file) => sourcePath(file.path)),
   )
+
+  if (ark)
+    parsed.options.paths = {
+      ...parsed.options.paths,
+      "@registry/components/ui/*": [
+        resolve(root, "ark/components/ui/*"),
+        resolve(root, "components/ui/*"),
+      ],
+    }
 
   const program = ts.createProgram([...new Set(files)], parsed.options)
   const diagnostics = ts.getPreEmitDiagnostics(program)
@@ -461,7 +476,7 @@ export function extractDocs() {
     parts: item.files
       .filter((file) => /\.tsx?$/.test(file.path))
       .flatMap((file) => {
-        const source = program.getSourceFile(resolve(root, file.path))
+        const source = program.getSourceFile(sourcePath(file.path))
         const symbol = source && checker.getSymbolAtLocation(source)
 
         if (!symbol) throw new Error(`Cannot extract ${file.path}`)
