@@ -375,7 +375,7 @@ export function GroupText({
     "data-slot": "group-text",
   }
 
-  return <ark.div asChild={asChild} {...{ ...defaultProps, ...props }} />
+  return <ark.div asChild={asChild} {...defaultProps} {...props} />
 }
 
 export function GroupSeparator({

@@ -271,5 +271,5 @@ export function Badge({
     "data-variant": variant ?? "default",
   }
 
-  return <ark.span asChild={asChild} {...{ ...defaultProps, ...props }} />
+  return <ark.span asChild={asChild} {...defaultProps} {...props} />
 }

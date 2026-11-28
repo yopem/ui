@@ -184,7 +184,7 @@ export function Card({
     "data-slot": "card",
   }
 
-  return <ark.div asChild={asChild} {...{ ...defaultProps, ...props }} />
+  return <ark.div asChild={asChild} {...defaultProps} {...props} />
 }
 
 export function CardFrame({
@@ -201,7 +201,7 @@ export function CardFrame({
     "data-slot": "card-frame",
   }
 
-  return <ark.div asChild={asChild} {...{ ...defaultProps, ...props }} />
+  return <ark.div asChild={asChild} {...defaultProps} {...props} />
 }
 
 export function CardFrameHeader({
@@ -218,7 +218,7 @@ export function CardFrameHeader({
     "data-slot": "card-frame-header",
   }
 
-  return <ark.div asChild={asChild} {...{ ...defaultProps, ...props }} />
+  return <ark.div asChild={asChild} {...defaultProps} {...props} />
 }
 
 export function CardFrameTitle({
@@ -235,7 +235,7 @@ export function CardFrameTitle({
     "data-slot": "card-frame-title",
   }
 
-  return <ark.div asChild={asChild} {...{ ...defaultProps, ...props }} />
+  return <ark.div asChild={asChild} {...defaultProps} {...props} />
 }
 
 export function CardFrameDescription({
@@ -252,7 +252,7 @@ export function CardFrameDescription({
     "data-slot": "card-frame-description",
   }
 
-  return <ark.div asChild={asChild} {...{ ...defaultProps, ...props }} />
+  return <ark.div asChild={asChild} {...defaultProps} {...props} />
 }
 
 export function CardFrameAction({
@@ -269,7 +269,7 @@ export function CardFrameAction({
     "data-slot": "card-frame-action",
   }
 
-  return <ark.div asChild={asChild} {...{ ...defaultProps, ...props }} />
+  return <ark.div asChild={asChild} {...defaultProps} {...props} />
 }
 
 export function CardFrameFooter({
@@ -286,7 +286,7 @@ export function CardFrameFooter({
     "data-slot": "card-frame-footer",
   }
 
-  return <ark.div asChild={asChild} {...{ ...defaultProps, ...props }} />
+  return <ark.div asChild={asChild} {...defaultProps} {...props} />
 }
 
 export function CardHeader({
@@ -313,7 +313,7 @@ export function CardHeader({
     "data-separator": separator ? "" : undefined,
   }
 
-  return <ark.div asChild={asChild} {...{ ...defaultProps, ...props }} />
+  return <ark.div asChild={asChild} {...defaultProps} {...props} />
 }
 
 export function CardTitle({
@@ -330,7 +330,7 @@ export function CardTitle({
     "data-slot": "card-title",
   }
 
-  return <ark.div asChild={asChild} {...{ ...defaultProps, ...props }} />
+  return <ark.div asChild={asChild} {...defaultProps} {...props} />
 }
 
 export function CardDescription({
@@ -347,7 +347,7 @@ export function CardDescription({
     "data-slot": "card-description",
   }
 
-  return <ark.div asChild={asChild} {...{ ...defaultProps, ...props }} />
+  return <ark.div asChild={asChild} {...defaultProps} {...props} />
 }
 
 export function CardAction({
@@ -364,7 +364,7 @@ export function CardAction({
     "data-slot": "card-action",
   }
 
-  return <ark.div asChild={asChild} {...{ ...defaultProps, ...props }} />
+  return <ark.div asChild={asChild} {...defaultProps} {...props} />
 }
 
 export function CardPanel({
@@ -381,7 +381,7 @@ export function CardPanel({
     "data-slot": "card-panel",
   }
 
-  return <ark.div asChild={asChild} {...{ ...defaultProps, ...props }} />
+  return <ark.div asChild={asChild} {...defaultProps} {...props} />
 }
 
 export function CardFooter({
@@ -408,7 +408,7 @@ export function CardFooter({
     "data-separator": separator ? "" : undefined,
   }
 
-  return <ark.div asChild={asChild} {...{ ...defaultProps, ...props }} />
+  return <ark.div asChild={asChild} {...defaultProps} {...props} />
 }
 
 export { CardPanel as CardContent }
