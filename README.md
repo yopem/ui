@@ -45,9 +45,11 @@ Alternatively, create `ui.json` before the first init command:
 
 Run init without the provider flag. Do not replace an existing manifest with
 this example. Existing projects without a provider use Base UI. Ark components
-use Ark props and callbacks. Open the [Base UI catalog](https://ui.yopem.com/components)
-or the [Ark UI catalog](https://ui.yopem.com/components/ark-ui) for matching examples.
+use Ark props and callbacks. Open the
+[Base UI catalog](https://ui.yopem.com/components) or the
+[Ark UI catalog](https://ui.yopem.com/components/ark-ui) for matching examples.
 The docs switcher does not change your installed provider.
+Both providers install components at the same paths in your project.
 
 Use `--dry-run` with `init`, `add`, or `update` to validate and preview changes.
 A dry run does not write files or run a package manager. The init preview lists
