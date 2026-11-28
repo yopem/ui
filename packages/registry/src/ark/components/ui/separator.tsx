@@ -25,7 +25,9 @@ export function Separator({
   orientation = "horizontal",
   ...restProps
 }: StyleXComponentProps<
-  ComponentProps<typeof SeparatorPrimitive> & { orientation?: "horizontal" | "vertical" }
+  ComponentProps<typeof SeparatorPrimitive> & {
+    orientation?: "horizontal" | "vertical"
+  }
 >) {
   const props = restProps
   const xstyle = consumerXstyle
@@ -47,4 +49,3 @@ export function Separator({
     />
   )
 }
-

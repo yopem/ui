@@ -2,11 +2,11 @@
 
 import type { ButtonProps } from "@registry/ark/components/ui/button"
 
+import { Button } from "@registry/ark/components/ui/button"
 import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@registry/ark/components/ui/toggle-group"
-import { Button } from "@registry/ark/components/ui/button"
 import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { useTheme } from "@registry/theme/theme-provider"
 import { MoonIcon, SunIcon } from "lucide-react"
