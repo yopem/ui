@@ -18,12 +18,16 @@ const consumers = [
     dependency: "@ark-ui/react",
     excluded: "@base-ui/react",
     handler: "(details) => setChecked(details.checked === true)",
+    composition: "asChild",
+    unsupported: "render",
   },
   {
     provider: "base-ui",
     dependency: "@base-ui/react",
     excluded: "@ark-ui/react",
     handler: "(next, details) => { if (!details.isCanceled) setChecked(next) }",
+    composition: "render",
+    unsupported: "asChild",
   },
 ] as const
 
@@ -66,18 +70,29 @@ test("packed CLI builds Ark and legacy Base Checkbox consumers", async () => {
 
     const archives = await packPublicCli(logs, directory)
 
-    for (const { provider, dependency, excluded, handler } of consumers) {
+    for (const {
+      provider,
+      dependency,
+      excluded,
+      handler,
+      composition,
+      unsupported,
+    } of consumers) {
       const project = join(directory, provider)
       writeViteApp(
         project,
-        `import { useState } from "react"
+        `import { useState, type ComponentProps } from "react"
 import { createRoot } from "react-dom/client"
 import { Checkbox } from "@/components/ui/checkbox"
+
+type CheckboxProps = ComponentProps<typeof Checkbox>
+const compositionProp: Extract<"${composition}", keyof CheckboxProps> = "${composition}"
+const excludesOtherProvider: "${unsupported}" extends keyof CheckboxProps ? false : true = true
 
 function App() {
   const [checked, setChecked] = useState(false)
 
-  return <Checkbox aria-label="Accept terms" checked={checked} onCheckedChange={${handler}} />
+  return <Checkbox data-composition={compositionProp} data-native-contract={excludesOtherProvider} aria-label="Accept terms" checked={checked} onCheckedChange={${handler}} />
 }
 
 const container = document.getElementById("root")
