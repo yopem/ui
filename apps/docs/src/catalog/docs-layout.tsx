@@ -24,6 +24,7 @@ import { useState } from "react"
 import { DocsNavigation } from "./docs-navigation"
 import { GlobalSearch } from "./global-search"
 import { navigationPages } from "./navigation"
+import { componentPath, providerFromPath } from "./provider"
 
 const primitiveStyles = stylex.create({
   box: {
@@ -111,7 +112,12 @@ export function DocumentationLayout({
   navigation?: boolean
 }) {
   const pathname = useLocation({ select: (location) => location.pathname })
-  const pageIndex = navigationPages.findIndex((page) => page.url === pathname)
+  const provider = providerFromPath(pathname)
+
+  const pageIndex = navigationPages.findIndex(
+    (page) => componentPath(page.url, provider) === pathname,
+  )
+
   const previous = navigationPages[pageIndex - 1]
   const next = navigationPages[pageIndex + 1]
   const hydrated = useHydrated()
@@ -204,7 +210,7 @@ export function DocumentationLayout({
             >
               {previous ? (
                 <Link
-                  to={previous.url}
+                  to={componentPath(previous.url, provider)}
                   rel="prev"
                   {...stylex.props(styles.pageLink)}
                 >
@@ -215,7 +221,7 @@ export function DocumentationLayout({
               )}
               {next ? (
                 <Link
-                  to={next.url}
+                  to={componentPath(next.url, provider)}
                   rel="next"
                   {...stylex.props(styles.pageLink)}
                 >

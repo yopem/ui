@@ -21,11 +21,13 @@ import { Stack } from "@registry/components/ui/stack"
 import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { Link, useHydrated } from "@tanstack/react-router"
+import { Link, useHydrated, useLocation } from "@tanstack/react-router"
 import { staticClient } from "fumadocs-core/search/client/orama-static"
 import { SearchIcon } from "lucide-react"
 import { useRef, useState } from "react"
 import { z } from "zod"
+
+import { componentPath, providerFromPath } from "./provider"
 
 const primitiveStyles = stylex.create({
   searchDocumentation: {
@@ -115,6 +117,10 @@ type SearchResult = z.infer<typeof searchResultSchema>
 let searchClient = staticClient({ from: "/api/search.json" })
 
 export function GlobalSearch() {
+  const provider = useLocation({
+    select: (location) => providerFromPath(location.pathname),
+  })
+
   const hydrated = useHydrated()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
@@ -277,7 +283,7 @@ export function GlobalSearch() {
                 ? results.map((result) => (
                     <Box render={<li />} key={result.id}>
                       <Link
-                        to={result.url}
+                        to={componentPath(result.url, provider)}
                         onClick={handleClick}
                         {...stylex.props(styles.result)}
                       >
