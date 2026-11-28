@@ -1,6 +1,6 @@
 import type { componentDocs } from "@registry/docs"
 
-import { rewriteImports } from "@registry/source-files"
+import { getSourcePath, rewriteImports } from "@registry/source-files"
 import { z } from "zod"
 
 import type { ComponentProvider } from "./provider"
@@ -23,9 +23,8 @@ const sources = import.meta.glob<string>(
 const previewSources = import.meta.glob<string>(
   [
     "./previews/*.tsx",
-    "./message-examples/*.tsx",
-    "./ark-previews/*.tsx",
-    "./ark-message-examples/*.tsx",
+    "./previews/{base-ui,ark-ui}/*.tsx",
+    "./previews/{base-ui,ark-ui}/message-examples/*.tsx",
   ],
   {
     query: "?raw",
@@ -66,12 +65,12 @@ export async function getDocumentation({
     }),
   )
 
-  const examplesDirectory = ark ? "ark-message-examples" : "message-examples"
+  const examplesDirectory = `./previews/${provider}/message-examples`
 
   const previewLoader =
     slug === "message"
-      ? previewSources[`./${examplesDirectory}/basic-conversation.tsx`]
-      : ((ark ? previewSources[`./ark-previews/${slug}.tsx`] : undefined) ??
+      ? previewSources[`${examplesDirectory}/basic-conversation.tsx`]
+      : (previewSources[`./previews/${provider}/${slug}.tsx`] ??
         previewSources[`./previews/${slug}.tsx`])
 
   const previewSource = previewLoader
@@ -80,7 +79,7 @@ export async function getDocumentation({
 
   const sharedExampleLoader =
     slug === "message"
-      ? previewSources[`./${examplesDirectory}/message-demo-parts.tsx`]
+      ? previewSources[`${examplesDirectory}/message-demo-parts.tsx`]
       : undefined
 
   const sharedExampleSource = sharedExampleLoader
@@ -89,7 +88,7 @@ export async function getDocumentation({
 
   const examples = await Promise.all(
     (slug === "message" ? messageExampleDetails : []).map(async (example) => {
-      const load = previewSources[`./${examplesDirectory}/${example.id}.tsx`]
+      const load = previewSources[`${examplesDirectory}/${example.id}.tsx`]
 
       if (!load) throw new Error(`Missing example source: ${example.id}`)
 
@@ -170,7 +169,10 @@ export async function getDocumentation({
     })),
     files: await Promise.all(
       files.map(async (file) => {
-        const load = sources[`../../../../packages/registry/src/${file.path}`]
+        const load =
+          sources[
+            `../../../../packages/registry/src/${getSourcePath(file, provider)}`
+          ]
 
         if (!load) throw new Error(`Missing canonical source: ${file.path}`)
 

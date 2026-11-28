@@ -1,9 +1,9 @@
 import type { ReactNode } from "react"
 
-import { Box } from "@registry/components/ui/box"
 import { Grid } from "@registry/components/ui/grid"
-import { Heading } from "@registry/components/ui/heading"
 import { Text } from "@registry/components/ui/text"
+import { Box } from "@registry/providers/base-ui/components/ui/box"
+import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 

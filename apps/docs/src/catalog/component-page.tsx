@@ -1,9 +1,9 @@
 import type { SyntheticEvent } from "react"
 
-import { Box } from "@registry/components/ui/box"
-import { Heading } from "@registry/components/ui/heading"
 import { Text } from "@registry/components/ui/text"
 import { useEventCallback } from "@registry/hooks/use-event-callback"
+import { Box } from "@registry/providers/base-ui/components/ui/box"
+import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { Link } from "@tanstack/react-router"

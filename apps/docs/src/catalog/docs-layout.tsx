@@ -1,19 +1,19 @@
 import type { ReactNode } from "react"
 
-import { Box } from "@registry/components/ui/box"
 import { BrandLogo } from "@registry/components/ui/brand-logo"
-import { Button } from "@registry/components/ui/button"
+import { Grid } from "@registry/components/ui/grid"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
+import { Box } from "@registry/providers/base-ui/components/ui/box"
+import { Button } from "@registry/providers/base-ui/components/ui/button"
 import {
   Dialog,
   DialogDescription,
   DialogPopup,
   DialogTitle,
   DialogTrigger,
-} from "@registry/components/ui/dialog"
-import { Grid } from "@registry/components/ui/grid"
-import { Link as UiLink } from "@registry/components/ui/link"
-import { ThemeToggle } from "@registry/components/ui/theme-switcher"
-import { useEventCallback } from "@registry/hooks/use-event-callback"
+} from "@registry/providers/base-ui/components/ui/dialog"
+import { Link as UiLink } from "@registry/providers/base-ui/components/ui/link"
+import { ThemeToggle } from "@registry/providers/base-ui/components/ui/theme-switcher"
 import { tokens } from "@registry/styles/tokens.stylex"
 import { RiGithubFill } from "@remixicon/react"
 import * as stylex from "@stylexjs/stylex"

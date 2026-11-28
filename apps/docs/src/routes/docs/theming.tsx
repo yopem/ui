@@ -1,4 +1,4 @@
-import { Box } from "@registry/components/ui/box"
+import { Box } from "@registry/providers/base-ui/components/ui/box"
 import * as stylex from "@stylexjs/stylex"
 import { createFileRoute } from "@tanstack/react-router"
 

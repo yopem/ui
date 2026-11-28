@@ -1,8 +1,10 @@
 "use client"
 
-import { Heading } from "@registry/components/ui/heading"
-import { Input } from "@registry/components/ui/input"
-import { Label } from "@registry/components/ui/label"
+import { Stack } from "@registry/components/ui/stack"
+import { Text } from "@registry/components/ui/text"
+import { Heading } from "@registry/providers/base-ui/components/ui/heading"
+import { Input } from "@registry/providers/base-ui/components/ui/input"
+import { Label } from "@registry/providers/base-ui/components/ui/label"
 import {
   Sidebar,
   SidebarContent,
@@ -15,9 +17,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
   useSidebar,
-} from "@registry/components/ui/sidebar"
-import { Stack } from "@registry/components/ui/stack"
-import { Text } from "@registry/components/ui/text"
+} from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { Link } from "@tanstack/react-router"
@@ -27,10 +27,10 @@ import { useId } from "react"
 import type { CatalogItem } from "./components"
 
 import { ChartThumbnail } from "./chart-examples/thumbnail"
-import { Preview as FileUploadPreview } from "./previews/file-upload"
-import { Preview as FramePreview } from "./previews/frame"
-import { Preview as MessageThumbnail } from "./previews/message"
-import { Preview as ProsePreview } from "./previews/prose"
+import { Preview as FileUploadPreview } from "./previews/base-ui/file-upload"
+import { Preview as FramePreview } from "./previews/base-ui/frame"
+import { Preview as MessageThumbnail } from "./previews/base-ui/message"
+import { Preview as ProsePreview } from "./previews/base-ui/prose"
 
 const styles = stylex.create({
   pageHeading: { fontSize: "2.25rem" },

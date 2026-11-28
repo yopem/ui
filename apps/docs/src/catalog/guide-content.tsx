@@ -1,9 +1,11 @@
 import type { MDXComponents } from "mdx/types"
 import type { ComponentProps, ReactNode } from "react"
 
-import { Box } from "@registry/components/ui/box"
-import { Heading } from "@registry/components/ui/heading"
-import { Link } from "@registry/components/ui/link"
+import { Text } from "@registry/components/ui/text"
+import { isString } from "@registry/lib/stylex"
+import { Box } from "@registry/providers/base-ui/components/ui/box"
+import { Heading } from "@registry/providers/base-ui/components/ui/heading"
+import { Link } from "@registry/providers/base-ui/components/ui/link"
 import {
   Table,
   TableBody,
@@ -13,9 +15,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@registry/components/ui/table"
-import { Text } from "@registry/components/ui/text"
-import { isString } from "@registry/lib/stylex"
+} from "@registry/providers/base-ui/components/ui/table"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { Link as RouterLink } from "@tanstack/react-router"

@@ -2,23 +2,23 @@
 
 import type { ChangeEvent } from "react"
 
-import { Box } from "@registry/components/ui/box"
-import { Button } from "@registry/components/ui/button"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@registry/components/ui/input-group"
+import { Stack } from "@registry/components/ui/stack"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
+import { Box } from "@registry/providers/base-ui/components/ui/box"
+import { Button } from "@registry/providers/base-ui/components/ui/button"
 import {
   Dialog,
   DialogDescription,
   DialogPopup,
   DialogTitle,
   DialogTrigger,
-} from "@registry/components/ui/dialog"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@registry/components/ui/input-group"
-import { ScrollArea } from "@registry/components/ui/scroll-area"
-import { Stack } from "@registry/components/ui/stack"
-import { useEventCallback } from "@registry/hooks/use-event-callback"
+} from "@registry/providers/base-ui/components/ui/dialog"
+import { ScrollArea } from "@registry/providers/base-ui/components/ui/scroll-area"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { Link, useHydrated, useLocation } from "@tanstack/react-router"

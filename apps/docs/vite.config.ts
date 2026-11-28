@@ -12,6 +12,8 @@ import { defineConfig } from "vite"
 
 const root = resolve(import.meta.dirname, "../..")
 
+const previews = resolve(import.meta.dirname, "src/catalog/previews")
+
 const stylexOptions = {
   aliases: { "@registry/*": [resolve(root, "packages/registry/src/*")] },
   dev: process.env.NODE_ENV !== "production",
@@ -164,7 +166,10 @@ const config = defineConfig({
           "/api/search.json",
           "/llms.txt",
           "/sitemap.xml",
-          ...readdirSync(resolve(import.meta.dirname, "src/catalog/previews"))
+          ...[
+            ...readdirSync(previews),
+            ...readdirSync(resolve(previews, "base-ui")),
+          ]
             .filter((name) => name.endsWith(".tsx"))
             .flatMap((name) => {
               const slug = name.replace(/\.tsx$/, "")

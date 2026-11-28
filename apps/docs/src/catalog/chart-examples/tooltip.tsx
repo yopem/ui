@@ -3,24 +3,24 @@
 import type { ChartTooltipBodyRenderContext } from "@tanstack/charts/react/tooltip"
 import type { ReactNode } from "react"
 
-import { Box } from "@registry/components/ui/box"
-import { Button } from "@registry/components/ui/button"
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardPanel,
-  CardTitle,
-} from "@registry/components/ui/card"
 import {
   Chart,
   ChartContainer,
   ChartTooltipContent,
 } from "@registry/components/ui/chart"
 import { Grid } from "@registry/components/ui/grid"
-import { Heading } from "@registry/components/ui/heading"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
+import { Box } from "@registry/providers/base-ui/components/ui/box"
+import { Button } from "@registry/providers/base-ui/components/ui/button"
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardPanel,
+  CardTitle,
+} from "@registry/providers/base-ui/components/ui/card"
+import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { barY, defineChart, group } from "@tanstack/charts"

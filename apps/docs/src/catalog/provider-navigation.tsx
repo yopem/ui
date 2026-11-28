@@ -1,5 +1,5 @@
-import { Box } from "@registry/components/ui/box"
 import { HStack } from "@registry/components/ui/hstack"
+import { Box } from "@registry/providers/base-ui/components/ui/box"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { Link } from "@tanstack/react-router"

@@ -1,7 +1,7 @@
-import { Box } from "@registry/components/ui/box"
-import { Heading } from "@registry/components/ui/heading"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
+import { Box } from "@registry/providers/base-ui/components/ui/box"
+import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 
 import { CopyableCode } from "@/catalog/code-block"
 

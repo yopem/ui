@@ -11,10 +11,9 @@ import { getDocumentation } from "./docs.functions"
 import { messageExampleDetails } from "./message-example-details"
 import { componentPath } from "./provider"
 
-const exampleModules = import.meta.glob<{ Preview: FunctionComponent }>([
-  "./message-examples/*.tsx",
-  "./ark-message-examples/*.tsx",
-])
+const exampleModules = import.meta.glob<{ Preview: FunctionComponent }>(
+  "./previews/{base-ui,ark-ui}/message-examples/*.tsx",
+)
 
 const examplePreviews = new Map(
   Object.entries(exampleModules).flatMap(([path, load]) => {
@@ -29,10 +28,9 @@ const examplePreviews = new Map(
 )
 
 export function getExamplePreview(id: string, provider: ComponentProvider) {
-  const directory =
-    provider === "ark-ui" ? "ark-message-examples" : "message-examples"
-
-  const preview = examplePreviews.get(`./${directory}/${id}.tsx`)
+  const preview = examplePreviews.get(
+    `./previews/${provider}/message-examples/${id}.tsx`,
+  )
 
   if (!preview) throw new Error(`Missing live example: ${id}`)
 

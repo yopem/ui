@@ -94,3 +94,34 @@ test("expose Ark installation, Markdown API, and catalog discovery", async ({
   expect(await sitemap.text()).toContain("/components/ark-ui/checkbox</loc>")
   expect(await llms.text()).toContain("/components/ark-ui/checkbox.md")
 })
+
+test("publish copyable provider previews and shared fallback", async ({
+  request,
+}) => {
+  const cases = [
+    ["/components/toast.md", "toast", /toastManager\.add\(/],
+    ["/components/ark-ui/toast.md", "toast", /toastManager\.create\(/],
+    ["/components/ark-ui/form.md", "form", /new FormData\(/],
+    ["/components/ark-ui/select.md", "select", /\bcreateListCollection\b/],
+    ["/components/ark-ui/tooltip.md", "tooltip", /\basChild\b/],
+    [
+      "/components/ark-ui/autocomplete.md",
+      "autocomplete",
+      /\bonInputValueChange\b/,
+    ],
+    ["/components/ark-ui/text.md", "text", /<Text\b/],
+  ] as const
+
+  for (const [path, name, expectedApi] of cases) {
+    const response = await request.get(path)
+    expect(response.ok(), path).toBe(true)
+    const markdown = await response.text()
+    const preview = markdown.match(/## Preview\s+```tsx\n([\s\S]*?)\n```/)?.[1]
+    expect(preview, path).toContain(`from "@/components/ui/${name}"`)
+    expect(preview, path).toMatch(expectedApi)
+    expect(preview, path).not.toContain("@registry/")
+
+    if (path.startsWith("/components/ark-ui/"))
+      expect(preview, path).not.toContain("@base-ui/react")
+  }
+})

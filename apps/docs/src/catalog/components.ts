@@ -18,12 +18,13 @@ export interface CatalogItem {
   title: string
 }
 
-const modules = import.meta.glob<{ Preview: FunctionComponent }>(
+const modules = import.meta.glob<{ Preview: FunctionComponent }>([
   "./previews/*.tsx",
-)
+  "./previews/base-ui/*.tsx",
+])
 
 const arkModules = import.meta.glob<{ Preview: FunctionComponent }>(
-  "./ark-previews/*.tsx",
+  "./previews/ark-ui/*.tsx",
 )
 
 const compositionOverrides = new Map<
@@ -201,7 +202,7 @@ const arkPreviewDescriptions = new Map([
 ])
 
 const arkCatalog = catalog.map((item) => {
-  const load = arkModules[`./ark-previews/${item.slug}.tsx`]
+  const load = arkModules[`./previews/ark-ui/${item.slug}.tsx`]
 
   return {
     ...item,

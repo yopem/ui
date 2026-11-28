@@ -1,12 +1,12 @@
-import { Box } from "@registry/components/ui/box"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
+import { Box } from "@registry/providers/base-ui/components/ui/box"
 import {
   Collapsible,
   CollapsiblePanel,
   CollapsibleTrigger,
-} from "@registry/components/ui/collapsible"
-import { Link as UiLink } from "@registry/components/ui/link"
-import { ScrollArea } from "@registry/components/ui/scroll-area"
-import { useEventCallback } from "@registry/hooks/use-event-callback"
+} from "@registry/providers/base-ui/components/ui/collapsible"
+import { Link as UiLink } from "@registry/providers/base-ui/components/ui/link"
+import { ScrollArea } from "@registry/providers/base-ui/components/ui/scroll-area"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { Link, useLocation } from "@tanstack/react-router"

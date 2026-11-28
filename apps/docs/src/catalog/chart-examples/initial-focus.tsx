@@ -2,31 +2,31 @@
 
 import type { ChartTooltipBodyRenderContext } from "@tanstack/charts/react/tooltip"
 
-import { Box } from "@registry/components/ui/box"
-import { Button } from "@registry/components/ui/button"
-import {
-  Card,
-  CardHeader,
-  CardPanel,
-  CardTitle,
-} from "@registry/components/ui/card"
 import {
   Chart,
   ChartContainer,
   ChartTooltipContent,
 } from "@registry/components/ui/chart"
-import { Heading } from "@registry/components/ui/heading"
-import { Label } from "@registry/components/ui/label"
+import { Stack } from "@registry/components/ui/stack"
+import { Text } from "@registry/components/ui/text"
+import { Wrap } from "@registry/components/ui/wrap"
+import { Box } from "@registry/providers/base-ui/components/ui/box"
+import { Button } from "@registry/providers/base-ui/components/ui/button"
+import {
+  Card,
+  CardHeader,
+  CardPanel,
+  CardTitle,
+} from "@registry/providers/base-ui/components/ui/card"
+import { Heading } from "@registry/providers/base-ui/components/ui/heading"
+import { Label } from "@registry/providers/base-ui/components/ui/label"
 import {
   Select,
   SelectItem,
   SelectPopup,
   SelectTrigger,
   SelectValue,
-} from "@registry/components/ui/select"
-import { Stack } from "@registry/components/ui/stack"
-import { Text } from "@registry/components/ui/text"
-import { Wrap } from "@registry/components/ui/wrap"
+} from "@registry/providers/base-ui/components/ui/select"
 import { tokens } from "@registry/styles/tokens.stylex"
 import { barY, defineChart } from "@tanstack/charts"
 import { scaleBand } from "@tanstack/charts/scales/band"

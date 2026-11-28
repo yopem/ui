@@ -1,11 +1,11 @@
 import type { ReactNode } from "react"
 
-import { Box } from "@registry/components/ui/box"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
+import { Box } from "@registry/providers/base-ui/components/ui/box"
 import {
   ToggleGroup,
   ToggleGroupItem,
-} from "@registry/components/ui/toggle-group"
-import { useEventCallback } from "@registry/hooks/use-event-callback"
+} from "@registry/providers/base-ui/components/ui/toggle-group"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { useHydrated } from "@tanstack/react-router"
