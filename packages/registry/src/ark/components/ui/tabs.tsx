@@ -179,10 +179,11 @@ export function TabsList({
   variant = "default",
   size = "default",
   className,
+  asChild,
   children,
   ...restProps
 }: StyleXComponentProps<
-  Omit<TabsPrimitive.ListProps, "asChild">,
+  TabsPrimitive.ListProps,
   {
     size?: TabsSize
     variant?: TabsVariant
@@ -192,32 +193,39 @@ export function TabsList({
   const xstyle = consumerXstyle
 
   return (
-    <TabsPrimitive.List
-      data-size={size}
-      data-slot="tabs-list"
-      {...mergeStylexProps(
-        stylexProps(
-          className,
-          styles.list,
-          variant === "default" ? styles.listDefault : styles.listUnderline,
-          xstyle,
-        ),
-        props,
-      )}
-    >
-      <TabsListContext.Provider value={size}>
-        {children}
-      </TabsListContext.Provider>
-      <TabsPrimitive.Indicator
-        {...stylex.props(
-          styles.indicator,
-          variant === "underline"
-            ? styles.indicatorUnderline
-            : styles.indicatorDefault,
+    <TabsListContext.Provider value={size}>
+      <TabsPrimitive.List
+        asChild={asChild}
+        data-size={size}
+        data-slot="tabs-list"
+        {...mergeStylexProps(
+          stylexProps(
+            className,
+            styles.list,
+            variant === "default" ? styles.listDefault : styles.listUnderline,
+            xstyle,
+          ),
+          props,
         )}
-        data-slot="tab-indicator"
-      />
-    </TabsPrimitive.List>
+      >
+        {asChild ? (
+          children
+        ) : (
+          <>
+            {children}
+            <TabsPrimitive.Indicator
+              {...stylex.props(
+                styles.indicator,
+                variant === "underline"
+                  ? styles.indicatorUnderline
+                  : styles.indicatorDefault,
+              )}
+              data-slot="tab-indicator"
+            />
+          </>
+        )}
+      </TabsPrimitive.List>
+    </TabsListContext.Provider>
   )
 }
 

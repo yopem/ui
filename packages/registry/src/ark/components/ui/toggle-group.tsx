@@ -49,8 +49,7 @@ export function ToggleGroup({
   children,
   ...restProps
 }: StyleXComponentProps<
-  Omit<ToggleGroupPrimitive.RootProps, "asChild"> &
-    Omit<ToggleVariantProps, "className">
+  ToggleGroupPrimitive.RootProps & Omit<ToggleVariantProps, "className">
 >) {
   const props = restProps
   const xstyle = consumerXstyle
@@ -62,26 +61,26 @@ export function ToggleGroup({
   }
 
   return (
-    <ToggleGroupPrimitive.Root
-      data-size={size}
-      data-slot="toggle-group"
-      data-variant={variant}
-      orientation={orientation}
-      {...mergeStylexProps(
-        stylexProps(
-          className,
-          styles.root,
-          orientation === "horizontal" ? styles.horizontal : styles.vertical,
-          variant === "default" ? styles.default : styles.outline,
-          xstyle,
-        ),
-        props,
-      )}
-    >
-      <ToggleGroupContext.Provider value={contextValue}>
+    <ToggleGroupContext.Provider value={contextValue}>
+      <ToggleGroupPrimitive.Root
+        data-size={size}
+        data-slot="toggle-group"
+        data-variant={variant}
+        orientation={orientation}
+        {...mergeStylexProps(
+          stylexProps(
+            className,
+            styles.root,
+            orientation === "horizontal" ? styles.horizontal : styles.vertical,
+            variant === "default" ? styles.default : styles.outline,
+            xstyle,
+          ),
+          props,
+        )}
+      >
         {children}
-      </ToggleGroupContext.Provider>
-    </ToggleGroupPrimitive.Root>
+      </ToggleGroupPrimitive.Root>
+    </ToggleGroupContext.Provider>
   )
 }
 
