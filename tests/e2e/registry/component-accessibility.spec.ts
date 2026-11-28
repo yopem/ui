@@ -20,7 +20,12 @@ const previews = (
 
 for (const provider of ["base-ui", "ark-ui"]) {
   for (const theme of ["light", "dark"] as const) {
-    for (const slug of previews) {
+    const providerPreviews =
+      provider === "ark-ui" && !process.env.A11Y_LIMIT
+        ? [...previews, "label", "sidebar"]
+        : previews
+
+    for (const slug of providerPreviews) {
       test(`@a11y @full-a11y ${provider} ${slug} preview has no ${theme} theme violations`, async ({
         page,
       }) => {
@@ -35,7 +40,10 @@ for (const provider of ["base-ui", "ark-ui"]) {
           { waitUntil: "domcontentloaded" },
         )
         await expect(
-          page.getByRole("button", { name: /^Copy .* usage$/ }).first(),
+          page.getByRole("button", {
+            name: "Search documentation",
+            exact: true,
+          }),
         ).toBeEnabled()
         const preview = page.locator('[aria-label$="live preview"]')
         await expect(preview.first()).toBeVisible()
