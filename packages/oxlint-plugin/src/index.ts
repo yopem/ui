@@ -723,6 +723,10 @@ const policySchema = {
   type: "object",
 }
 
+function getHostRecommendation(component: string, tag: string) {
+  return `${component} render={<${tag} />} or <${component} asChild><${tag} /></${component}>`
+}
+
 const nativePrimitiveRecommendations = new Map<string, string>([
   [
     "div",
@@ -730,7 +734,7 @@ const nativePrimitiveRecommendations = new Map<string, string>([
   ],
   ..."span main section article aside header footer nav address figure figcaption search hgroup ul ol li dl dt dd"
     .split(" ")
-    .map((tag): [string, string] => [tag, `Box render={<${tag} />}`]),
+    .map((tag): [string, string] => [tag, getHostRecommendation("Box", tag)]),
   ["pre", "Pre"],
   ["p", "Text"],
   ["blockquote", "Blockquote"],
@@ -738,7 +742,10 @@ const nativePrimitiveRecommendations = new Map<string, string>([
   ["mark", "Mark (or Highlight for matching words)"],
   ..."h1 h2 h3 h4 h5 h6"
     .split(" ")
-    .map((tag): [string, string] => [tag, `Heading render={<${tag} />}`]),
+    .map((tag): [string, string] => [
+      tag,
+      getHostRecommendation("Heading", tag),
+    ]),
 ])
 
 function isAsChildHost(node: JSXOpeningElement) {
@@ -845,7 +852,7 @@ const preferLayoutPrimitivesRule: Rule = {
             element,
             replacement:
               nativePrimitiveRecommendations.get(element) ??
-              `Box render={<${element} />}`,
+              getHostRecommendation("Box", element),
           },
           messageId: "nativeElement",
           node: node.name,

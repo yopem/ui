@@ -383,6 +383,7 @@ const view = <><div><span>Text</span></div><Container /><Stack /><section /><svg
   expect(result.output).toContain("div")
   expect(result.output).toContain("span")
   expect(result.output).toContain("Box render={<section />}")
+  expect(result.output).toContain("<Box asChild><section /></Box>")
 })
 
 test("design-system-first covers semantic wrappers and typography without guessing layout", () => {
@@ -441,6 +442,7 @@ test("design-system-first covers semantic wrappers and typography without guessi
     "Mark",
     "Heading render={<h1 />}",
     "Heading render={<h6 />}",
+    "<Heading asChild><h1 /></Heading>",
     "Use Pre instead of <pre>",
   ])
     expect(typography.output).toContain(component)
