@@ -18,43 +18,50 @@ const previews = (
   .toSorted()
   .slice(0, process.env.A11Y_LIMIT ? Number(process.env.A11Y_LIMIT) : undefined)
 
-for (const theme of ["light", "dark"] as const) {
-  for (const slug of previews) {
-    test(`@a11y @full-a11y ${slug} preview has no ${theme} theme violations`, async ({
-      page,
-    }) => {
-      await page.addInitScript(
-        (value) => localStorage.setItem("yopem-ui-theme", value),
-        theme,
-      )
-      await page.goto(`/components/${slug}`, { waitUntil: "domcontentloaded" })
-      await expect(
-        page.getByRole("button", { name: /^Copy .* usage$/ }).first(),
-      ).toBeEnabled()
-      const preview = page.locator('[aria-label$="live preview"]')
-      await expect(preview.first()).toBeVisible()
-
-      for (const panel of await preview.all()) {
-        await expect(panel).toBeVisible()
+for (const provider of ["base-ui", "ark-ui"]) {
+  for (const theme of ["light", "dark"] as const) {
+    for (const slug of previews) {
+      test(`@a11y @full-a11y ${provider} ${slug} preview has no ${theme} theme violations`, async ({
+        page,
+      }) => {
+        await page.addInitScript(
+          (value) => localStorage.setItem("yopem-ui-theme", value),
+          theme,
+        )
+        await page.goto(
+          provider === "ark-ui"
+            ? `/components/ark-ui/${slug}`
+            : `/components/${slug}`,
+          { waitUntil: "domcontentloaded" },
+        )
         await expect(
-          panel.locator('[data-slot="flex"]').first().locator(":scope > *"),
-        ).not.toHaveCount(0)
-      }
+          page.getByRole("button", { name: /^Copy .* usage$/ }).first(),
+        ).toBeEnabled()
+        const preview = page.locator('[aria-label$="live preview"]')
+        await expect(preview.first()).toBeVisible()
 
-      await page.waitForFunction(() => document.fonts.status === "loaded")
+        for (const panel of await preview.all()) {
+          await expect(panel).toBeVisible()
+          await expect(
+            panel.locator('[data-slot="flex"]').first().locator(":scope > *"),
+          ).not.toHaveCount(0)
+        }
 
-      const result = await new AxeBuilder({ page })
-        .include('[aria-label$="live preview"]')
-        .disableRules(["heading-order"])
-        .analyze()
+        await page.waitForFunction(() => document.fonts.status === "loaded")
 
-      expect(
-        result.violations.map(({ help, id, nodes }) => ({
-          help,
-          id,
-          targets: nodes.flatMap((node) => node.target),
-        })),
-      ).toEqual([])
-    })
+        const result = await new AxeBuilder({ page })
+          .include('[aria-label$="live preview"]')
+          .disableRules(["heading-order"])
+          .analyze()
+
+        expect(
+          result.violations.map(({ help, id, nodes }) => ({
+            help,
+            id,
+            targets: nodes.flatMap((node) => node.target),
+          })),
+        ).toEqual([])
+      })
+    }
   }
 }
