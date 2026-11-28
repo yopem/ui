@@ -99,26 +99,34 @@ export function AccordionItem({
 export function AccordionTrigger({
   xstyle: consumerXstyle,
   className,
+  asChild,
   children,
   ...restProps
-}: StyleXComponentProps<Omit<AccordionPrimitive.ItemTriggerProps, "asChild">>) {
+}: StyleXComponentProps<AccordionPrimitive.ItemTriggerProps>) {
   const props = restProps
   const xstyle = consumerXstyle
 
   return (
     <ark.h3 data-slot="accordion-header" {...stylex.props(styles.header)}>
       <AccordionPrimitive.ItemTrigger
+        asChild={asChild}
         data-slot="accordion-trigger"
         {...mergeStylexProps(
           stylexProps(className, styles.trigger, xstyle),
           props,
         )}
       >
-        {children}
-        <ChevronDownIcon
-          {...stylex.props(styles.indicator)}
-          data-slot="accordion-indicator"
-        />
+        {asChild ? (
+          children
+        ) : (
+          <>
+            {children}
+            <ChevronDownIcon
+              {...stylex.props(styles.indicator)}
+              data-slot="accordion-indicator"
+            />
+          </>
+        )}
       </AccordionPrimitive.ItemTrigger>
     </ark.h3>
   )
@@ -127,18 +135,24 @@ export function AccordionTrigger({
 export function AccordionPanel({
   xstyle: consumerXstyle,
   className,
+  asChild,
   children,
   ...restProps
-}: StyleXComponentProps<Omit<AccordionPrimitive.ItemContentProps, "asChild">>) {
+}: StyleXComponentProps<AccordionPrimitive.ItemContentProps>) {
   const props = restProps
   const xstyle = consumerXstyle
 
   return (
     <AccordionPrimitive.ItemContent
+      asChild={asChild}
       data-slot="accordion-panel"
       {...mergeStylexProps(stylexProps(className, styles.panel, xstyle), props)}
     >
-      <ark.div {...stylex.props(styles.panelContent)}>{children}</ark.div>
+      {asChild ? (
+        children
+      ) : (
+        <ark.div {...stylex.props(styles.panelContent)}>{children}</ark.div>
+      )}
     </AccordionPrimitive.ItemContent>
   )
 }
