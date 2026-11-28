@@ -150,8 +150,11 @@ test("Ark tooltip describes its trigger on keyboard focus and closes on Escape",
 }) => {
   await page.goto("/components/ark-ui/tooltip")
   const trigger = page.getByRole("button", { name: "Hover me" })
-  await trigger.scrollIntoViewIfNeeded()
   await trigger.focus()
+  await page.keyboard.press("Shift+Tab")
+  await expect(trigger).not.toBeFocused()
+  await page.keyboard.press("Tab")
+  await expect(trigger).toBeFocused()
   const tooltip = page.getByRole("tooltip")
   await expect(tooltip).toBeVisible()
   await expect(tooltip.locator('[data-slot="tooltip-arrow"]')).toBeVisible()
