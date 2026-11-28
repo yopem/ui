@@ -119,7 +119,7 @@ export function ScrollArea({
             )}
             aria-label={label}
             data-slot="scroll-area-viewport"
-            // Base UI sets role="presentation"; a labeled scroll viewport needs a non-landmark role.
+            // Keep the scroll viewport named without adding a landmark.
             // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
             role="group"
             tabIndex={0}
