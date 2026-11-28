@@ -1,0 +1,59 @@
+import { rewriteImports } from "@registry/source-files"
+import { expect, test } from "bun:test"
+import { basename, relative, resolve } from "node:path"
+
+const root = resolve(import.meta.dirname, "../..")
+
+const catalog = resolve(root, "apps/docs/src/catalog")
+
+const registry = resolve(root, "packages/registry/src")
+
+const cases = [
+  ["codeblock", "codeblock", ["button"]],
+  ["file-upload", "file-upload", ["button"]],
+  ["input", "input-group", ["input", "textarea"]],
+  ["input-group", "input-group", ["input", "textarea"]],
+] as const
+
+for (const provider of ["ark", "base"] as const) {
+  for (const [preview, shared, dependencies] of cases) {
+    test(`${provider} ${preview} preview resolves its own UI dependencies`, async () => {
+      const directory = provider === "ark" ? "ark-previews" : "previews"
+      const entry = resolve(catalog, directory, `${preview}.tsx`)
+
+      const { metafile } = await Bun.build({
+        entrypoints: [entry],
+        metafile: true,
+        packages: "external",
+      })
+
+      const sharedImport = metafile?.inputs[
+        relative(process.cwd(), entry)
+      ]?.imports.find(({ path }) => basename(path) === `${shared}.tsx`)
+
+      expect(sharedImport).toBeDefined()
+
+      if (!sharedImport) throw new Error(`Missing ${shared} preview import`)
+
+      const imports = metafile?.inputs[sharedImport.path]?.imports ?? []
+
+      for (const dependency of dependencies) {
+        const expected = resolve(
+          registry,
+          provider === "ark" ? "ark/components/ui" : "components/ui",
+          `${dependency}.tsx`,
+        )
+
+        expect(
+          imports
+            .filter(({ path }) => basename(path) === `${dependency}.tsx`)
+            .map(({ path }) => resolve(path)),
+        ).toEqual([expected])
+      }
+
+      const example = rewriteImports(await Bun.file(entry).text())
+      expect(example).toContain(`from "@/components/ui/${shared}"`)
+      expect(example).not.toContain("@registry/")
+    })
+  }
+}

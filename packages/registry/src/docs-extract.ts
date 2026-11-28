@@ -578,4 +578,17 @@ export async function writeDocsData(data: ReturnType<typeof compactDocs>) {
 
 if (import.meta.main) {
   await writeDocsData(compactDocs(extractDocs()))
+  await Promise.all(
+    ["codeblock", "file-upload", "input-group"].map(async (name) => {
+      const file = `${name}.tsx`
+      const source = await Bun.file(resolve(root, "components/ui", file)).text()
+      await Bun.write(
+        resolve(root, "ark-preview-generated", file),
+        source.replaceAll(
+          /@registry\/components\/ui\/(button|input|textarea)(?=["'])/g,
+          "@registry/ark/components/ui/$1",
+        ),
+      )
+    }),
+  )
 }

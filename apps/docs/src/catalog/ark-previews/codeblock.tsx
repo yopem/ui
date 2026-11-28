@@ -1,7 +1,5 @@
 "use client"
 
-import { Box } from "@registry/ark/components/ui/box"
-import { Button } from "@registry/ark/components/ui/button"
 import {
   Codeblock,
   CodeblockActions,
@@ -10,7 +8,9 @@ import {
   CodeblockHeader,
   CodeblockLine,
   CodeblockTitle,
-} from "@registry/components/ui/codeblock"
+} from "@registry/ark-preview-generated/codeblock"
+import { Box } from "@registry/ark/components/ui/box"
+import { Button } from "@registry/ark/components/ui/button"
 import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { useHighlightedCode } from "@registry/hooks/use-highlighted-code"
 import { tokens } from "@registry/styles/tokens.stylex"

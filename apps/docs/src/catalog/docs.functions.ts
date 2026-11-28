@@ -10,7 +10,10 @@ import { messageExampleDetails } from "./message-example-details"
 import { usageSnippets } from "./usage"
 
 const sources = import.meta.glob<string>(
-  "../../../../packages/registry/src/**/*.{ts,tsx,css}",
+  [
+    "../../../../packages/registry/src/**/*.{ts,tsx,css}",
+    "!../../../../packages/registry/src/ark-preview-generated/**",
+  ],
   {
     query: "?raw",
     import: "default",

@@ -1,6 +1,7 @@
 /** Import aliases used in the copyable source files served by the registry. */
 export const sourceImportReplacements = [
   ["@registry/ark/components/ui/", "@/components/ui/"],
+  ["@registry/ark-preview-generated/", "@/components/ui/"],
   ["@registry/components/ui/", "@/components/ui/"],
   ["@registry/hooks/", "@/hooks/"],
   ["@registry/lib/", "@/lib/"],

@@ -1,8 +1,8 @@
-import { Input } from "@registry/ark/components/ui/input"
 import {
   InputGroup,
   InputGroupInput,
-} from "@registry/components/ui/input-group"
+} from "@registry/ark-preview-generated/input-group"
+import { Input } from "@registry/ark/components/ui/input"
 import { Stack } from "@registry/components/ui/stack"
 import * as stylex from "@stylexjs/stylex"
 

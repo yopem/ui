@@ -1,7 +1,7 @@
 "use client"
 
+import { FileUpload } from "@registry/ark-preview-generated/file-upload"
 import { Button } from "@registry/ark/components/ui/button"
-import { FileUpload } from "@registry/components/ui/file-upload"
 import { Stack } from "@registry/components/ui/stack"
 import { useEventCallback } from "@registry/hooks/use-event-callback"
 import * as stylex from "@stylexjs/stylex"
