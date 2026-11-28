@@ -90,7 +90,7 @@ export function Checkbox({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   ...restProps
-}: StyleXComponentProps<CheckboxPrimitive.RootProps>) {
+}: StyleXComponentProps<Omit<CheckboxPrimitive.RootProps, "asChild">>) {
   const props = restProps
   const xstyle = consumerXstyle
 

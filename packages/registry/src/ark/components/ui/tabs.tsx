@@ -182,7 +182,7 @@ export function TabsList({
   children,
   ...restProps
 }: StyleXComponentProps<
-  TabsPrimitive.ListProps,
+  Omit<TabsPrimitive.ListProps, "asChild">,
   {
     size?: TabsSize
     variant?: TabsVariant

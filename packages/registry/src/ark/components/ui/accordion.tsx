@@ -101,7 +101,7 @@ export function AccordionTrigger({
   className,
   children,
   ...restProps
-}: StyleXComponentProps<AccordionPrimitive.ItemTriggerProps>) {
+}: StyleXComponentProps<Omit<AccordionPrimitive.ItemTriggerProps, "asChild">>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -129,7 +129,7 @@ export function AccordionPanel({
   className,
   children,
   ...restProps
-}: StyleXComponentProps<AccordionPrimitive.ItemContentProps>) {
+}: StyleXComponentProps<Omit<AccordionPrimitive.ItemContentProps, "asChild">>) {
   const props = restProps
   const xstyle = consumerXstyle
 

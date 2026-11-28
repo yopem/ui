@@ -81,7 +81,7 @@ export function Switch({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   ...restProps
-}: StyleXComponentProps<SwitchPrimitive.RootProps>) {
+}: StyleXComponentProps<Omit<SwitchPrimitive.RootProps, "asChild">>) {
   const props = restProps
   const xstyle = consumerXstyle
 

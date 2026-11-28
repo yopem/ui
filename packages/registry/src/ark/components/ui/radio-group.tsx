@@ -86,7 +86,7 @@ export function Radio({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   ...restProps
-}: StyleXComponentProps<RadioGroupPrimitive.ItemProps>) {
+}: StyleXComponentProps<Omit<RadioGroupPrimitive.ItemProps, "asChild">>) {
   const props = restProps
   const xstyle = consumerXstyle
 
