@@ -1,6 +1,7 @@
 "use client"
 
 import type { StyleXComponentProps } from "@registry/lib/stylex"
+import type { ComponentProps } from "react"
 
 import { Progress as ProgressPrimitive } from "@ark-ui/react/progress"
 import { mergeStylexProps, stylexProps } from "@registry/lib/stylex"
@@ -36,7 +37,7 @@ export function Progress({
   className,
   children,
   ...restProps
-}: StyleXComponentProps<ProgressPrimitive.RootProps>) {
+}: StyleXComponentProps<ComponentProps<typeof ProgressPrimitive.Root>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -58,7 +59,7 @@ export function ProgressLabel({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<ProgressPrimitive.LabelProps>) {
+}: StyleXComponentProps<ComponentProps<typeof ProgressPrimitive.Label>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -74,7 +75,7 @@ export function ProgressTrack({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<ProgressPrimitive.TrackProps>) {
+}: StyleXComponentProps<ComponentProps<typeof ProgressPrimitive.Track>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -90,7 +91,7 @@ export function ProgressIndicator({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<ProgressPrimitive.RangeProps>) {
+}: StyleXComponentProps<ComponentProps<typeof ProgressPrimitive.Range>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -109,7 +110,7 @@ export function ProgressValue({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<ProgressPrimitive.ValueTextProps>) {
+}: StyleXComponentProps<ComponentProps<typeof ProgressPrimitive.ValueText>>) {
   const props = restProps
   const xstyle = consumerXstyle
 

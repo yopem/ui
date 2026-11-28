@@ -1,6 +1,7 @@
 "use client"
 
 import type { StyleXComponentProps } from "@registry/lib/stylex"
+import type { ComponentProps } from "react"
 
 import { ScrollArea as ScrollAreaPrimitive } from "@ark-ui/react/scroll-area"
 import { mergeStylexProps, stylexProps } from "@registry/lib/stylex"
@@ -86,7 +87,7 @@ export function ScrollArea({
   "aria-label": ariaLabel,
   ...restProps
 }: StyleXComponentProps<
-  ScrollAreaPrimitive.RootProps,
+  ComponentProps<typeof ScrollAreaPrimitive.Root>,
   {
     scrollFade?: boolean
     scrollbarGutter?: boolean
@@ -149,7 +150,7 @@ export function ScrollBar({
   orientation = "vertical",
   children,
   ...restProps
-}: StyleXComponentProps<ScrollAreaPrimitive.ScrollbarProps>) {
+}: StyleXComponentProps<ComponentProps<typeof ScrollAreaPrimitive.Scrollbar>>) {
   const props = restProps
   const xstyle = consumerXstyle
 

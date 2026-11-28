@@ -1,6 +1,7 @@
 "use client"
 
 import type { StyleXComponentProps } from "@registry/lib/stylex"
+import type { ComponentProps } from "react"
 
 import { Progress as MeterPrimitive } from "@ark-ui/react/progress"
 import { mergeStylexProps, stylexProps } from "@registry/lib/stylex"
@@ -53,7 +54,7 @@ export function Meter({
   "aria-label": label,
   "aria-labelledby": labelledBy,
   ...restProps
-}: StyleXComponentProps<MeterPrimitive.RootProps>) {
+}: StyleXComponentProps<ComponentProps<typeof MeterPrimitive.Root>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -98,7 +99,7 @@ export function MeterLabel({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<MeterPrimitive.LabelProps>) {
+}: StyleXComponentProps<ComponentProps<typeof MeterPrimitive.Label>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -114,7 +115,7 @@ export function MeterTrack({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<MeterPrimitive.TrackProps>) {
+}: StyleXComponentProps<ComponentProps<typeof MeterPrimitive.Track>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -131,7 +132,7 @@ export function MeterIndicator({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<MeterPrimitive.RangeProps>) {
+}: StyleXComponentProps<ComponentProps<typeof MeterPrimitive.Range>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -150,7 +151,7 @@ export function MeterValue({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<MeterPrimitive.ValueTextProps>) {
+}: StyleXComponentProps<ComponentProps<typeof MeterPrimitive.ValueText>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
