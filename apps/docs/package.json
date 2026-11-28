@@ -32,6 +32,7 @@
     "typecheck": "bun run generate-routes && tsc --noEmit"
   },
   "dependencies": {
+    "@ark-ui/react": "^5.40.1",
     "@daypicker/react": "catalog:",
     "@expo-google-fonts/inter": "^0.4.2",
     "@fontsource-variable/geist": "^5.3.0",
