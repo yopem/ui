@@ -49,7 +49,8 @@ export function ToggleGroup({
   children,
   ...restProps
 }: StyleXComponentProps<
-  ToggleGroupPrimitive.RootProps & Omit<ToggleVariantProps, "className">
+  ComponentProps<typeof ToggleGroupPrimitive.Root> &
+    Omit<ToggleVariantProps, "className">
 >) {
   const props = restProps
   const xstyle = consumerXstyle
@@ -92,7 +93,8 @@ export function ToggleGroupItem({
   size,
   ...restProps
 }: StyleXComponentProps<
-  ToggleGroupPrimitive.ItemProps & Omit<ToggleVariantProps, "className">
+  ComponentProps<typeof ToggleGroupPrimitive.Item> &
+    Omit<ToggleVariantProps, "className">
 >) {
   const props = restProps
   const xstyle = consumerXstyle

@@ -1,6 +1,7 @@
 "use client"
 
 import type { StyleXComponentProps } from "@registry/lib/stylex"
+import type { ComponentProps } from "react"
 
 import { Tabs as TabsPrimitive } from "@ark-ui/react/tabs"
 import { mergeStylexProps, stylexProps } from "@registry/lib/stylex"
@@ -162,7 +163,7 @@ export function Tabs({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<TabsPrimitive.RootProps>) {
+}: StyleXComponentProps<ComponentProps<typeof TabsPrimitive.Root>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -183,7 +184,7 @@ export function TabsList({
   children,
   ...restProps
 }: StyleXComponentProps<
-  TabsPrimitive.ListProps,
+  ComponentProps<typeof TabsPrimitive.List>,
   {
     size?: TabsSize
     variant?: TabsVariant
@@ -234,7 +235,10 @@ export function TabsTab({
   className,
   size,
   ...restProps
-}: StyleXComponentProps<TabsPrimitive.TriggerProps, { size?: TabsSize }>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof TabsPrimitive.Trigger>,
+  { size?: TabsSize }
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -257,7 +261,7 @@ export function TabsPanel({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<TabsPrimitive.ContentProps>) {
+}: StyleXComponentProps<ComponentProps<typeof TabsPrimitive.Content>>) {
   const props = restProps
   const xstyle = consumerXstyle
 

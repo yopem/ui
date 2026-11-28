@@ -1,6 +1,7 @@
 "use client"
 
 import type { StyleXComponentProps } from "@registry/lib/stylex"
+import type { ComponentProps } from "react"
 
 import { Toggle as TogglePrimitive } from "@ark-ui/react/toggle"
 import { mergeStylexProps, stylexProps } from "@registry/lib/stylex"
@@ -190,7 +191,8 @@ export function Toggle({
   size,
   ...restProps
 }: StyleXComponentProps<
-  TogglePrimitive.RootProps & Omit<ToggleVariantProps, "className">
+  ComponentProps<typeof TogglePrimitive.Root> &
+    Omit<ToggleVariantProps, "className">
 >) {
   const props = restProps
   const xstyle = consumerXstyle

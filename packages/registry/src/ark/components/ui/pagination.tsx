@@ -72,7 +72,7 @@ export function Pagination({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<PaginationPrimitive.RootProps>) {
+}: StyleXComponentProps<ComponentProps<typeof PaginationPrimitive.Root>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -122,7 +122,7 @@ export function PaginationItem({
 }
 
 export type PaginationLinkProps = StyleXComponentProps<
-  PaginationPrimitive.ItemProps,
+  ComponentProps<typeof PaginationPrimitive.Item>,
   { size?: ComponentProps<typeof Button>["size"] }
 >
 
@@ -151,7 +151,9 @@ export function PaginationPrevious({
   children,
   className,
   ...props
-}: StyleXComponentProps<PaginationPrimitive.PrevTriggerProps>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof PaginationPrimitive.PrevTrigger>
+>) {
   return (
     <PaginationPrimitive.PrevTrigger
       aria-label="Go to previous page"
@@ -178,7 +180,9 @@ export function PaginationNext({
   children,
   className,
   ...props
-}: StyleXComponentProps<PaginationPrimitive.NextTriggerProps>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof PaginationPrimitive.NextTrigger>
+>) {
   return (
     <PaginationPrimitive.NextTrigger
       aria-label="Go to next page"
@@ -205,7 +209,7 @@ export function PaginationEllipsis({
   children,
   className,
   ...restProps
-}: StyleXComponentProps<PaginationPrimitive.EllipsisProps>) {
+}: StyleXComponentProps<ComponentProps<typeof PaginationPrimitive.Ellipsis>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
