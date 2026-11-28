@@ -301,7 +301,7 @@ export const ComboboxContext = ComboboxPrimitive.Context
 export function Combobox<Item>({
   positioning,
   ...props
-}: ComboboxPrimitive.RootProps<Item>) {
+}: ComponentProps<typeof ComboboxPrimitive.Root<Item>>) {
   return (
     <ComboboxPrimitive.Root
       positioning={{ placement: "bottom-start", gutter: 4, ...positioning }}
@@ -311,7 +311,7 @@ export function Combobox<Item>({
 }
 
 type ComboboxInputProps = StyleXComponentProps<
-  Omit<ComboboxPrimitive.InputProps, "ref" | "size">,
+  Omit<ComponentProps<typeof ComboboxPrimitive.Input>, "ref" | "size">,
   {
     size?: "sm" | "default" | "lg" | number
   }
@@ -354,8 +354,8 @@ type ComboboxControlInputProps = ComboboxInputProps & {
   showTrigger?: boolean
   showClear?: boolean
   startAddon?: ReactNode
-  triggerProps?: ComboboxPrimitive.TriggerProps
-  clearProps?: ComboboxPrimitive.ClearTriggerProps
+  triggerProps?: ComponentProps<typeof ComboboxPrimitive.Trigger>
+  clearProps?: ComponentProps<typeof ComboboxPrimitive.ClearTrigger>
 }
 
 export const ComboboxInput = forwardRef<
@@ -371,6 +371,7 @@ export const ComboboxInput = forwardRef<
     size,
     triggerProps,
     clearProps,
+    asChild,
     ...restProps
   },
   ref,
@@ -379,6 +380,22 @@ export const ComboboxInput = forwardRef<
   const xstyle = consumerXstyle
 
   const sizeValue = size ?? "default"
+
+  if (asChild) {
+    return (
+      <ComboboxPrimitive.Input
+        asChild
+        data-size={isString(sizeValue) ? sizeValue : undefined}
+        data-slot="combobox-input"
+        ref={ref}
+        size={isNumber(sizeValue) ? sizeValue : undefined}
+        {...mergeStylexProps(
+          stylexProps(className, styles.inputPadding, xstyle),
+          props,
+        )}
+      />
+    )
+  }
 
   return (
     <ComboboxPrimitive.Control
@@ -417,9 +434,11 @@ export const ComboboxInput = forwardRef<
           )}
           {...triggerProps}
         >
-          <ark.span data-slot="combobox-icon">
-            <ChevronsUpDownIcon {...stylex.props(comboboxSlotStyles.icon)} />
-          </ark.span>
+          {triggerProps?.children ?? (
+            <ark.span data-slot="combobox-icon">
+              <ChevronsUpDownIcon {...stylex.props(comboboxSlotStyles.icon)} />
+            </ark.span>
+          )}
         </ComboboxTrigger>
       ) : null}
       {showClear ? (
@@ -430,7 +449,9 @@ export const ComboboxInput = forwardRef<
           )}
           {...clearProps}
         >
-          <XIcon {...stylex.props(comboboxSlotStyles.icon)} />
+          {clearProps?.children ?? (
+            <XIcon {...stylex.props(comboboxSlotStyles.icon)} />
+          )}
         </ComboboxClear>
       ) : null}
     </ComboboxPrimitive.Control>
@@ -442,7 +463,7 @@ export function ComboboxTrigger({
   className,
   children,
   ...restProps
-}: StyleXComponentProps<ComboboxPrimitive.TriggerProps>) {
+}: StyleXComponentProps<ComponentProps<typeof ComboboxPrimitive.Trigger>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -464,11 +485,12 @@ export function ComboboxTrigger({
 export function ComboboxPopup({
   xstyle: consumerXstyle,
   className,
+  asChild,
   children,
   portalProps,
   ...restProps
 }: StyleXComponentProps<
-  Omit<ComboboxPrimitive.ContentProps, "asChild">,
+  ComponentProps<typeof ComboboxPrimitive.Content>,
   {
     portalProps?: PortalProps
   }
@@ -476,32 +498,42 @@ export function ComboboxPopup({
   const props = restProps
   const xstyle = consumerXstyle
 
+  const content = (
+    <ComboboxPrimitive.Content
+      asChild={asChild}
+      data-slot="combobox-popup"
+      {...mergeStylexProps(
+        stylexProps(
+          asChild || isCallback(className) ? className : undefined,
+          asChild && styles.surface,
+          styles.popup,
+          xstyle,
+        ),
+        props,
+      )}
+    >
+      {children}
+    </ComboboxPrimitive.Content>
+  )
+
   return (
     <Portal {...portalProps}>
       <ComboboxPrimitive.Positioner
         {...stylex.props(styles.positioner)}
         data-slot="combobox-positioner"
       >
-        <span
-          {...stylexProps(
-            isString(className) ? className : undefined,
-            styles.surface,
-          )}
-        >
-          <ComboboxPrimitive.Content
-            data-slot="combobox-popup"
-            {...mergeStylexProps(
-              stylexProps(
-                isCallback(className) ? className : undefined,
-                styles.popup,
-                xstyle,
-              ),
-              props,
+        {asChild ? (
+          content
+        ) : (
+          <span
+            {...stylexProps(
+              isString(className) ? className : undefined,
+              styles.surface,
             )}
           >
-            {children}
-          </ComboboxPrimitive.Content>
-        </span>
+            {content}
+          </span>
+        )}
       </ComboboxPrimitive.Positioner>
     </Portal>
   )
@@ -510,35 +542,45 @@ export function ComboboxPopup({
 export function ComboboxItem({
   xstyle: consumerXstyle,
   className,
+  asChild,
   children,
   ...restProps
-}: StyleXComponentProps<ComboboxPrimitive.ItemProps>) {
+}: StyleXComponentProps<ComponentProps<typeof ComboboxPrimitive.Item>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
   return (
     <ComboboxPrimitive.Item
+      asChild={asChild}
       data-slot="combobox-item"
       {...mergeStylexProps(stylexProps(className, styles.item, xstyle), props)}
     >
-      <ComboboxPrimitive.ItemIndicator {...stylex.props(styles.firstColumn)}>
-        <svg
-          {...stylex.props(comboboxSlotStyles.icon)}
-          aria-hidden="true"
-          fill="none"
-          height="24"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-          viewBox="0 0 24 24"
-          width="24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
-        </svg>
-      </ComboboxPrimitive.ItemIndicator>
-      <div {...stylex.props(styles.secondColumn)}>{children}</div>
+      {asChild ? (
+        children
+      ) : (
+        <>
+          <ComboboxPrimitive.ItemIndicator
+            {...stylex.props(styles.firstColumn)}
+          >
+            <svg
+              {...stylex.props(comboboxSlotStyles.icon)}
+              aria-hidden="true"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
+            </svg>
+          </ComboboxPrimitive.ItemIndicator>
+          <div {...stylex.props(styles.secondColumn)}>{children}</div>
+        </>
+      )}
     </ComboboxPrimitive.Item>
   )
 }
@@ -566,7 +608,7 @@ export function ComboboxGroup({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<ComboboxPrimitive.ItemGroupProps>) {
+}: StyleXComponentProps<ComponentProps<typeof ComboboxPrimitive.ItemGroup>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -582,7 +624,9 @@ export function ComboboxGroupLabel({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<ComboboxPrimitive.ItemGroupLabelProps>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof ComboboxPrimitive.ItemGroupLabel>
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -601,7 +645,7 @@ export function ComboboxEmpty({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<ComboboxPrimitive.EmptyProps>) {
+}: StyleXComponentProps<ComponentProps<typeof ComboboxPrimitive.Empty>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -636,19 +680,22 @@ export function ComboboxList({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<ComboboxPrimitive.ListProps>) {
+}: StyleXComponentProps<ComponentProps<typeof ComboboxPrimitive.List>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
+  const list = (
+    <ComboboxPrimitive.List
+      data-slot="combobox-list"
+      {...mergeStylexProps(stylexProps(className, styles.list, xstyle), props)}
+    />
+  )
+
+  if (props.asChild) return list
+
   return (
     <ScrollArea overscrollContain scrollbarGutter scrollFade>
-      <ComboboxPrimitive.List
-        data-slot="combobox-list"
-        {...mergeStylexProps(
-          stylexProps(className, styles.list, xstyle),
-          props,
-        )}
-      />
+      {list}
     </ScrollArea>
   )
 }
@@ -657,7 +704,9 @@ export function ComboboxClear({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<ComboboxPrimitive.ClearTriggerProps>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof ComboboxPrimitive.ClearTrigger>
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -693,6 +742,7 @@ export const ComboboxCollection = ComboboxPrimitive.Context
 export function ComboboxChips({
   xstyle: consumerXstyle,
   className,
+  asChild,
   children,
   startAddon,
   ...restProps
@@ -707,19 +757,26 @@ export function ComboboxChips({
 
   return (
     <ark.div
+      asChild={asChild}
       data-slot="combobox-chips"
       {...mergeStylexProps(stylexProps(className, styles.chips, xstyle), props)}
     >
-      {startAddon ? (
-        <div
-          aria-hidden="true"
-          {...stylex.props(styles.chipsAddon)}
-          data-slot="combobox-start-addon"
-        >
-          {startAddon}
-        </div>
-      ) : null}
-      {children}
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {startAddon ? (
+            <div
+              aria-hidden="true"
+              {...stylex.props(styles.chipsAddon)}
+              data-slot="combobox-start-addon"
+            >
+              {startAddon}
+            </div>
+          ) : null}
+          {children}
+        </>
+      )}
     </ark.div>
   )
 }
@@ -727,6 +784,7 @@ export function ComboboxChips({
 export function ComboboxChip({
   className,
   xstyle: consumerXstyle,
+  asChild,
   children,
   removeProps,
   value,
@@ -743,18 +801,25 @@ export function ComboboxChip({
 
   return (
     <ark.span
+      asChild={asChild}
       data-slot="combobox-chip"
       {...mergeStylexProps(stylexProps(className, styles.chip, xstyle), props)}
     >
-      {children}
-      <ComboboxPrimitive.Context>
-        {(combobox) => (
-          <ComboboxChipRemove
-            onClick={() => combobox.clearValue(value)}
-            {...removeProps}
-          />
-        )}
-      </ComboboxPrimitive.Context>
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {children}
+          <ComboboxPrimitive.Context>
+            {(combobox) => (
+              <ComboboxChipRemove
+                onClick={() => combobox.clearValue(value)}
+                {...removeProps}
+              />
+            )}
+          </ComboboxPrimitive.Context>
+        </>
+      )}
     </ark.span>
   )
 }
@@ -762,6 +827,8 @@ export function ComboboxChip({
 export function ComboboxChipRemove({
   className,
   xstyle: consumerXstyle,
+  asChild,
+  children,
   ...restProps
 }: StyleXComponentProps<ComponentProps<typeof ark.button>>) {
   const props = restProps
@@ -769,7 +836,8 @@ export function ComboboxChipRemove({
 
   return (
     <ark.button
-      type="button"
+      asChild={asChild}
+      type={asChild ? undefined : "button"}
       aria-label="Remove"
 
       data-slot="combobox-chip-remove"
@@ -778,7 +846,9 @@ export function ComboboxChipRemove({
         props,
       )}
     >
-      <XIcon {...stylex.props(comboboxSlotStyles.icon)} />
+      {asChild
+        ? children
+        : (children ?? <XIcon {...stylex.props(comboboxSlotStyles.icon)} />)}
     </ark.button>
   )
 }

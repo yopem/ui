@@ -10,6 +10,7 @@ import { Input } from "@registry/ark/components/ui/input"
 import { ScrollArea } from "@registry/ark/components/ui/scroll-area"
 import {
   isCallback,
+  isNumber,
   isString,
   mergeStylexProps,
   stylexProps,
@@ -182,7 +183,7 @@ const styles = stylex.create({
 export function Autocomplete<Item>({
   positioning,
   ...props
-}: AutocompletePrimitive.RootProps<Item>) {
+}: ComponentProps<typeof AutocompletePrimitive.Root<Item>>) {
   return (
     <AutocompletePrimitive.Root
       positioning={{ placement: "bottom-start", gutter: 4, ...positioning }}
@@ -192,15 +193,15 @@ export function Autocomplete<Item>({
 }
 
 type AutocompleteInputProps = StyleXComponentProps<
-  Omit<AutocompletePrimitive.InputProps, "ref" | "size">,
+  Omit<ComponentProps<typeof AutocompletePrimitive.Input>, "ref" | "size">,
   {
     showTrigger?: boolean
     showClear?: boolean
     startAddon?: ReactNode
     controlXstyle?: StyleXProps["xstyle"]
     size?: "sm" | "default" | "lg" | number
-    triggerProps?: AutocompletePrimitive.TriggerProps
-    clearProps?: AutocompletePrimitive.ClearTriggerProps
+    triggerProps?: ComponentProps<typeof AutocompletePrimitive.Trigger>
+    clearProps?: ComponentProps<typeof AutocompletePrimitive.ClearTrigger>
   }
 >
 
@@ -218,6 +219,7 @@ export const AutocompleteInput = forwardRef<
     size,
     triggerProps,
     clearProps,
+    asChild,
     ...restProps
   },
   ref,
@@ -226,6 +228,22 @@ export const AutocompleteInput = forwardRef<
   const xstyle = consumerXstyle
 
   const sizeValue = size ?? "default"
+
+  if (asChild) {
+    return (
+      <AutocompletePrimitive.Input
+        asChild
+        data-size={isString(sizeValue) ? sizeValue : undefined}
+        data-slot="autocomplete-input"
+        ref={ref}
+        size={isNumber(sizeValue) ? sizeValue : undefined}
+        {...mergeStylexProps(
+          stylexProps(className, styles.inputPadding, xstyle),
+          props,
+        )}
+      />
+    )
+  }
 
   return (
     <AutocompletePrimitive.Control
@@ -265,11 +283,13 @@ export const AutocompleteInput = forwardRef<
           )}
           {...triggerProps}
         >
-          <ark.span data-slot="autocomplete-icon">
-            <ChevronsUpDownIcon
-              {...stylex.props(autocompleteSlotStyles.icon)}
-            />
-          </ark.span>
+          {triggerProps?.children ?? (
+            <ark.span data-slot="autocomplete-icon">
+              <ChevronsUpDownIcon
+                {...stylex.props(autocompleteSlotStyles.icon)}
+              />
+            </ark.span>
+          )}
         </AutocompleteTrigger>
       ) : null}
       {showClear ? (
@@ -280,7 +300,9 @@ export const AutocompleteInput = forwardRef<
           )}
           {...clearProps}
         >
-          <XIcon {...stylex.props(autocompleteSlotStyles.icon)} />
+          {clearProps?.children ?? (
+            <XIcon {...stylex.props(autocompleteSlotStyles.icon)} />
+          )}
         </AutocompleteClear>
       ) : null}
     </AutocompletePrimitive.Control>
@@ -290,11 +312,12 @@ export const AutocompleteInput = forwardRef<
 export function AutocompletePopup({
   xstyle: consumerXstyle,
   className,
+  asChild,
   children,
   portalProps,
   ...restProps
 }: StyleXComponentProps<
-  Omit<AutocompletePrimitive.ContentProps, "asChild">,
+  ComponentProps<typeof AutocompletePrimitive.Content>,
   {
     portalProps?: PortalProps
   }
@@ -302,32 +325,42 @@ export function AutocompletePopup({
   const props = restProps
   const xstyle = consumerXstyle
 
+  const content = (
+    <AutocompletePrimitive.Content
+      asChild={asChild}
+      data-slot="autocomplete-popup"
+      {...mergeStylexProps(
+        stylexProps(
+          asChild || isCallback(className) ? className : undefined,
+          asChild && styles.surface,
+          styles.popup,
+          xstyle,
+        ),
+        props,
+      )}
+    >
+      {children}
+    </AutocompletePrimitive.Content>
+  )
+
   return (
     <Portal {...portalProps}>
       <AutocompletePrimitive.Positioner
         {...stylex.props(styles.positioner)}
         data-slot="autocomplete-positioner"
       >
-        <span
-          {...stylexProps(
-            isString(className) ? className : undefined,
-            styles.surface,
-          )}
-        >
-          <AutocompletePrimitive.Content
-            data-slot="autocomplete-popup"
-            {...mergeStylexProps(
-              stylexProps(
-                isCallback(className) ? className : undefined,
-                styles.popup,
-                xstyle,
-              ),
-              props,
+        {asChild ? (
+          content
+        ) : (
+          <span
+            {...stylexProps(
+              isString(className) ? className : undefined,
+              styles.surface,
             )}
           >
-            {children}
-          </AutocompletePrimitive.Content>
-        </span>
+            {content}
+          </span>
+        )}
       </AutocompletePrimitive.Positioner>
     </Portal>
   )
@@ -338,7 +371,7 @@ export function AutocompleteItem({
   className,
   children,
   ...restProps
-}: StyleXComponentProps<AutocompletePrimitive.ItemProps>) {
+}: StyleXComponentProps<ComponentProps<typeof AutocompletePrimitive.Item>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -375,7 +408,9 @@ export function AutocompleteGroup({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<AutocompletePrimitive.ItemGroupProps>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof AutocompletePrimitive.ItemGroup>
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -391,7 +426,9 @@ export function AutocompleteGroupLabel({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<AutocompletePrimitive.ItemGroupLabelProps>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof AutocompletePrimitive.ItemGroupLabel>
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -410,7 +447,7 @@ export function AutocompleteEmpty({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<AutocompletePrimitive.EmptyProps>) {
+}: StyleXComponentProps<ComponentProps<typeof AutocompletePrimitive.Empty>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -445,19 +482,22 @@ export function AutocompleteList({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<AutocompletePrimitive.ListProps>) {
+}: StyleXComponentProps<ComponentProps<typeof AutocompletePrimitive.List>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
+  const list = (
+    <AutocompletePrimitive.List
+      data-slot="autocomplete-list"
+      {...mergeStylexProps(stylexProps(className, styles.list, xstyle), props)}
+    />
+  )
+
+  if (props.asChild) return list
+
   return (
     <ScrollArea overscrollContain scrollbarGutter scrollFade>
-      <AutocompletePrimitive.List
-        data-slot="autocomplete-list"
-        {...mergeStylexProps(
-          stylexProps(className, styles.list, xstyle),
-          props,
-        )}
-      />
+      {list}
     </ScrollArea>
   )
 }
@@ -465,20 +505,29 @@ export function AutocompleteList({
 export function AutocompleteClear({
   xstyle: consumerXstyle,
   className,
+  asChild,
+  children,
   ...restProps
-}: StyleXComponentProps<AutocompletePrimitive.ClearTriggerProps>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof AutocompletePrimitive.ClearTrigger>
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 
   return (
     <AutocompletePrimitive.ClearTrigger
+      asChild={asChild}
       data-slot="autocomplete-clear"
       {...mergeStylexProps(
         stylexProps(className, styles.control, xstyle),
         props,
       )}
     >
-      <XIcon {...stylex.props(autocompleteSlotStyles.icon)} />
+      {asChild
+        ? children
+        : (children ?? (
+            <XIcon {...stylex.props(autocompleteSlotStyles.icon)} />
+          ))}
     </AutocompletePrimitive.ClearTrigger>
   )
 }
@@ -509,7 +558,7 @@ export function AutocompleteTrigger({
   className,
   children,
   ...restProps
-}: StyleXComponentProps<AutocompletePrimitive.TriggerProps>) {
+}: StyleXComponentProps<ComponentProps<typeof AutocompletePrimitive.Trigger>>) {
   const props = restProps
   const xstyle = consumerXstyle
 

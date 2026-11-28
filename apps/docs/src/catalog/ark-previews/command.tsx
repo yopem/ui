@@ -13,6 +13,7 @@ import {
   CommandList,
 } from "@registry/ark/components/ui/command"
 import { DialogTitle } from "@registry/ark/components/ui/dialog"
+import { ListItem } from "@registry/ark/components/ui/list"
 import { useState } from "react"
 
 const items = [
@@ -55,19 +56,25 @@ export function Preview() {
             setOpen(false)
           }}
         >
-          <CommandInput
-            aria-label="Search commands"
-            placeholder="Search commands…"
-          />
-          <CommandList>
-            {collection.items.map((item) => (
-              <CommandItem key={item.value} item={item}>
-                {item.label}
-              </CommandItem>
-            ))}
-            {collection.items.length === 0 ? (
-              <CommandEmpty>No commands found.</CommandEmpty>
-            ) : null}
+          <CommandInput asChild>
+            <input
+              aria-label="Search commands"
+              data-command-preview-search=""
+            />
+          </CommandInput>
+          <CommandList asChild>
+            <ul>
+              {collection.items.map((item) => (
+                <CommandItem asChild key={item.value} item={item}>
+                  <ListItem>{item.label}</ListItem>
+                </CommandItem>
+              ))}
+              {collection.items.length === 0 ? (
+                <ListItem>
+                  <CommandEmpty>No commands found.</CommandEmpty>
+                </ListItem>
+              ) : null}
+            </ul>
           </CommandList>
         </Command>
       </CommandDialogPopup>

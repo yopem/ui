@@ -247,17 +247,25 @@ const sizeStyles = {
 type SelectSize = keyof typeof sizeStyles
 
 export function Select<Item>({
+  asChild,
   children,
   positioning,
   ...props
-}: SelectPrimitive.RootProps<Item>) {
+}: ComponentProps<typeof SelectPrimitive.Root<Item>>) {
   return (
     <SelectPrimitive.Root
+      asChild={asChild}
       positioning={{ placement: "bottom-start", gutter: 4, ...positioning }}
       {...props}
     >
-      {children}
-      <SelectPrimitive.HiddenSelect />
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {children}
+          <SelectPrimitive.HiddenSelect />
+        </>
+      )}
     </SelectPrimitive.Root>
   )
 }
@@ -299,7 +307,9 @@ export function SelectButton({
     : "button"
 
   const defaultProps = {
-    children: (
+    children: asChild ? (
+      children
+    ) : (
       <>
         <span {...stylex.props(styles.buttonValue)}>{children}</span>
         <ChevronsUpDownIcon className={selectTriggerIconClassName} />
@@ -323,10 +333,11 @@ export function SelectTrigger({
   xstyle: consumerXstyle,
   className,
   size = "default",
+  asChild,
   children,
   ...restProps
 }: StyleXComponentProps<
-  Omit<SelectPrimitive.TriggerProps, "asChild">,
+  ComponentProps<typeof SelectPrimitive.Trigger>,
   { size?: SelectSize | null }
 >) {
   const props = restProps
@@ -334,6 +345,7 @@ export function SelectTrigger({
 
   return (
     <SelectPrimitive.Trigger
+      asChild={asChild}
       data-slot="select-trigger"
       {...mergeStylexProps(
         stylexProps(
@@ -345,10 +357,16 @@ export function SelectTrigger({
         props,
       )}
     >
-      {children}
-      <SelectPrimitive.Indicator data-slot="select-icon">
-        <ChevronsUpDownIcon className={selectTriggerIconClassName} />
-      </SelectPrimitive.Indicator>
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {children}
+          <SelectPrimitive.Indicator data-slot="select-icon">
+            <ChevronsUpDownIcon className={selectTriggerIconClassName} />
+          </SelectPrimitive.Indicator>
+        </>
+      )}
     </SelectPrimitive.Trigger>
   )
 }
@@ -357,7 +375,7 @@ export function SelectValue({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<SelectPrimitive.ValueTextProps>) {
+}: StyleXComponentProps<ComponentProps<typeof SelectPrimitive.ValueText>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -372,11 +390,12 @@ export function SelectValue({
 export function SelectPopup({
   xstyle: consumerXstyle,
   className,
+  asChild,
   children,
   portalProps,
   ...restProps
 }: StyleXComponentProps<
-  Omit<SelectPrimitive.ContentProps, "asChild">,
+  ComponentProps<typeof SelectPrimitive.Content>,
   {
     portalProps?: PortalProps
   }
@@ -391,28 +410,35 @@ export function SelectPopup({
         data-slot="select-positioner"
       >
         <SelectPrimitive.Content
+          asChild={asChild}
           data-slot="select-popup"
           {...mergeStylexProps(
             stylexProps(
-              isCallback(className) ? className : undefined,
+              asChild || isCallback(className) ? className : undefined,
               styles.popup,
+              asChild && styles.popupSurface,
+              asChild && styles.list,
               xstyle,
             ),
             props,
           )}
         >
-          <div {...stylex.props(styles.popupSurface)}>
-            <SelectPrimitive.List
-              {...stylexProps(
-                isString(className) ? className : undefined,
-                styles.list,
-              )}
-              data-slot="select-list"
-              tabIndex={-1}
-            >
-              {children}
-            </SelectPrimitive.List>
-          </div>
+          {asChild ? (
+            children
+          ) : (
+            <div {...stylex.props(styles.popupSurface)}>
+              <SelectPrimitive.List
+                {...stylexProps(
+                  isString(className) ? className : undefined,
+                  styles.list,
+                )}
+                data-slot="select-list"
+                tabIndex={-1}
+              >
+                {children}
+              </SelectPrimitive.List>
+            </div>
+          )}
         </SelectPrimitive.Content>
       </SelectPrimitive.Positioner>
     </Portal>
@@ -422,37 +448,47 @@ export function SelectPopup({
 export function SelectItem({
   xstyle: consumerXstyle,
   className,
+  asChild,
   children,
   ...restProps
-}: StyleXComponentProps<Omit<SelectPrimitive.ItemProps, "asChild">>) {
+}: StyleXComponentProps<ComponentProps<typeof SelectPrimitive.Item>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
   return (
     <SelectPrimitive.Item
+      asChild={asChild}
       data-slot="select-item"
       {...mergeStylexProps(stylexProps(className, styles.item, xstyle), props)}
     >
-      <SelectPrimitive.ItemIndicator {...stylex.props(styles.itemIndicator)}>
-        <svg
-          {...stylex.props(selectSlotStyles.icon)}
-          aria-hidden="true"
-          fill="none"
-          height="24"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-          viewBox="0 0 24 24"
-          width="24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
-        </svg>
-      </SelectPrimitive.ItemIndicator>
-      <SelectPrimitive.ItemText {...stylex.props(styles.itemText)}>
-        {children}
-      </SelectPrimitive.ItemText>
+      {asChild ? (
+        children
+      ) : (
+        <>
+          <SelectPrimitive.ItemIndicator
+            {...stylex.props(styles.itemIndicator)}
+          >
+            <svg
+              {...stylex.props(selectSlotStyles.icon)}
+              aria-hidden="true"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
+            </svg>
+          </SelectPrimitive.ItemIndicator>
+          <SelectPrimitive.ItemText {...stylex.props(styles.itemText)}>
+            {children}
+          </SelectPrimitive.ItemText>
+        </>
+      )}
     </SelectPrimitive.Item>
   )
 }
@@ -480,7 +516,7 @@ export function SelectGroup({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<SelectPrimitive.ItemGroupProps>) {
+}: StyleXComponentProps<ComponentProps<typeof SelectPrimitive.ItemGroup>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -496,7 +532,7 @@ export function SelectLabel({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<SelectPrimitive.LabelProps>) {
+}: StyleXComponentProps<ComponentProps<typeof SelectPrimitive.Label>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -512,7 +548,9 @@ export function SelectGroupLabel({
   className,
   xstyle: consumerXstyle,
   ...restProps
-}: StyleXComponentProps<SelectPrimitive.ItemGroupLabelProps>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof SelectPrimitive.ItemGroupLabel>
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 

@@ -128,7 +128,9 @@ export function CommandDialogTrigger({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<CommandDialogPrimitive.TriggerProps>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof CommandDialogPrimitive.Trigger>
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -144,7 +146,9 @@ export function CommandDialogBackdrop({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<CommandDialogPrimitive.BackdropProps>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof CommandDialogPrimitive.Backdrop>
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -163,7 +167,9 @@ export function CommandDialogViewport({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<CommandDialogPrimitive.PositionerProps>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof CommandDialogPrimitive.Positioner>
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -186,7 +192,7 @@ export function CommandDialogPopup({
   frameTitle,
   ...restProps
 }: StyleXComponentProps<
-  CommandDialogPrimitive.ContentProps,
+  ComponentProps<typeof CommandDialogPrimitive.Content>,
   {
     portalProps?: PortalProps
     frameTitle?: ReactNode
@@ -207,7 +213,9 @@ export function CommandDialogPopup({
   )
 }
 
-export function Command<Item>(props: AutocompletePrimitive.RootProps<Item>) {
+export function Command<Item>(
+  props: ComponentProps<typeof AutocompletePrimitive.Root<Item>>,
+) {
   return (
     <Autocomplete
       open
@@ -227,6 +235,21 @@ export function CommandInput({
   const props = restProps
   const xstyle = consumerXstyle
 
+  const inputStyles = [styles.commandInput, xstyle]
+
+  if (props.asChild) {
+    return (
+      <AutocompleteInput
+        className={className}
+        data-slot="command-input"
+        placeholder={placeholder}
+        size="lg"
+        xstyle={inputStyles}
+        {...props}
+      />
+    )
+  }
+
   const controlStyles = controlXstyle
     ? [styles.inputControl, controlXstyle]
     : styles.inputControl
@@ -238,7 +261,7 @@ export function CommandInput({
         autoFocus
         className={className}
         controlXstyle={controlStyles}
-        xstyle={[styles.commandInput, xstyle]}
+        xstyle={inputStyles}
         placeholder={placeholder}
         size="lg"
         startAddon={<SearchIcon {...stylex.props(styles.searchIcon)} />}
