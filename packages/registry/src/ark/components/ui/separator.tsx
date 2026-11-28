@@ -6,6 +6,8 @@ import { mergeStylexProps, stylexProps } from "@registry/lib/stylex"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 
+export const SeparatorPrimitive = ark.hr
+
 const styles = stylex.create({
   root: {
     backgroundColor: tokens["--border"],
@@ -23,13 +25,13 @@ export function Separator({
   orientation = "horizontal",
   ...restProps
 }: StyleXComponentProps<
-  ComponentProps<typeof ark.hr> & { orientation?: "horizontal" | "vertical" }
+  ComponentProps<typeof SeparatorPrimitive> & { orientation?: "horizontal" | "vertical" }
 >) {
   const props = restProps
   const xstyle = consumerXstyle
 
   return (
-    <ark.hr
+    <SeparatorPrimitive
       aria-orientation={orientation}
       data-orientation={orientation}
       data-slot="separator"
@@ -46,4 +48,3 @@ export function Separator({
   )
 }
 
-export { ark as SeparatorPrimitive }
