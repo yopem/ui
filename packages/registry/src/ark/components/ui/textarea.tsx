@@ -2,10 +2,10 @@
 
 import type { StyleXComponentProps } from "@registry/lib/stylex"
 import type { StyleXProps } from "@registry/lib/stylex"
-import type { ComponentPropsWithoutRef, RefAttributes } from "react"
+import type { ComponentProps } from "react"
 
 import { Field as FieldPrimitive } from "@ark-ui/react/field"
-import { isString, stylexProps } from "@registry/lib/stylex"
+import { isString, mergeStylexProps, stylexProps } from "@registry/lib/stylex"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 
@@ -70,7 +70,7 @@ const styles = stylex.create({
 })
 
 export type TextareaProps = StyleXComponentProps<
-  ComponentPropsWithoutRef<"textarea"> & RefAttributes<HTMLTextAreaElement>,
+  ComponentProps<typeof FieldPrimitive.Textarea>,
   {
     size?: "sm" | "default" | "lg" | number
     unstyled?: boolean
@@ -84,6 +84,7 @@ export function Textarea({
   className,
   size = "default",
   unstyled = false,
+  asChild,
   ref,
   ...restProps
 }: TextareaProps) {
@@ -92,6 +93,20 @@ export function Textarea({
 
   const sizeStyle =
     size === "sm" ? styles.small : size === "lg" ? styles.large : null
+
+  if (asChild) {
+    return (
+      <FieldPrimitive.Textarea
+        asChild
+        ref={ref}
+        data-slot="textarea"
+        {...mergeStylexProps(
+          stylexProps(className, styles.textarea, sizeStyle, xstyle),
+          props,
+        )}
+      />
+    )
+  }
 
   const wrapperClassName = isString(className) ? className : undefined
 

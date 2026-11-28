@@ -1,6 +1,7 @@
 "use client"
 
 import type { StyleXComponentProps } from "@registry/lib/stylex"
+import type { ComponentProps } from "react"
 
 import { Slider as SliderPrimitive } from "@ark-ui/react/slider"
 import { mergeStylexProps, stylexProps } from "@registry/lib/stylex"
@@ -124,13 +125,14 @@ const styles = stylex.create({
 export function Slider({
   xstyle: consumerXstyle,
   className,
+  asChild,
   children,
   defaultValue,
   value,
   min = 0,
   max = 100,
   ...restProps
-}: StyleXComponentProps<Omit<SliderPrimitive.RootProps, "asChild">>) {
+}: StyleXComponentProps<ComponentProps<typeof SliderPrimitive.Root>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -139,6 +141,7 @@ export function Slider({
 
   return (
     <SliderPrimitive.Root
+      asChild={asChild}
       defaultValue={defaultValue ?? [min]}
       max={max}
       min={min}
@@ -146,31 +149,37 @@ export function Slider({
       value={value}
       {...mergeStylexProps(stylexProps(className, styles.root, xstyle), props)}
     >
-      {children}
-      <SliderPrimitive.Control
-        {...stylex.props(styles.control)}
-        data-slot="slider-control"
-      >
-        <SliderPrimitive.Track
-          {...stylex.props(styles.track)}
-          data-slot="slider-track"
-        >
-          <SliderPrimitive.Range
-            {...stylex.props(styles.indicator)}
-            data-slot="slider-indicator"
-          />
-        </SliderPrimitive.Track>
-        {Array.from({ length: thumbCount }, (_, index) => (
-          <SliderPrimitive.Thumb
-            key={String(index)}
-            {...stylex.props(styles.thumb)}
-            data-slot="slider-thumb"
-            index={index}
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {children}
+          <SliderPrimitive.Control
+            {...stylex.props(styles.control)}
+            data-slot="slider-control"
           >
-            <SliderPrimitive.HiddenInput />
-          </SliderPrimitive.Thumb>
-        ))}
-      </SliderPrimitive.Control>
+            <SliderPrimitive.Track
+              {...stylex.props(styles.track)}
+              data-slot="slider-track"
+            >
+              <SliderPrimitive.Range
+                {...stylex.props(styles.indicator)}
+                data-slot="slider-indicator"
+              />
+            </SliderPrimitive.Track>
+            {Array.from({ length: thumbCount }, (_, index) => (
+              <SliderPrimitive.Thumb
+                key={String(index)}
+                {...stylex.props(styles.thumb)}
+                data-slot="slider-thumb"
+                index={index}
+              >
+                <SliderPrimitive.HiddenInput />
+              </SliderPrimitive.Thumb>
+            ))}
+          </SliderPrimitive.Control>
+        </>
+      )}
     </SliderPrimitive.Root>
   )
 }
@@ -179,7 +188,7 @@ export function SliderValue({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<SliderPrimitive.ValueTextProps>) {
+}: StyleXComponentProps<ComponentProps<typeof SliderPrimitive.ValueText>>) {
   const props = restProps
   const xstyle = consumerXstyle
 

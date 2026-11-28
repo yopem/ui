@@ -1,6 +1,7 @@
 "use client"
 
 import type { StyleXComponentProps } from "@registry/lib/stylex"
+import type { ComponentProps } from "react"
 
 import { Fieldset as FieldsetPrimitive } from "@ark-ui/react/fieldset"
 import { mergeStylexProps, stylexProps } from "@registry/lib/stylex"
@@ -27,7 +28,10 @@ export function Fieldset({
   className,
   bordered = false,
   ...restProps
-}: StyleXComponentProps<FieldsetPrimitive.RootProps, { bordered?: boolean }>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof FieldsetPrimitive.Root>,
+  { bordered?: boolean }
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -46,7 +50,7 @@ export function FieldsetLegend({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<FieldsetPrimitive.LegendProps>) {
+}: StyleXComponentProps<ComponentProps<typeof FieldsetPrimitive.Legend>>) {
   const props = restProps
   const xstyle = consumerXstyle
 

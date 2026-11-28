@@ -52,7 +52,10 @@ export function Field({
   className,
   bordered = false,
   ...restProps
-}: StyleXComponentProps<FieldPrimitive.RootProps, { bordered?: boolean }>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof FieldPrimitive.Root>,
+  { bordered?: boolean }
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -76,7 +79,7 @@ export function FieldLabel({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<FieldPrimitive.LabelProps>) {
+}: StyleXComponentProps<ComponentProps<typeof FieldPrimitive.Label>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -111,7 +114,7 @@ export function FieldDescription({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<FieldPrimitive.HelperTextProps>) {
+}: StyleXComponentProps<ComponentProps<typeof FieldPrimitive.HelperText>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -130,7 +133,7 @@ export function FieldError({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<FieldPrimitive.ErrorTextProps>) {
+}: StyleXComponentProps<ComponentProps<typeof FieldPrimitive.ErrorText>>) {
   const props = restProps
   const xstyle = consumerXstyle
 

@@ -1,6 +1,7 @@
 "use client"
 
 import type { StyleXComponentProps } from "@registry/lib/stylex"
+import type { ComponentProps } from "react"
 
 import { RatingGroup } from "@ark-ui/react/rating-group"
 import { mergeStylexProps, stylexProps } from "@registry/lib/stylex"
@@ -46,52 +47,63 @@ const styles = stylex.create({
 })
 
 export type RatingProps = StyleXComponentProps<
-  Omit<RatingGroup.RootProps, "asChild">
+  ComponentProps<typeof RatingGroup.Root>
 >
 
 export function Rating({
   xstyle,
   className,
   count = 5,
+  asChild,
+  children,
   "aria-label": ariaLabel,
   ...props
 }: RatingProps) {
   return (
     <RatingGroup.Root
+      asChild={asChild}
+      aria-label={asChild ? ariaLabel : undefined}
       data-slot="rating"
       count={count}
       {...mergeStylexProps(stylexProps(className, xstyle), props)}
     >
-      <RatingGroup.Control
-        {...stylex.props(styles.root)}
-        aria-label={ariaLabel ?? "Rating"}
-      >
-        <RatingGroup.Context>
-          {(rating) =>
-            rating.items.map((index) => (
-              <RatingGroup.Item
-                key={index}
-                index={index}
-                data-slot="rating-item"
-                {...stylex.props(styles.item)}
-              >
-                <RatingGroup.ItemContext>
-                  {(item) => (
-                    <StarIcon
-                      aria-hidden
-                      {...stylex.props(
-                        styles.star,
-                        (item.highlighted || item.checked) && styles.starFilled,
+      {asChild ? (
+        children
+      ) : (
+        <>
+          <RatingGroup.Control
+            {...stylex.props(styles.root)}
+            aria-label={ariaLabel ?? "Rating"}
+          >
+            <RatingGroup.Context>
+              {(rating) =>
+                rating.items.map((index) => (
+                  <RatingGroup.Item
+                    key={index}
+                    index={index}
+                    data-slot="rating-item"
+                    {...stylex.props(styles.item)}
+                  >
+                    <RatingGroup.ItemContext>
+                      {(item) => (
+                        <StarIcon
+                          aria-hidden
+                          {...stylex.props(
+                            styles.star,
+                            (item.highlighted || item.checked) &&
+                              styles.starFilled,
+                          )}
+                        />
                       )}
-                    />
-                  )}
-                </RatingGroup.ItemContext>
-              </RatingGroup.Item>
-            ))
-          }
-        </RatingGroup.Context>
-      </RatingGroup.Control>
-      <RatingGroup.HiddenInput />
+                    </RatingGroup.ItemContext>
+                  </RatingGroup.Item>
+                ))
+              }
+            </RatingGroup.Context>
+          </RatingGroup.Control>
+          <RatingGroup.HiddenInput />
+        </>
+      )}
     </RatingGroup.Root>
   )
 }

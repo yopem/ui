@@ -194,7 +194,7 @@ export function NumberField({
   fullWidth = false,
   ...restProps
 }: StyleXComponentProps<
-  NumberFieldPrimitive.RootProps,
+  ComponentProps<typeof NumberFieldPrimitive.Root>,
   {
     size?: "sm" | "default" | "lg"
     fullWidth?: boolean
@@ -233,7 +233,7 @@ export function NumberFieldGroup({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<NumberFieldPrimitive.ControlProps>) {
+}: StyleXComponentProps<ComponentProps<typeof NumberFieldPrimitive.Control>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -248,20 +248,27 @@ export function NumberFieldGroup({
 export function NumberFieldDecrement({
   xstyle: consumerXstyle,
   className,
+  asChild,
+  children,
   ...restProps
-}: StyleXComponentProps<NumberFieldPrimitive.DecrementTriggerProps>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof NumberFieldPrimitive.DecrementTrigger>
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 
   return (
     <NumberFieldPrimitive.DecrementTrigger
+      asChild={asChild}
       data-slot="number-field-decrement"
       {...mergeStylexProps(
         stylexProps(className, styles.stepper, styles.decrement, xstyle),
         props,
       )}
     >
-      <MinusIcon {...stylex.props(styles.icon)} />
+      {asChild
+        ? children
+        : (children ?? <MinusIcon {...stylex.props(styles.icon)} />)}
     </NumberFieldPrimitive.DecrementTrigger>
   )
 }
@@ -269,20 +276,27 @@ export function NumberFieldDecrement({
 export function NumberFieldIncrement({
   xstyle: consumerXstyle,
   className,
+  asChild,
+  children,
   ...restProps
-}: StyleXComponentProps<NumberFieldPrimitive.IncrementTriggerProps>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof NumberFieldPrimitive.IncrementTrigger>
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 
   return (
     <NumberFieldPrimitive.IncrementTrigger
+      asChild={asChild}
       data-slot="number-field-increment"
       {...mergeStylexProps(
         stylexProps(className, styles.stepper, styles.increment, xstyle),
         props,
       )}
     >
-      <PlusIcon {...stylex.props(styles.icon)} />
+      {asChild
+        ? children
+        : (children ?? <PlusIcon {...stylex.props(styles.icon)} />)}
     </NumberFieldPrimitive.IncrementTrigger>
   )
 }
@@ -291,7 +305,7 @@ export function NumberFieldInput({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<NumberFieldPrimitive.InputProps>) {
+}: StyleXComponentProps<ComponentProps<typeof NumberFieldPrimitive.Input>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -307,25 +321,32 @@ export function NumberFieldScrubArea({
   xstyle: consumerXstyle,
   className,
   label,
+  asChild,
+  children,
   ...restProps
 }: StyleXComponentProps<
-  NumberFieldPrimitive.ScrubberProps,
-  { label: string }
+  ComponentProps<typeof NumberFieldPrimitive.Scrubber>,
+  { label?: string }
 >) {
   const props = restProps
   const xstyle = consumerXstyle
 
   return (
     <NumberFieldPrimitive.Scrubber
+      asChild={asChild}
       data-slot="number-field-scrub-area"
       {...mergeStylexProps(
         stylexProps(className, styles.scrubArea, xstyle),
         props,
       )}
     >
-      <NumberFieldPrimitive.Label {...stylex.props(styles.scrubLabel)}>
-        {label}
-      </NumberFieldPrimitive.Label>
+      {asChild ? (
+        children
+      ) : (
+        <NumberFieldPrimitive.Label {...stylex.props(styles.scrubLabel)}>
+          {label}
+        </NumberFieldPrimitive.Label>
+      )}
     </NumberFieldPrimitive.Scrubber>
   )
 }

@@ -119,10 +119,11 @@ export function OTPField({
   xstyle: consumerXstyle,
   className,
   size = "default",
+  asChild,
   children,
   ...restProps
 }: StyleXComponentProps<
-  Omit<ComponentProps<typeof OTPFieldPrimitive.Root>, "asChild">,
+  ComponentProps<typeof OTPFieldPrimitive.Root>,
   {
     size?: "default" | "lg"
   }
@@ -132,6 +133,7 @@ export function OTPField({
 
   return (
     <OTPFieldPrimitive.Root
+      asChild={asChild}
       data-size={size}
       data-slot="otp-field"
       {...mergeStylexProps(
@@ -144,8 +146,14 @@ export function OTPField({
         props,
       )}
     >
-      {children}
-      <OTPFieldPrimitive.HiddenInput />
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {children}
+          <OTPFieldPrimitive.HiddenInput />
+        </>
+      )}
     </OTPFieldPrimitive.Root>
   )
 }

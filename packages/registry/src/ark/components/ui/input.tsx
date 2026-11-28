@@ -5,7 +5,12 @@ import type { StyleXProps } from "@registry/lib/stylex"
 import type { ComponentProps } from "react"
 
 import { Field } from "@ark-ui/react/field"
-import { isNumber, isString, stylexProps } from "@registry/lib/stylex"
+import {
+  isNumber,
+  isString,
+  mergeStylexProps,
+  stylexProps,
+} from "@registry/lib/stylex"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 
@@ -196,6 +201,7 @@ export function Input({
   unstyled = false,
   nativeInput = false,
   bordered = true,
+  asChild,
   ...restProps
 }: InputProps) {
   const props = restProps
@@ -204,7 +210,7 @@ export function Input({
   const sizeStyle = getInputSizeStyle(size)
 
   const inputProps = stylexProps(
-    undefined,
+    asChild ? className : undefined,
     styles.input,
     sizeStyle,
     props.type === "search" && styles.search,
@@ -212,6 +218,17 @@ export function Input({
     stylex.defaultMarker(),
     xstyle,
   )
+
+  if (asChild) {
+    return (
+      <InputPrimitive
+        asChild
+        data-slot="input"
+        size={isNumber(size) ? size : undefined}
+        {...mergeStylexProps(inputProps, props)}
+      />
+    )
+  }
 
   const wrapperClassName = isString(className) ? className : undefined
 

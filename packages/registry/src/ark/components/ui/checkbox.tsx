@@ -1,6 +1,7 @@
 "use client"
 
 import type { StyleXComponentProps } from "@registry/lib/stylex"
+import type { ComponentProps } from "react"
 
 import { Checkbox as CheckboxPrimitive } from "@ark-ui/react/checkbox"
 import { stylexProps } from "@registry/lib/stylex"
@@ -86,35 +87,49 @@ function CheckboxIcon({ indeterminate }: { indeterminate: boolean }) {
 export function Checkbox({
   xstyle: consumerXstyle,
   className,
+  asChild,
   children,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   ...restProps
-}: StyleXComponentProps<Omit<CheckboxPrimitive.RootProps, "asChild">>) {
+}: StyleXComponentProps<ComponentProps<typeof CheckboxPrimitive.Root>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
   return (
-    <CheckboxPrimitive.Root data-slot="checkbox" {...props}>
-      <CheckboxPrimitive.HiddenInput
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledBy}
-      />
-      <CheckboxPrimitive.Control
-        {...stylexProps(className, styles.root, xstyle)}
-      >
-        <CheckboxPrimitive.Indicator
-          {...stylex.props(styles.indicator)}
-          data-slot="checkbox-indicator"
-        >
-          <CheckboxPrimitive.Context>
-            {(checkbox) => (
-              <CheckboxIcon indeterminate={checkbox.indeterminate} />
-            )}
-          </CheckboxPrimitive.Context>
-        </CheckboxPrimitive.Indicator>
-      </CheckboxPrimitive.Control>
-      {children}
+    <CheckboxPrimitive.Root
+      asChild={asChild}
+      aria-label={asChild ? ariaLabel : undefined}
+      aria-labelledby={asChild ? ariaLabelledBy : undefined}
+      data-slot="checkbox"
+      {...(asChild ? stylexProps(className, xstyle) : undefined)}
+      {...props}
+    >
+      {asChild ? (
+        children
+      ) : (
+        <>
+          <CheckboxPrimitive.HiddenInput
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledBy}
+          />
+          <CheckboxPrimitive.Control
+            {...stylexProps(className, styles.root, xstyle)}
+          >
+            <CheckboxPrimitive.Indicator
+              {...stylex.props(styles.indicator)}
+              data-slot="checkbox-indicator"
+            >
+              <CheckboxPrimitive.Context>
+                {(checkbox) => (
+                  <CheckboxIcon indeterminate={checkbox.indeterminate} />
+                )}
+              </CheckboxPrimitive.Context>
+            </CheckboxPrimitive.Indicator>
+          </CheckboxPrimitive.Control>
+          {children}
+        </>
+      )}
     </CheckboxPrimitive.Root>
   )
 }

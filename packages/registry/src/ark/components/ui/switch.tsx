@@ -1,6 +1,7 @@
 "use client"
 
 import type { StyleXComponentProps } from "@registry/lib/stylex"
+import type { ComponentProps } from "react"
 
 import { Switch as SwitchPrimitive } from "@ark-ui/react/switch"
 import { stylexProps } from "@registry/lib/stylex"
@@ -77,27 +78,43 @@ const styles = stylex.create({
 export function Switch({
   xstyle: consumerXstyle,
   className,
+  asChild,
   children,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   ...restProps
-}: StyleXComponentProps<Omit<SwitchPrimitive.RootProps, "asChild">>) {
+}: StyleXComponentProps<ComponentProps<typeof SwitchPrimitive.Root>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
   return (
-    <SwitchPrimitive.Root data-slot="switch" {...props}>
-      <SwitchPrimitive.HiddenInput
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledBy}
-      />
-      <SwitchPrimitive.Control {...stylexProps(className, styles.root, xstyle)}>
-        <SwitchPrimitive.Thumb
-          {...stylex.props(styles.thumb)}
-          data-slot="switch-thumb"
-        />
-      </SwitchPrimitive.Control>
-      {children}
+    <SwitchPrimitive.Root
+      asChild={asChild}
+      aria-label={asChild ? ariaLabel : undefined}
+      aria-labelledby={asChild ? ariaLabelledBy : undefined}
+      data-slot="switch"
+      {...(asChild ? stylexProps(className, xstyle) : undefined)}
+      {...props}
+    >
+      {asChild ? (
+        children
+      ) : (
+        <>
+          <SwitchPrimitive.HiddenInput
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledBy}
+          />
+          <SwitchPrimitive.Control
+            {...stylexProps(className, styles.root, xstyle)}
+          >
+            <SwitchPrimitive.Thumb
+              {...stylex.props(styles.thumb)}
+              data-slot="switch-thumb"
+            />
+          </SwitchPrimitive.Control>
+          {children}
+        </>
+      )}
     </SwitchPrimitive.Root>
   )
 }

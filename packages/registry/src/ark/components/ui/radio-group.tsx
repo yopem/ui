@@ -1,6 +1,7 @@
 "use client"
 
 import type { StyleXComponentProps } from "@registry/lib/stylex"
+import type { ComponentProps } from "react"
 
 import { ark } from "@ark-ui/react"
 import { RadioGroup as RadioGroupPrimitive } from "@ark-ui/react/radio-group"
@@ -67,7 +68,7 @@ export function RadioGroup({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<RadioGroupPrimitive.RootProps>) {
+}: StyleXComponentProps<ComponentProps<typeof RadioGroupPrimitive.Root>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -82,29 +83,43 @@ export function RadioGroup({
 export function Radio({
   xstyle: consumerXstyle,
   className,
+  asChild,
   children,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   ...restProps
-}: StyleXComponentProps<Omit<RadioGroupPrimitive.ItemProps, "asChild">>) {
+}: StyleXComponentProps<ComponentProps<typeof RadioGroupPrimitive.Item>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
   return (
-    <RadioGroupPrimitive.Item data-slot="radio" {...props}>
-      <RadioGroupPrimitive.ItemHiddenInput
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledBy}
-      />
-      <RadioGroupPrimitive.ItemControl
-        {...stylexProps(className, styles.radio, xstyle)}
-      >
-        <ark.span
-          {...stylex.props(styles.indicator)}
-          data-slot="radio-indicator"
-        />
-      </RadioGroupPrimitive.ItemControl>
-      {children}
+    <RadioGroupPrimitive.Item
+      asChild={asChild}
+      aria-label={asChild ? ariaLabel : undefined}
+      aria-labelledby={asChild ? ariaLabelledBy : undefined}
+      data-slot="radio"
+      {...(asChild ? stylexProps(className, xstyle) : undefined)}
+      {...props}
+    >
+      {asChild ? (
+        children
+      ) : (
+        <>
+          <RadioGroupPrimitive.ItemHiddenInput
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledBy}
+          />
+          <RadioGroupPrimitive.ItemControl
+            {...stylexProps(className, styles.radio, xstyle)}
+          >
+            <ark.span
+              {...stylex.props(styles.indicator)}
+              data-slot="radio-indicator"
+            />
+          </RadioGroupPrimitive.ItemControl>
+          {children}
+        </>
+      )}
     </RadioGroupPrimitive.Item>
   )
 }
