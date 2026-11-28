@@ -1,6 +1,7 @@
 "use client"
 
 import type { StyleXComponentProps } from "@registry/lib/stylex"
+import type { ComponentProps } from "react"
 
 import { ark } from "@ark-ui/react"
 import { Accordion as AccordionPrimitive } from "@ark-ui/react/accordion"
@@ -68,7 +69,7 @@ export function Accordion({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<AccordionPrimitive.RootProps>) {
+}: StyleXComponentProps<ComponentProps<typeof AccordionPrimitive.Root>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -84,7 +85,7 @@ export function AccordionItem({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<AccordionPrimitive.ItemProps>) {
+}: StyleXComponentProps<ComponentProps<typeof AccordionPrimitive.Item>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -102,7 +103,9 @@ export function AccordionTrigger({
   asChild,
   children,
   ...restProps
-}: StyleXComponentProps<AccordionPrimitive.ItemTriggerProps>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof AccordionPrimitive.ItemTrigger>
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -138,7 +141,9 @@ export function AccordionPanel({
   asChild,
   children,
   ...restProps
-}: StyleXComponentProps<AccordionPrimitive.ItemContentProps>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof AccordionPrimitive.ItemContent>
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 

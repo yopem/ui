@@ -52,3 +52,28 @@ test("a fresh alert dialog install includes its button and icons", async () => {
     ).toBe(true)
   }
 })
+
+test("Ark references include the native composition and ref props", async () => {
+  for (const [item, part] of [
+    ["accordion", "AccordionTrigger"],
+    ["tabs", "TabsList"],
+    ["avatar", "Avatar"],
+  ]) {
+    const reference: unknown = JSON.parse(
+      await readFile(resolve(root, `ark-ui/docs/${item}.json`), "utf8"),
+    )
+
+    expect(reference).toHaveProperty(
+      "parts",
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: part,
+          props: expect.arrayContaining([
+            expect.objectContaining({ name: "asChild" }),
+            expect.objectContaining({ name: "ref" }),
+          ]),
+        }),
+      ]),
+    )
+  }
+})

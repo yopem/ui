@@ -1,6 +1,7 @@
 "use client"
 
 import type { StyleXComponentProps } from "@registry/lib/stylex"
+import type { ComponentProps } from "react"
 
 import { Collapsible as CollapsiblePrimitive } from "@ark-ui/react/collapsible"
 import { mergeStylexProps, stylexProps } from "@registry/lib/stylex"
@@ -18,7 +19,7 @@ export function Collapsible({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<CollapsiblePrimitive.RootProps>) {
+}: StyleXComponentProps<ComponentProps<typeof CollapsiblePrimitive.Root>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -34,7 +35,7 @@ export function CollapsibleTrigger({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<CollapsiblePrimitive.TriggerProps>) {
+}: StyleXComponentProps<ComponentProps<typeof CollapsiblePrimitive.Trigger>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -50,7 +51,7 @@ export function CollapsiblePanel({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<CollapsiblePrimitive.ContentProps>) {
+}: StyleXComponentProps<ComponentProps<typeof CollapsiblePrimitive.Content>>) {
   const props = restProps
   const xstyle = consumerXstyle
 

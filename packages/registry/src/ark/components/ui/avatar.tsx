@@ -1,6 +1,7 @@
 "use client"
 
 import type { StyleXComponentProps } from "@registry/lib/stylex"
+import type { ComponentProps } from "react"
 
 import { Avatar as AvatarPrimitive } from "@ark-ui/react/avatar"
 import { mergeStylexProps, stylexProps } from "@registry/lib/stylex"
@@ -39,7 +40,7 @@ export function Avatar({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<AvatarPrimitive.RootProps>) {
+}: StyleXComponentProps<ComponentProps<typeof AvatarPrimitive.Root>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -55,7 +56,7 @@ export function AvatarImage({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<AvatarPrimitive.ImageProps>) {
+}: StyleXComponentProps<ComponentProps<typeof AvatarPrimitive.Image>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -71,7 +72,7 @@ export function AvatarFallback({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<AvatarPrimitive.FallbackProps>) {
+}: StyleXComponentProps<ComponentProps<typeof AvatarPrimitive.Fallback>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
