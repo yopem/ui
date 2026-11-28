@@ -448,9 +448,10 @@ Set `source` to your atoms module if you use a custom wrapper.
 ## Component imports
 
 `no-restyle` and `enforce-styling-methods` identify components through their
-imports. Default sources are `@/components/ui/`, `@registry/components/ui/`, and
-`@yopem-ui/ui`. Source patterns match an exact import or an import that starts
-with the pattern. The rules support import aliases and namespace imports.
+imports. Consumer defaults include `@/components/ui/` and `@yopem-ui/ui`. The
+rules also recognize the shared and provider-specific paths in the Yopem UI
+repository. Source patterns match an exact import or an import that starts with
+the pattern. The rules support import aliases and namespace imports.
 
 Set `componentSources` and `styleComponents` when you use custom import paths or
 component names. These arrays replace their defaults. Include every source and
