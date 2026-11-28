@@ -33,6 +33,17 @@ Use `--framework` when detection finds more than one supported framework.
 Accepted values are `vite`, `tanstack-router`, `tanstack-start`, `react-router`,
 `next`, and `astro`.
 
+### Component provider
+
+Use Base UI by default. To select Ark UI, run:
+
+```sh
+bunx --bun @yopem-ui/cli init --provider ark-ui
+```
+
+The CLI saves the provider in `ui.json`. The add and update commands use this
+setting. Provider selection does not convert installed components.
+
 ### Design system guidance
 
 Interactive init offers `DESIGN.md`, update `AGENTS.md`, or do nothing. Press

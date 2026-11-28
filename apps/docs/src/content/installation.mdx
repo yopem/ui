@@ -32,6 +32,17 @@ The command keeps existing project code. If configuration conflicts with
 required settings or is unsupported, it stops with an error instead of
 overwriting that configuration.
 
+### Select a component provider
+
+Base UI is the default. To use Ark UI, select it before you add components:
+
+```sh
+bunx --bun @yopem-ui/cli init --provider ark-ui
+```
+
+Use the [Ark UI catalog](/components/ark-ui) for Ark props and examples. Keep the
+same provider for all components in a project.
+
 ### If your project has multiple frameworks
 
 Select the framework explicitly:
