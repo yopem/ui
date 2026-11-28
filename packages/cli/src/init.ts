@@ -1804,22 +1804,6 @@ export async function initProject(
     if (before !== after) edits.set(path, { before, after })
   }
 
-  if (options.guidance === "design" || options.guidance === "agents") {
-    const path = options.guidance === "design" ? "DESIGN.md" : "AGENTS.md"
-    await plan(
-      path,
-      (content) =>
-        designGuidance(content, `${importPrefix}/`, {
-          components: componentSource.slice(0, -1),
-          tokens: imports.tokens,
-          lib: imports.lib,
-          css: imports.css,
-        }),
-      "",
-      "Yopem UI design system guidance; preserve content outside the managed block",
-    )
-  }
-
   const retired = new Map<string, string>()
 
   let babelConfig: ReturnType<typeof migrateBabel> = {
@@ -2140,6 +2124,27 @@ export async function initProject(
 
   if (!basePlan.changes.get(cssPath)?.after?.includes("@stylex;")) {
     throw new Error(`Add @stylex; to ${cssPath} before configuring StyleX`)
+  }
+
+  if (options.guidance === "design" || options.guidance === "agents") {
+    const path = options.guidance === "design" ? "DESIGN.md" : "AGENTS.md"
+    await plan(
+      path,
+      (content) =>
+        designGuidance(
+          content,
+          `${importPrefix}/`,
+          {
+            components: componentSource.slice(0, -1),
+            tokens: imports.tokens,
+            lib: imports.lib,
+            css: imports.css,
+          },
+          basePlan.provider,
+        ),
+      "",
+      "Yopem UI design system guidance; preserve content outside the managed block",
+    )
   }
 
   const runtimeRequirements =

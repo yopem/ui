@@ -69,6 +69,7 @@ interface Provenance {
 interface Manifest {
   version: 1
   files: Record<string, string>
+  provider?: Provider
   importPrefix?: string
   provenance?: Record<string, Provenance>
   paths?: Partial<InstallPaths>
@@ -261,8 +262,15 @@ export interface InstallResult {
   warnings?: string[]
 }
 
+export type Provider = "base-ui" | "ark-ui"
+
+export function isProvider(value: JsonValue | undefined): value is Provider {
+  return value === "base-ui" || value === "ark-ui"
+}
+
 export interface InstallOptions {
   cwd?: string
+  provider?: Provider
   dryRun?: boolean
   force?: boolean
   importPrefix?: string
@@ -299,6 +307,16 @@ function registryBaseUrl(value: string) {
   }
 
   return url.href.replace(/\/+$/, "")
+}
+
+function registryProvider(registryUrl: string): Provider {
+  const segment = new URL(registryUrl).pathname.split("/").at(-1)
+
+  return segment?.replace(/%[\da-f]{2}/gi, (code) =>
+    String.fromCharCode(Number.parseInt(code.slice(1), 16)),
+  ) === "ark-ui"
+    ? "ark-ui"
+    : "base-ui"
 }
 
 async function registryItemJson(
@@ -541,6 +559,9 @@ function readManifest(content: string | null): Manifest {
     throw new Error("Invalid ui.json")
   }
 
+  if (value.provider !== undefined && !isProvider(value.provider))
+    throw new Error("Invalid provider in ui.json; use base-ui or ark-ui")
+
   const paths = readPaths(value.paths)
 
   if (
@@ -610,6 +631,7 @@ function readManifest(content: string | null): Manifest {
   return {
     version: 1,
     files,
+    ...(value.provider !== undefined && { provider: value.provider }),
     ...(paths !== undefined && { paths }),
     ...(value.sourceRoot !== undefined && { sourceRoot: value.sourceRoot }),
     ...(value.provenance !== undefined && { provenance }),
@@ -817,7 +839,16 @@ export async function runBun(args: string[], cwd: string) {
 
 export async function planInstall(name: string, options: InstallOptions = {}) {
   if (!namePattern.test(name)) throw new Error(`Invalid item name: ${name}`)
-  const registryUrl = registryBaseUrl(options.registryUrl ?? defaultRegistryUrl)
+
+  const registryRoot = registryBaseUrl(
+    options.registryUrl ?? defaultRegistryUrl,
+  )
+
+  if (registryProvider(registryRoot) === "ark-ui")
+    throw new Error(
+      "Use the common registry root without /ark-ui in --registry",
+    )
+
   const requestTimeoutMs = options.requestTimeoutMs ?? 30_000
 
   if (
@@ -839,6 +870,34 @@ export async function planInstall(name: string, options: InstallOptions = {}) {
 
   const manifest = readManifest(manifestText)
   const originalManifest = JSON.stringify(manifest)
+  const previousProvider = manifest.provider ?? "base-ui"
+  const provider = options.provider ?? previousProvider
+  const trackedFiles = Object.keys(manifest.files)
+
+  if (options.provider !== undefined && !isProvider(options.provider))
+    throw new Error("Invalid provider; use base-ui or ark-ui")
+
+  if (provider !== previousProvider && trackedFiles.length > 0)
+    throw new Error(
+      `Cannot change provider from ${previousProvider} to ${provider} with tracked files`,
+    )
+
+  for (const path of trackedFiles) {
+    const origin = manifest.provenance?.[path]
+
+    const trackedProvider = origin
+      ? registryProvider(origin.registryUrl)
+      : "base-ui"
+
+    if (trackedProvider !== provider)
+      throw new Error(
+        `Provider ${provider} does not match tracked file from ${trackedProvider}: ${path}`,
+      )
+  }
+
+  const registryUrl =
+    provider === "ark-ui" ? `${registryRoot}/ark-ui` : registryRoot
+
   const importPrefix = options.importPrefix ?? manifest.importPrefix ?? "@"
 
   if (
@@ -851,7 +910,7 @@ export async function planInstall(name: string, options: InstallOptions = {}) {
 
   if (
     importPrefix !== (manifest.importPrefix ?? "@") &&
-    Object.keys(manifest.files).length > 0
+    trackedFiles.length > 0
   ) {
     throw new Error("Cannot change import prefix with tracked files")
   }
@@ -867,13 +926,10 @@ export async function planInstall(name: string, options: InstallOptions = {}) {
   )
     throw new Error("Invalid source root")
 
-  if (
-    sourceRoot !== (manifest.sourceRoot ?? "src") &&
-    Object.keys(manifest.files).length > 0
-  )
+  if (sourceRoot !== (manifest.sourceRoot ?? "src") && trackedFiles.length > 0)
     throw new Error("Cannot change source root with tracked files")
 
-  for (const tracked of Object.keys(manifest.files)) {
+  for (const tracked of trackedFiles) {
     const target =
       manifest.provenance?.[tracked]?.target ??
       (tracked.startsWith("src/") ? `@/${tracked.slice(4)}` : undefined)
@@ -1070,6 +1126,13 @@ export async function planInstall(name: string, options: InstallOptions = {}) {
     }
   }
 
+  if (
+    manifestText === null ||
+    options.provider !== undefined ||
+    JSON.stringify(manifest) !== originalManifest
+  )
+    manifest.provider = provider
+
   const manifestAfter =
     manifestText !== null && JSON.stringify(manifest) === originalManifest
       ? manifestText
@@ -1088,6 +1151,7 @@ export async function planInstall(name: string, options: InstallOptions = {}) {
     run,
     paths,
     importPaths,
+    provider,
     changes,
     installed,
     skipped,

@@ -1,6 +1,7 @@
 import { runCli } from "@cli/cli"
 import { installItem } from "@cli/install"
 import { afterAll, expect, test } from "bun:test"
+import { rejects } from "node:assert/strict"
 import { createHash } from "node:crypto"
 import {
   mkdirSync,
@@ -129,6 +130,9 @@ test("CLI init, add and update use explicit local registry instead of programmat
 
   try {
     await runCli(["init", "--registry", registryUrl], options)
+    expect(
+      JSON.parse(readFileSync(join(project.root, "ui.json"), "utf8")),
+    ).toHaveProperty("provider", "base-ui")
     await runCli(["add", "button", "--registry", registryUrl], options)
     version = 2
     await runCli(["update", "button", "--registry", registryUrl], options)
@@ -155,6 +159,146 @@ test("CLI init, add and update use explicit local registry instead of programmat
     )
   } finally {
     await server.stop(true)
+    project.dispose()
+  }
+})
+
+test("Ark selection persists for init, add, update, and registry dependencies", async () => {
+  const project = fixture()
+  const requests: string[] = []
+  let version = 1
+
+  const server = Bun.serve({
+    hostname: "127.0.0.1",
+    port: 0,
+    fetch(request) {
+      const path = new URL(request.url).pathname
+      requests.push(path)
+      const name = /^\/r\/(?:1\.0\.0\/)?ark-ui\/([a-z]+)\.json$/.exec(path)?.[1]
+
+      if (!name) return new Response(null, { status: 404 })
+
+      return Response.json(
+        item(name, version, name === "button" ? ["shared"] : []),
+      )
+    },
+  })
+
+  const options = {
+    cwd: project.root,
+    run: project.run,
+    registryUrl: `${server.url}r/`,
+  }
+
+  const config = join(project.root, "ui.json")
+
+  try {
+    const before = project.snapshot()
+    await runCli(["init", "--provider", "ark-ui", "--dry-run"], options)
+    expect(project.snapshot()).toEqual(before)
+    expect(project.calls).toEqual([])
+
+    await runCli(
+      ["init", "--provider", "ark-ui", "--guidance", "agents"],
+      options,
+    )
+    expect(JSON.parse(readFileSync(config, "utf8"))).toHaveProperty(
+      "provider",
+      "ark-ui",
+    )
+    expect(readFileSync(join(project.root, "AGENTS.md"), "utf8")).not.toContain(
+      "Base UI",
+    )
+    await runCli(["init"], options)
+    await runCli(["add", "button"], options)
+    version = 2
+    await runCli(
+      ["update", "button", "--registry", `${server.url}r/1.0.0/`],
+      options,
+    )
+    expect(requests).toEqual([
+      "/r/ark-ui/base.json",
+      "/r/ark-ui/base.json",
+      "/r/ark-ui/base.json",
+      "/r/ark-ui/button.json",
+      "/r/ark-ui/shared.json",
+      "/r/1.0.0/ark-ui/button.json",
+      "/r/1.0.0/ark-ui/shared.json",
+    ])
+    expect(
+      readFileSync(join(project.root, "src/lib/button.ts"), "utf8"),
+    ).toContain("value = 2")
+    expect(
+      readFileSync(join(project.root, "src/lib/shared.ts"), "utf8"),
+    ).toContain("value = 2")
+
+    const installed = project.snapshot()
+    await rejects(
+      runCli(["init", "--provider", "base-ui"], options),
+      /provider/i,
+    )
+    expect(project.snapshot()).toEqual(installed)
+
+    const tracked: { provider?: string } = JSON.parse(
+      readFileSync(config, "utf8"),
+    )
+
+    project.put("ui.json", JSON.stringify({ ...tracked, provider: "base-ui" }))
+
+    const edited = project.snapshot()
+    await rejects(runCli(["add", "other", "--force"], options), /provider/i)
+    expect(project.snapshot()).toEqual(edited)
+    expect(requests).toHaveLength(7)
+    logs.push(
+      `Ark provider workflow: ${requests.join(", ")}\nProvider conflicts leave files unchanged.`,
+    )
+  } finally {
+    await server.stop(true)
+    project.dispose()
+  }
+})
+
+test("legacy tracked files default to Base UI and reject provider overrides", async () => {
+  const project = fixture()
+  const hash = item("base").files[0].integrity
+
+  const options = {
+    cwd: project.root,
+    run: project.run,
+    registryUrl: "https://unused.example/r",
+  }
+
+  try {
+    project.put(
+      "ui.json",
+      JSON.stringify({ version: 1, files: { "src/styles/styles.css": hash } }),
+    )
+    const before = project.snapshot()
+    await rejects(
+      runCli(["init", "--provider", "ark-ui", "--dry-run"], options),
+      /provider.*tracked/i,
+    )
+    await rejects(
+      runCli(
+        ["add", "button", "--registry", `${options.registryUrl}/ark-ui`],
+        options,
+      ),
+      /registry root/i,
+    )
+    await rejects(
+      runCli(["add", "button", "--provider", "ark-ui"], options),
+      /Usage:/,
+    )
+    await rejects(runCli(["init", "--provider", "unknown"], options), /Usage:/)
+    expect(project.snapshot()).toEqual(before)
+    expect(project.calls).toEqual([])
+
+    project.put(
+      "ui.json",
+      JSON.stringify({ version: 1, files: {}, provider: "unknown" }),
+    )
+    await rejects(runCli(["add", "button"], options), /provider.*ui\.json/i)
+  } finally {
     project.dispose()
   }
 })
