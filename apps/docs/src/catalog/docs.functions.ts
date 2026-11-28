@@ -3,6 +3,8 @@ import type { componentDocs } from "@registry/docs"
 import { rewriteImports } from "@registry/source-files"
 import { z } from "zod"
 
+import type { ComponentProvider } from "./provider"
+
 import { getDocumentationItems, getRequiredItems } from "./docs-data"
 import { messageExampleDetails } from "./message-example-details"
 import { usageSnippets } from "./usage"
@@ -16,7 +18,12 @@ const sources = import.meta.glob<string>(
 )
 
 const previewSources = import.meta.glob<string>(
-  ["./previews/*.tsx", "./message-examples/*.tsx"],
+  [
+    "./previews/*.tsx",
+    "./message-examples/*.tsx",
+    "./ark-previews/*.tsx",
+    "./ark-message-examples/*.tsx",
+  ],
   {
     query: "?raw",
     import: "default",
@@ -24,7 +31,7 @@ const previewSources = import.meta.glob<string>(
 )
 
 const documentationSources = import.meta.glob<(typeof componentDocs)[number]>(
-  "../../public/r/docs/*.json",
+  ["../../public/r/docs/*.json", "../../public/r/ark-ui/docs/*.json"],
   { import: "default" },
 )
 
@@ -32,13 +39,23 @@ const slugSchema = z
   .string()
   .regex(/^[a-z0-9-]+$/, { error: "Invalid component name" })
 
-export async function getDocumentation({ data }: { data: string }) {
+export async function getDocumentation({
+  data,
+  provider = "base-ui",
+}: {
+  data: string
+  provider?: ComponentProvider
+}) {
+  const ark = provider === "ark-ui"
+  const registryPath = ark ? "../../public/r/ark-ui" : "../../public/r"
+
   const slug = slugSchema.parse(data)
   const items = getDocumentationItems(slug)
 
   const docs = await Promise.all(
     items.map((item) => {
-      const load = documentationSources[`../../public/r/docs/${item.name}.json`]
+      const load =
+        documentationSources[`${registryPath}/docs/${item.name}.json`]
 
       if (!load) throw new Error(`Missing API reference: ${item.name}`)
 
@@ -46,12 +63,13 @@ export async function getDocumentation({ data }: { data: string }) {
     }),
   )
 
+  const examplesDirectory = ark ? "ark-message-examples" : "message-examples"
+
   const previewLoader =
-    previewSources[
-      slug === "message"
-        ? "./message-examples/basic-conversation.tsx"
-        : `./previews/${slug}.tsx`
-    ]
+    slug === "message"
+      ? previewSources[`./${examplesDirectory}/basic-conversation.tsx`]
+      : ((ark ? previewSources[`./ark-previews/${slug}.tsx`] : undefined) ??
+        previewSources[`./previews/${slug}.tsx`])
 
   const previewSource = previewLoader
     ? rewriteImports(await previewLoader())
@@ -59,7 +77,7 @@ export async function getDocumentation({ data }: { data: string }) {
 
   const sharedExampleLoader =
     slug === "message"
-      ? previewSources["./message-examples/message-demo-parts.tsx"]
+      ? previewSources[`./${examplesDirectory}/message-demo-parts.tsx`]
       : undefined
 
   const sharedExampleSource = sharedExampleLoader
@@ -68,7 +86,7 @@ export async function getDocumentation({ data }: { data: string }) {
 
   const examples = await Promise.all(
     (slug === "message" ? messageExampleDetails : []).map(async (example) => {
-      const load = previewSources[`./message-examples/${example.id}.tsx`]
+      const load = previewSources[`./${examplesDirectory}/${example.id}.tsx`]
 
       if (!load) throw new Error(`Missing example source: ${example.id}`)
 
@@ -76,14 +94,18 @@ export async function getDocumentation({ data }: { data: string }) {
     }),
   )
 
-  const allItems = getRequiredItems(
-    slug,
-    [
-      previewSource,
-      sharedExampleSource,
-      ...examples.map(({ source }) => source),
-    ].join("\n"),
-  )
+  const usage = ark ? "" : (usageSnippets.get(slug) ?? "")
+
+  const allItems = ark
+    ? []
+    : getRequiredItems(
+        slug,
+        [
+          previewSource,
+          sharedExampleSource,
+          ...examples.map(({ source }) => source),
+        ].join("\n"),
+      )
 
   const files = [
     ...new Map(
@@ -119,7 +141,8 @@ export async function getDocumentation({ data }: { data: string }) {
   return {
     title: items.map((item) => item.title).join(" + "),
     description: items.map((item) => item.description).join(" "),
-    usage: usageSnippets.get(slug) ?? "",
+    usage,
+    provider,
     previewSource,
     sharedExampleSource,
     examples,
