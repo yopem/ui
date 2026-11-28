@@ -183,7 +183,7 @@ export function AlertDialogTrigger({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<AlertDialogPrimitive.TriggerProps>) {
+}: StyleXComponentProps<ComponentProps<typeof AlertDialogPrimitive.Trigger>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -199,7 +199,7 @@ export function AlertDialogBackdrop({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<AlertDialogPrimitive.BackdropProps>) {
+}: StyleXComponentProps<ComponentProps<typeof AlertDialogPrimitive.Backdrop>>) {
   const props = restProps
   const xstyle = consumerXstyle
   const dialog = useDialogContext()
@@ -221,7 +221,9 @@ export function AlertDialogViewport({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<AlertDialogPrimitive.PositionerProps>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof AlertDialogPrimitive.Positioner>
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -240,6 +242,7 @@ export function AlertDialogPopup({
   xstyle: consumerXstyle,
   className,
   children,
+  asChild,
   showCloseButton = true,
   closeProps,
   bottomStickOnMobile = true,
@@ -247,12 +250,12 @@ export function AlertDialogPopup({
   portalProps,
   ...restProps
 }: StyleXComponentProps<
-  Omit<AlertDialogPrimitive.ContentProps, "asChild">,
+  ComponentProps<typeof AlertDialogPrimitive.Content>,
   {
     bottomStickOnMobile?: boolean
     frameTitle?: ReactNode
     showCloseButton?: boolean
-    closeProps?: AlertDialogPrimitive.CloseTriggerProps
+    closeProps?: ComponentProps<typeof AlertDialogPrimitive.CloseTrigger>
     portalProps?: PortalProps
   }
 >) {
@@ -269,6 +272,7 @@ export function AlertDialogPopup({
         }
       >
         <AlertDialogPrimitive.Content
+          asChild={asChild}
           data-slot="alert-dialog-popup"
           {...mergeStylexProps(
             stylexProps(
@@ -280,22 +284,33 @@ export function AlertDialogPopup({
             props,
           )}
         >
-          <div {...stylex.props(styles.frameTitle)}>{frameTitle}</div>
-          <div
-            data-slot="alert-dialog-surface"
-            {...stylex.props(styles.surface)}
-          >
-            {children}
-          </div>
-          {showCloseButton ? (
-            <AlertDialogPrimitive.CloseTrigger
-              aria-label="Close"
-              {...stylex.props(styles.close)}
-              {...closeProps}
-            >
-              <XIcon {...stylex.props(styles.closeIcon)} />
-            </AlertDialogPrimitive.CloseTrigger>
-          ) : null}
+          {asChild ? (
+            children
+          ) : (
+            <>
+              <div {...stylex.props(styles.frameTitle)}>{frameTitle}</div>
+              <div
+                data-slot="alert-dialog-surface"
+                {...stylex.props(styles.surface)}
+              >
+                {children}
+              </div>
+              {showCloseButton ? (
+                <AlertDialogPrimitive.CloseTrigger
+                  aria-label="Close"
+                  {...mergeStylexProps(
+                    stylex.props(styles.close),
+                    closeProps ?? {},
+                  )}
+                >
+                  {closeProps?.children ??
+                    (!closeProps?.asChild && (
+                      <XIcon {...stylex.props(styles.closeIcon)} />
+                    ))}
+                </AlertDialogPrimitive.CloseTrigger>
+              ) : null}
+            </>
+          )}
         </AlertDialogPrimitive.Content>
       </AlertDialogViewport>
     </AlertDialogPortal>
@@ -355,7 +370,7 @@ export function AlertDialogTitle({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<AlertDialogPrimitive.TitleProps>) {
+}: StyleXComponentProps<ComponentProps<typeof AlertDialogPrimitive.Title>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -371,7 +386,9 @@ export function AlertDialogDescription({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<AlertDialogPrimitive.DescriptionProps>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof AlertDialogPrimitive.Description>
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -390,7 +407,9 @@ export function AlertDialogClose({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<AlertDialogPrimitive.CloseTriggerProps>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof AlertDialogPrimitive.CloseTrigger>
+>) {
   const id = useId()
   const props = restProps
   const xstyle = consumerXstyle

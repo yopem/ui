@@ -596,7 +596,7 @@ export function DrawerTrigger({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<DrawerPrimitive.TriggerProps>) {
+}: StyleXComponentProps<ComponentProps<typeof DrawerPrimitive.Trigger>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -612,7 +612,7 @@ export function DrawerClose({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<DrawerPrimitive.CloseTriggerProps>) {
+}: StyleXComponentProps<ComponentProps<typeof DrawerPrimitive.CloseTrigger>>) {
   const id = useId()
   const props = restProps
   const xstyle = consumerXstyle
@@ -632,7 +632,7 @@ export function DrawerSwipeArea({
   position: positionProp,
   ...restProps
 }: StyleXComponentProps<
-  DrawerPrimitive.SwipeAreaProps,
+  ComponentProps<typeof DrawerPrimitive.SwipeArea>,
   {
     position?: DrawerPosition
   }
@@ -658,7 +658,7 @@ export function DrawerBackdrop({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<DrawerPrimitive.BackdropProps>) {
+}: StyleXComponentProps<ComponentProps<typeof DrawerPrimitive.Backdrop>>) {
   const props = restProps
   const xstyle = consumerXstyle
   const drawer = useDrawerContext()
@@ -683,7 +683,7 @@ export function DrawerViewport({
   variant = "default",
   ...restProps
 }: StyleXComponentProps<
-  DrawerPrimitive.PositionerProps,
+  ComponentProps<typeof DrawerPrimitive.Positioner>,
   {
     position?: DrawerPosition
     variant?: DrawerVariant
@@ -719,6 +719,7 @@ export function DrawerPopup({
   xstyle: consumerXstyle,
   className,
   children,
+  asChild,
   showCloseButton = false,
   position: positionProp,
   variant = "default",
@@ -727,7 +728,7 @@ export function DrawerPopup({
   portalProps,
   ...restProps
 }: StyleXComponentProps<
-  Omit<DrawerPrimitive.ContentProps, "asChild">,
+  ComponentProps<typeof DrawerPrimitive.Content>,
   {
     showCloseButton?: boolean
     position?: DrawerPosition
@@ -748,6 +749,7 @@ export function DrawerPopup({
       <DrawerBackdrop />
       <DrawerViewport position={position} variant={variant}>
         <DrawerPrimitive.Content
+          asChild={asChild}
           data-position={position}
           data-slot="drawer-popup"
           data-variant={variant}
@@ -766,25 +768,31 @@ export function DrawerPopup({
             props,
           )}
         >
-          {frameTitle != null || showCloseButton ? (
-            <div {...stylex.props(styles.frameTitle)}>{frameTitle}</div>
-          ) : null}
-          <div data-slot="drawer-surface" {...stylex.props(styles.surface)}>
-            {children}
-          </div>
-          {showCloseButton ? (
-            <DrawerPrimitive.CloseTrigger asChild>
-              <Button
-                aria-label="Close"
-                size="icon"
-                variant="ghost"
-                xstyle={styles.close}
-              >
-                <XIcon {...stylex.props(styles.closeIcon)} />
-              </Button>
-            </DrawerPrimitive.CloseTrigger>
-          ) : null}
-          {showBar ? <DrawerBar /> : null}
+          {asChild ? (
+            children
+          ) : (
+            <>
+              {frameTitle != null || showCloseButton ? (
+                <div {...stylex.props(styles.frameTitle)}>{frameTitle}</div>
+              ) : null}
+              <div data-slot="drawer-surface" {...stylex.props(styles.surface)}>
+                {children}
+              </div>
+              {showCloseButton ? (
+                <DrawerPrimitive.CloseTrigger asChild>
+                  <Button
+                    aria-label="Close"
+                    size="icon"
+                    variant="ghost"
+                    xstyle={styles.close}
+                  >
+                    <XIcon {...stylex.props(styles.closeIcon)} />
+                  </Button>
+                </DrawerPrimitive.CloseTrigger>
+              ) : null}
+              {showBar ? <DrawerBar /> : null}
+            </>
+          )}
         </DrawerPrimitive.Content>
       </DrawerViewport>
     </DrawerPortal>
@@ -816,7 +824,9 @@ export function DrawerHeader({
     "data-slot": "drawer-header",
   }
 
-  return <ark.div asChild={asChild} {...defaultProps} {...props} />
+  return (
+    <ark.div asChild={asChild} {...mergeStylexProps(defaultProps, props)} />
+  )
 }
 
 export function DrawerFooter({
@@ -848,14 +858,16 @@ export function DrawerFooter({
     "data-variant": variant,
   }
 
-  return <ark.div asChild={asChild} {...defaultProps} {...props} />
+  return (
+    <ark.div asChild={asChild} {...mergeStylexProps(defaultProps, props)} />
+  )
 }
 
 export function DrawerTitle({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<DrawerPrimitive.TitleProps>) {
+}: StyleXComponentProps<ComponentProps<typeof DrawerPrimitive.Title>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -871,7 +883,7 @@ export function DrawerDescription({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<DrawerPrimitive.DescriptionProps>) {
+}: StyleXComponentProps<ComponentProps<typeof DrawerPrimitive.Description>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -915,7 +927,9 @@ export function DrawerPanel({
     "data-slot": "drawer-panel",
   }
 
-  const content = <ark.div asChild={asChild} {...defaultProps} {...props} />
+  const content = (
+    <ark.div asChild={asChild} {...mergeStylexProps(defaultProps, props)} />
+  )
 
   return scrollable ? (
     <ScrollArea
@@ -961,7 +975,9 @@ export function DrawerBar({
     "data-slot": "drawer-bar",
   }
 
-  return <ark.div asChild={asChild} {...defaultProps} {...props} />
+  return (
+    <ark.div asChild={asChild} {...mergeStylexProps(defaultProps, props)} />
+  )
 }
 
 export function DrawerContent({
@@ -993,7 +1009,9 @@ export function DrawerMenu({
     "data-slot": "drawer-menu",
   }
 
-  return <ark.nav asChild={asChild} {...defaultProps} {...props} />
+  return (
+    <ark.nav asChild={asChild} {...mergeStylexProps(defaultProps, props)} />
+  )
 }
 
 export function DrawerMenuItem({
@@ -1020,7 +1038,9 @@ export function DrawerMenuItem({
     type: "button" as const,
   }
 
-  return <ark.button asChild={asChild} {...defaultProps} {...props} />
+  return (
+    <ark.button asChild={asChild} {...mergeStylexProps(defaultProps, props)} />
+  )
 }
 
 export function DrawerMenuSeparator({
@@ -1037,7 +1057,9 @@ export function DrawerMenuSeparator({
     "data-slot": "drawer-menu-separator",
   }
 
-  return <ark.div asChild={asChild} {...defaultProps} {...props} />
+  return (
+    <ark.div asChild={asChild} {...mergeStylexProps(defaultProps, props)} />
+  )
 }
 
 export function DrawerMenuGroup({
@@ -1054,7 +1076,9 @@ export function DrawerMenuGroup({
     "data-slot": "drawer-menu-group",
   }
 
-  return <ark.div asChild={asChild} {...defaultProps} {...props} />
+  return (
+    <ark.div asChild={asChild} {...mergeStylexProps(defaultProps, props)} />
+  )
 }
 
 export function DrawerMenuGroupLabel({
@@ -1071,30 +1095,40 @@ export function DrawerMenuGroupLabel({
     "data-slot": "drawer-menu-group-label",
   }
 
-  return <ark.div asChild={asChild} {...defaultProps} {...props} />
+  return (
+    <ark.div asChild={asChild} {...mergeStylexProps(defaultProps, props)} />
+  )
 }
 
 export function DrawerMenuTrigger({
   xstyle: consumerXstyle,
   className,
   children,
+  asChild,
   ...restProps
-}: StyleXComponentProps<DrawerPrimitive.TriggerProps>) {
+}: StyleXComponentProps<ComponentProps<typeof DrawerPrimitive.Trigger>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
   return (
     <DrawerTrigger
+      asChild={asChild}
       data-slot="drawer-menu-trigger"
       {...mergeStylexProps(
         stylexProps(className, styles.menuItem, xstyle),
         props,
       )}
     >
-      {children}
-      <ChevronRightIcon
-        {...stylex.props(drawerSlotStyles.icon, styles.menuTriggerIcon)}
-      />
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {children}
+          <ChevronRightIcon
+            {...stylex.props(drawerSlotStyles.icon, styles.menuTriggerIcon)}
+          />
+        </>
+      )}
     </DrawerTrigger>
   )
 }
@@ -1103,6 +1137,7 @@ export function DrawerMenuCheckboxItem({
   xstyle: consumerXstyle,
   className,
   children,
+  asChild,
   checked,
   defaultChecked,
   onCheckedChange,
@@ -1110,7 +1145,7 @@ export function DrawerMenuCheckboxItem({
   disabled,
   ...restProps
 }: StyleXComponentProps<
-  CheckboxPrimitive.RootProps,
+  ComponentProps<typeof CheckboxPrimitive.Root>,
   {
     variant?: "default" | "switch"
   }
@@ -1120,6 +1155,7 @@ export function DrawerMenuCheckboxItem({
 
   return (
     <CheckboxPrimitive.Root
+      asChild={asChild}
       checked={checked}
 
       data-slot="drawer-menu-checkbox-item"
@@ -1137,36 +1173,44 @@ export function DrawerMenuCheckboxItem({
         props,
       )}
     >
-      <CheckboxPrimitive.HiddenInput />
-      {variant === "switch" ? (
-        <>
-          <span {...stylex.props(styles.choiceFirst)}>{children}</span>
-          <CheckboxPrimitive.Control {...stylex.props(styles.switch)}>
-            <span
-              {...stylex.props(styles.switchThumb)}
-              data-slot="drawer-menu-switch-thumb"
-            />
-          </CheckboxPrimitive.Control>
-        </>
+      {asChild ? (
+        children
       ) : (
         <>
-          <CheckboxPrimitive.Indicator {...stylex.props(styles.choiceFirst)}>
-            <svg
-              {...stylex.props(drawerSlotStyles.icon)}
-              fill="none"
-              height="24"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-              width="24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
-            </svg>
-          </CheckboxPrimitive.Indicator>
-          <span {...stylex.props(styles.choiceSecond)}>{children}</span>
+          <CheckboxPrimitive.HiddenInput />
+          {variant === "switch" ? (
+            <>
+              <span {...stylex.props(styles.choiceFirst)}>{children}</span>
+              <CheckboxPrimitive.Control {...stylex.props(styles.switch)}>
+                <span
+                  {...stylex.props(styles.switchThumb)}
+                  data-slot="drawer-menu-switch-thumb"
+                />
+              </CheckboxPrimitive.Control>
+            </>
+          ) : (
+            <>
+              <CheckboxPrimitive.Indicator
+                {...stylex.props(styles.choiceFirst)}
+              >
+                <svg
+                  {...stylex.props(drawerSlotStyles.icon)}
+                  fill="none"
+                  height="24"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  viewBox="0 0 24 24"
+                  width="24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
+                </svg>
+              </CheckboxPrimitive.Indicator>
+              <span {...stylex.props(styles.choiceSecond)}>{children}</span>
+            </>
+          )}
         </>
       )}
     </CheckboxPrimitive.Root>
@@ -1177,7 +1221,7 @@ export function DrawerMenuRadioGroup({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<RadioGroupPrimitive.RootProps>) {
+}: StyleXComponentProps<ComponentProps<typeof RadioGroupPrimitive.Root>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -1196,11 +1240,12 @@ export function DrawerMenuRadioItem({
   xstyle: consumerXstyle,
   className,
   children,
+  asChild,
   value,
   disabled,
   ...restProps
 }: StyleXComponentProps<
-  RadioGroupPrimitive.ItemProps,
+  ComponentProps<typeof RadioGroupPrimitive.Item>,
   {
     value: string
   }
@@ -1210,6 +1255,7 @@ export function DrawerMenuRadioItem({
 
   return (
     <RadioGroupPrimitive.Item
+      asChild={asChild}
       data-slot="drawer-menu-radio-item"
       disabled={disabled}
       value={value}
@@ -1218,24 +1264,32 @@ export function DrawerMenuRadioItem({
         props,
       )}
     >
-      <RadioGroupPrimitive.ItemHiddenInput />
-      <RadioGroupPrimitive.ItemControl {...stylex.props(styles.choiceFirst)}>
-        <svg
-          {...stylex.props(drawerSlotStyles.icon)}
-          fill="none"
-          height="24"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-          viewBox="0 0 24 24"
-          width="24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
-        </svg>
-      </RadioGroupPrimitive.ItemControl>
-      <span {...stylex.props(styles.choiceSecond)}>{children}</span>
+      {asChild ? (
+        children
+      ) : (
+        <>
+          <RadioGroupPrimitive.ItemHiddenInput />
+          <RadioGroupPrimitive.ItemControl
+            {...stylex.props(styles.choiceFirst)}
+          >
+            <svg
+              {...stylex.props(drawerSlotStyles.icon)}
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
+            </svg>
+          </RadioGroupPrimitive.ItemControl>
+          <span {...stylex.props(styles.choiceSecond)}>{children}</span>
+        </>
+      )}
     </RadioGroupPrimitive.Item>
   )
 }

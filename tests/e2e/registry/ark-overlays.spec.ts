@@ -118,6 +118,9 @@ test("Ark popover focuses its form and restores focus on Escape", async ({
 
   const dialog = page.getByRole("dialog", { name: "Review the trail map" })
   await expect(dialog).toBeVisible()
+  await expect(dialog).toHaveAttribute("data-slot", "popover-popup")
+  await expect(dialog).toHaveAttribute("data-preview-surface", "trail-map")
+  await expect(dialog.locator('[data-slot="popover-viewport"]')).toHaveCount(0)
   await expect(dialog).toHaveAccessibleDescription(/\S/)
   await expect(
     dialog.getByRole("textbox", { name: "Send feedback" }),

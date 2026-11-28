@@ -1,6 +1,7 @@
 "use client"
 
 import type { StyleXComponentProps } from "@registry/lib/stylex"
+import type { ComponentProps } from "react"
 
 import { HoverCard as PreviewCardPrimitive } from "@ark-ui/react/hover-card"
 import { Portal, type PortalProps } from "@ark-ui/react/portal"
@@ -71,7 +72,7 @@ export function PreviewCardTrigger({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<PreviewCardPrimitive.TriggerProps>) {
+}: StyleXComponentProps<ComponentProps<typeof PreviewCardPrimitive.Trigger>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -90,10 +91,11 @@ export function PreviewCardPopup({
   xstyle: consumerXstyle,
   className,
   children,
+  asChild,
   portalProps,
   ...restProps
 }: StyleXComponentProps<
-  Omit<PreviewCardPrimitive.ContentProps, "asChild">,
+  ComponentProps<typeof PreviewCardPrimitive.Content>,
   {
     portalProps?: PortalProps
   }
@@ -108,20 +110,29 @@ export function PreviewCardPopup({
         data-slot="preview-card-positioner"
       >
         <PreviewCardPrimitive.Content
+          asChild={asChild}
           data-slot="preview-card-content"
           {...mergeStylexProps(
             stylexProps(className, styles.popup, xstyle),
             props,
           )}
         >
-          <PreviewCardPrimitive.Arrow
-            aria-hidden="true"
-            data-slot="preview-card-arrow"
-            {...stylex.props(styles.arrow)}
-          >
-            <PreviewCardPrimitive.ArrowTip {...stylex.props(styles.arrowTip)} />
-          </PreviewCardPrimitive.Arrow>
-          {children}
+          {asChild ? (
+            children
+          ) : (
+            <>
+              <PreviewCardPrimitive.Arrow
+                aria-hidden="true"
+                data-slot="preview-card-arrow"
+                {...stylex.props(styles.arrow)}
+              >
+                <PreviewCardPrimitive.ArrowTip
+                  {...stylex.props(styles.arrowTip)}
+                />
+              </PreviewCardPrimitive.Arrow>
+              {children}
+            </>
+          )}
         </PreviewCardPrimitive.Content>
       </PreviewCardPrimitive.Positioner>
     </Portal>

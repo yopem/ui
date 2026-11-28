@@ -195,7 +195,7 @@ export function DialogTrigger({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<DialogPrimitive.TriggerProps>) {
+}: StyleXComponentProps<ComponentProps<typeof DialogPrimitive.Trigger>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -211,7 +211,7 @@ export function DialogClose({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<DialogPrimitive.CloseTriggerProps>) {
+}: StyleXComponentProps<ComponentProps<typeof DialogPrimitive.CloseTrigger>>) {
   const id = useId()
   const props = restProps
   const xstyle = consumerXstyle
@@ -229,7 +229,7 @@ export function DialogBackdrop({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<DialogPrimitive.BackdropProps>) {
+}: StyleXComponentProps<ComponentProps<typeof DialogPrimitive.Backdrop>>) {
   const props = restProps
   const xstyle = consumerXstyle
   const dialog = useDialogContext()
@@ -251,7 +251,7 @@ export function DialogViewport({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<DialogPrimitive.PositionerProps>) {
+}: StyleXComponentProps<ComponentProps<typeof DialogPrimitive.Positioner>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -270,6 +270,7 @@ export function DialogPopup({
   xstyle: consumerXstyle,
   className,
   children,
+  asChild,
   showCloseButton = true,
   bottomStickOnMobile = true,
   frameTitle,
@@ -277,12 +278,12 @@ export function DialogPopup({
   portalProps,
   ...restProps
 }: StyleXComponentProps<
-  Omit<DialogPrimitive.ContentProps, "asChild">,
+  ComponentProps<typeof DialogPrimitive.Content>,
   {
     showCloseButton?: boolean
     bottomStickOnMobile?: boolean
     frameTitle?: ReactNode
-    closeProps?: DialogPrimitive.CloseTriggerProps
+    closeProps?: ComponentProps<typeof DialogPrimitive.CloseTrigger>
     portalProps?: PortalProps
   }
 >) {
@@ -299,6 +300,7 @@ export function DialogPopup({
         }
       >
         <DialogPrimitive.Content
+          asChild={asChild}
           data-slot="dialog-popup"
           {...mergeStylexProps(
             stylexProps(
@@ -310,22 +312,36 @@ export function DialogPopup({
             props,
           )}
         >
-          <div {...stylex.props(styles.frameTitle)}>{frameTitle}</div>
-          <div data-slot="dialog-surface" {...stylex.props(styles.surface)}>
-            {children}
-          </div>
-          {showCloseButton ? (
-            <DialogPrimitive.CloseTrigger asChild {...closeProps}>
-              <Button
-                aria-label="Close"
-                size="icon"
-                variant="ghost"
-                xstyle={styles.close}
-              >
-                <XIcon {...stylex.props(styles.closeIcon)} />
-              </Button>
-            </DialogPrimitive.CloseTrigger>
-          ) : null}
+          {asChild ? (
+            children
+          ) : (
+            <>
+              <div {...stylex.props(styles.frameTitle)}>{frameTitle}</div>
+              <div data-slot="dialog-surface" {...stylex.props(styles.surface)}>
+                {children}
+              </div>
+              {showCloseButton ? (
+                <DialogPrimitive.CloseTrigger
+                  aria-label="Close"
+                  {...mergeStylexProps(
+                    stylex.props(styles.close),
+                    closeProps ?? {},
+                  )}
+                  asChild
+                >
+                  {closeProps?.asChild ? (
+                    closeProps.children
+                  ) : (
+                    <Button size="icon" variant="ghost">
+                      {closeProps?.children ?? (
+                        <XIcon {...stylex.props(styles.closeIcon)} />
+                      )}
+                    </Button>
+                  )}
+                </DialogPrimitive.CloseTrigger>
+              ) : null}
+            </>
+          )}
         </DialogPrimitive.Content>
       </DialogViewport>
     </DialogPortal>
@@ -346,7 +362,9 @@ export function DialogHeader({
     "data-slot": "dialog-header",
   }
 
-  return <ark.div asChild={asChild} {...defaultProps} {...props} />
+  return (
+    <ark.div asChild={asChild} {...mergeStylexProps(defaultProps, props)} />
+  )
 }
 
 export function DialogFooter({
@@ -375,14 +393,16 @@ export function DialogFooter({
     "data-variant": variant,
   }
 
-  return <ark.div asChild={asChild} {...defaultProps} {...props} />
+  return (
+    <ark.div asChild={asChild} {...mergeStylexProps(defaultProps, props)} />
+  )
 }
 
 export function DialogTitle({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<DialogPrimitive.TitleProps>) {
+}: StyleXComponentProps<ComponentProps<typeof DialogPrimitive.Title>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -398,7 +418,7 @@ export function DialogDescription({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<DialogPrimitive.DescriptionProps>) {
+}: StyleXComponentProps<ComponentProps<typeof DialogPrimitive.Description>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -431,7 +451,9 @@ export function DialogPanel({
     "data-slot": "dialog-panel",
   }
 
-  const content = <ark.div asChild={asChild} {...defaultProps} {...props} />
+  const content = (
+    <ark.div asChild={asChild} {...mergeStylexProps(defaultProps, props)} />
+  )
 
   return (
     <ScrollArea

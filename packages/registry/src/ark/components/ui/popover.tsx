@@ -1,6 +1,7 @@
 "use client"
 
 import type { StyleXComponentProps } from "@registry/lib/stylex"
+import type { ComponentProps } from "react"
 
 import { ark } from "@ark-ui/react"
 import { Popover as PopoverPrimitive } from "@ark-ui/react/popover"
@@ -98,7 +99,7 @@ export function PopoverTrigger({
   className,
   children,
   ...restProps
-}: StyleXComponentProps<PopoverPrimitive.TriggerProps>) {
+}: StyleXComponentProps<ComponentProps<typeof PopoverPrimitive.Trigger>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -115,13 +116,14 @@ export function PopoverTrigger({
 export function PopoverPopup({
   xstyle: consumerXstyle,
   children,
+  asChild,
   className,
   tooltipStyle = false,
   portalProps,
   instant = false,
   ...restProps
 }: StyleXComponentProps<
-  Omit<PopoverPrimitive.ContentProps, "asChild">,
+  ComponentProps<typeof PopoverPrimitive.Content>,
   {
     portalProps?: PortalProps
     tooltipStyle?: boolean
@@ -139,6 +141,7 @@ export function PopoverPopup({
         data-slot="popover-positioner"
       >
         <PopoverPrimitive.Content
+          asChild={asChild}
           data-instant={instant || undefined}
           data-slot="popover-popup"
           {...mergeStylexProps(
@@ -151,15 +154,19 @@ export function PopoverPopup({
             props,
           )}
         >
-          <ark.div
-            {...stylex.props(
-              styles.viewport,
-              tooltipStyle ? styles.tooltipViewport : styles.scrollable,
-            )}
-            data-slot="popover-viewport"
-          >
-            {children}
-          </ark.div>
+          {asChild ? (
+            children
+          ) : (
+            <ark.div
+              {...stylex.props(
+                styles.viewport,
+                tooltipStyle ? styles.tooltipViewport : styles.scrollable,
+              )}
+              data-slot="popover-viewport"
+            >
+              {children}
+            </ark.div>
+          )}
         </PopoverPrimitive.Content>
       </PopoverPrimitive.Positioner>
     </Portal>
@@ -170,7 +177,7 @@ export function PopoverClose({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<PopoverPrimitive.CloseTriggerProps>) {
+}: StyleXComponentProps<ComponentProps<typeof PopoverPrimitive.CloseTrigger>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -186,7 +193,7 @@ export function PopoverTitle({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<PopoverPrimitive.TitleProps>) {
+}: StyleXComponentProps<ComponentProps<typeof PopoverPrimitive.Title>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -202,7 +209,7 @@ export function PopoverDescription({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<PopoverPrimitive.DescriptionProps>) {
+}: StyleXComponentProps<ComponentProps<typeof PopoverPrimitive.Description>>) {
   const props = restProps
   const xstyle = consumerXstyle
 

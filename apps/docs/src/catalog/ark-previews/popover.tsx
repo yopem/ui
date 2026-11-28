@@ -16,6 +16,10 @@ import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({
   popoverPopup: { inlineSize: "calc(0.25rem * 80)" },
+  content: {
+    flexDirection: "column",
+    padding: "calc(0.25rem * 4)",
+  },
   box: { marginBlockEnd: "calc(0.25rem * 4)" },
   popoverTitle: { fontSize: "1rem", lineHeight: "calc(1.5 / 1)" },
   form: {
@@ -32,25 +36,27 @@ export function Preview() {
       <PopoverTrigger asChild>
         <Button variant="outline">Open Popover</Button>
       </PopoverTrigger>
-      <PopoverPopup xstyle={styles.popoverPopup}>
-        <Box xstyle={styles.box}>
-          <PopoverTitle xstyle={styles.popoverTitle}>
-            Review the trail map
-          </PopoverTitle>
-          <PopoverDescription>
-            Report a missing sign or a route that needs an update.
-          </PopoverDescription>
+      <PopoverPopup asChild xstyle={styles.popoverPopup}>
+        <Box data-preview-surface="trail-map" xstyle={styles.content}>
+          <Box xstyle={styles.box}>
+            <PopoverTitle xstyle={styles.popoverTitle}>
+              Review the trail map
+            </PopoverTitle>
+            <PopoverDescription>
+              Report a missing sign or a route that needs an update.
+            </PopoverDescription>
+          </Box>
+          <Form xstyle={styles.form}>
+            <Field>
+              <Textarea
+                aria-label="Send feedback"
+                id="feedback"
+                placeholder="Which trail needs attention?"
+              />
+            </Field>
+            <Button type="submit">Send feedback</Button>
+          </Form>
         </Box>
-        <Form xstyle={styles.form}>
-          <Field>
-            <Textarea
-              aria-label="Send feedback"
-              id="feedback"
-              placeholder="Which trail needs attention?"
-            />
-          </Field>
-          <Button type="submit">Send feedback</Button>
-        </Form>
       </PopoverPopup>
     </Popover>
   )

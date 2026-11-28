@@ -1,6 +1,7 @@
 "use client"
 
 import type { StyleXComponentProps } from "@registry/lib/stylex"
+import type { ComponentProps } from "react"
 
 import { ark } from "@ark-ui/react"
 import { Portal, type PortalProps } from "@ark-ui/react/portal"
@@ -73,7 +74,7 @@ export function TooltipTrigger({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<TooltipPrimitive.TriggerProps>) {
+}: StyleXComponentProps<ComponentProps<typeof TooltipPrimitive.Trigger>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -89,10 +90,11 @@ export function TooltipPopup({
   xstyle: consumerXstyle,
   className,
   children,
+  asChild,
   portalProps,
   ...restProps
 }: StyleXComponentProps<
-  Omit<TooltipPrimitive.ContentProps, "asChild">,
+  ComponentProps<typeof TooltipPrimitive.Content>,
   {
     portalProps?: PortalProps
   }
@@ -107,25 +109,32 @@ export function TooltipPopup({
         data-slot="tooltip-positioner"
       >
         <TooltipPrimitive.Content
+          asChild={asChild}
           data-slot="tooltip-popup"
           {...mergeStylexProps(
             stylexProps(className, styles.popup, xstyle),
             props,
           )}
         >
-          <TooltipPrimitive.Arrow
-            aria-hidden="true"
-            data-slot="tooltip-arrow"
-            {...stylex.props(styles.arrow)}
-          >
-            <TooltipPrimitive.ArrowTip {...stylex.props(styles.arrowTip)} />
-          </TooltipPrimitive.Arrow>
-          <ark.div
-            {...stylex.props(styles.viewport)}
-            data-slot="tooltip-viewport"
-          >
-            {children}
-          </ark.div>
+          {asChild ? (
+            children
+          ) : (
+            <>
+              <TooltipPrimitive.Arrow
+                aria-hidden="true"
+                data-slot="tooltip-arrow"
+                {...stylex.props(styles.arrow)}
+              >
+                <TooltipPrimitive.ArrowTip {...stylex.props(styles.arrowTip)} />
+              </TooltipPrimitive.Arrow>
+              <ark.div
+                {...stylex.props(styles.viewport)}
+                data-slot="tooltip-viewport"
+              >
+                {children}
+              </ark.div>
+            </>
+          )}
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Positioner>
     </Portal>

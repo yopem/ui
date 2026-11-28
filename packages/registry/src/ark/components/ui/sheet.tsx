@@ -247,7 +247,7 @@ export function SheetTrigger({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<SheetPrimitive.TriggerProps>) {
+}: StyleXComponentProps<ComponentProps<typeof SheetPrimitive.Trigger>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -263,7 +263,7 @@ export function SheetClose({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<SheetPrimitive.CloseTriggerProps>) {
+}: StyleXComponentProps<ComponentProps<typeof SheetPrimitive.CloseTrigger>>) {
   const id = useId()
   const props = restProps
   const xstyle = consumerXstyle
@@ -281,7 +281,7 @@ export function SheetBackdrop({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<SheetPrimitive.BackdropProps>) {
+}: StyleXComponentProps<ComponentProps<typeof SheetPrimitive.Backdrop>>) {
   const props = restProps
   const xstyle = consumerXstyle
   const dialog = useDialogContext()
@@ -306,7 +306,7 @@ export function SheetViewport({
   variant = "default",
   ...restProps
 }: StyleXComponentProps<
-  SheetPrimitive.PositionerProps,
+  ComponentProps<typeof SheetPrimitive.Positioner>,
   {
     side?: SheetSide
     variant?: SheetVariant
@@ -336,6 +336,7 @@ export function SheetPopup({
   xstyle: consumerXstyle,
   className,
   children,
+  asChild,
   showCloseButton = true,
   side = "right",
   variant = "default",
@@ -345,14 +346,14 @@ export function SheetPopup({
   portalProps,
   ...restProps
 }: StyleXComponentProps<
-  Omit<SheetPrimitive.ContentProps, "asChild">,
+  ComponentProps<typeof SheetPrimitive.Content>,
   {
     showCloseButton?: boolean
     side?: SheetSide
     variant?: SheetVariant
     frameTitle?: ReactNode
     surfaceXstyle?: StyleXStyles
-    closeProps?: SheetPrimitive.CloseTriggerProps
+    closeProps?: ComponentProps<typeof SheetPrimitive.CloseTrigger>
     portalProps?: PortalProps
   }
 >) {
@@ -364,6 +365,7 @@ export function SheetPopup({
       <SheetBackdrop />
       <SheetViewport side={side} variant={variant}>
         <SheetPrimitive.Content
+          asChild={asChild}
           data-side={side}
           data-slot="sheet-popup"
           data-variant={variant}
@@ -378,25 +380,39 @@ export function SheetPopup({
             props,
           )}
         >
-          <div {...stylex.props(styles.frameTitle)}>{frameTitle}</div>
-          <div
-            data-slot="sheet-surface"
-            {...stylex.props(styles.surface, surfaceXstyle)}
-          >
-            {children}
-          </div>
-          {showCloseButton ? (
-            <SheetPrimitive.CloseTrigger asChild {...closeProps}>
-              <Button
-                aria-label="Close"
-                size="icon"
-                variant="ghost"
-                xstyle={styles.close}
+          {asChild ? (
+            children
+          ) : (
+            <>
+              <div {...stylex.props(styles.frameTitle)}>{frameTitle}</div>
+              <div
+                data-slot="sheet-surface"
+                {...stylex.props(styles.surface, surfaceXstyle)}
               >
-                <XIcon {...stylex.props(styles.closeIcon)} />
-              </Button>
-            </SheetPrimitive.CloseTrigger>
-          ) : null}
+                {children}
+              </div>
+              {showCloseButton ? (
+                <SheetPrimitive.CloseTrigger
+                  aria-label="Close"
+                  {...mergeStylexProps(
+                    stylex.props(styles.close),
+                    closeProps ?? {},
+                  )}
+                  asChild
+                >
+                  {closeProps?.asChild ? (
+                    closeProps.children
+                  ) : (
+                    <Button size="icon" variant="ghost">
+                      {closeProps?.children ?? (
+                        <XIcon {...stylex.props(styles.closeIcon)} />
+                      )}
+                    </Button>
+                  )}
+                </SheetPrimitive.CloseTrigger>
+              ) : null}
+            </>
+          )}
         </SheetPrimitive.Content>
       </SheetViewport>
     </SheetPortal>
@@ -417,7 +433,9 @@ export function SheetHeader({
     "data-slot": "sheet-header",
   }
 
-  return <ark.div asChild={asChild} {...defaultProps} {...props} />
+  return (
+    <ark.div asChild={asChild} {...mergeStylexProps(defaultProps, props)} />
+  )
 }
 
 export function SheetFooter({
@@ -446,14 +464,16 @@ export function SheetFooter({
     "data-variant": variant,
   }
 
-  return <ark.div asChild={asChild} {...defaultProps} {...props} />
+  return (
+    <ark.div asChild={asChild} {...mergeStylexProps(defaultProps, props)} />
+  )
 }
 
 export function SheetTitle({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<SheetPrimitive.TitleProps>) {
+}: StyleXComponentProps<ComponentProps<typeof SheetPrimitive.Title>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -469,7 +489,7 @@ export function SheetDescription({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<SheetPrimitive.DescriptionProps>) {
+}: StyleXComponentProps<ComponentProps<typeof SheetPrimitive.Description>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -502,7 +522,9 @@ export function SheetPanel({
     "data-slot": "sheet-panel",
   }
 
-  const content = <ark.div asChild={asChild} {...defaultProps} {...props} />
+  const content = (
+    <ark.div asChild={asChild} {...mergeStylexProps(defaultProps, props)} />
+  )
 
   return (
     <ScrollArea
