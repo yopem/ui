@@ -341,6 +341,36 @@ test("layout primitives allow native elements used for render composition", () =
   expect(result.status).toBe(0)
 })
 
+test("layout primitives allow semantic hosts passed to an enabled asChild slot", () => {
+  const result = lint(
+    `import { Box } from "@/components/ui/box";
+import { Heading } from "@/components/ui/heading";
+import { Dialog } from "@ark-ui/react/dialog";
+const view = <><Box asChild>
+  {/* Host */}
+  <section />
+</Box><Heading asChild={true}><h1 /></Heading><Dialog.Content asChild><aside /></Dialog.Content></>;`,
+    { "yopem-ui/prefer-layout-primitives": "error" },
+  )
+
+  expect(result.status).toBe(0)
+})
+
+test("layout primitives still check content within asChild hosts and inactive slots", () => {
+  const result = lint(
+    `import { Box } from "@/components/ui/box";
+const view = <><Box asChild><section><span /></section></Box><Box asChild={false}><article /></Box><Box asChild><nav /><main /></Box><button asChild><figure /></button><Box asChild {...props}><address /></Box></>;`,
+    { "yopem-ui/prefer-layout-primitives": "error" },
+  )
+
+  expect(result.status).toBe(1)
+  expect(result.output.match(/instead of </g)).toHaveLength(6)
+
+  for (const tag of ["span", "article", "nav", "main", "figure", "address"])
+    expect(result.output).toContain(`instead of <${tag}>`)
+  expect(result.output).not.toContain("instead of <section>")
+})
+
 test("layout primitives replace presentational div and span by default", () => {
   const result = lint(
     `import { Box as Container, Stack } from "@/components/ui/layout";
@@ -574,6 +604,47 @@ const view = <><AspectRatio style={{}} xstyle={styles.root} /><Items style={{}} 
   expect(result.status).toBe(1)
   expect(result.output.match(/color cannot restyle/g)).toHaveLength(7)
   expect(result.output.match(/reactStyle styling is disabled/g)).toHaveLength(7)
+})
+
+test("Ark React Yopem imports use the same styling policies as consumer imports", () => {
+  const result = lint(
+    `import * as sx from "@stylexjs/stylex";
+import { ToggleGroup as Group } from "@registry/ark/components/ui/toggle-group";
+import * as ArkYopem from "@registry/ark/components/ui/theme-switcher";
+import { ThemeSwitcher as CopiedSwitcher } from "@/components/ui/theme-switcher";
+const styles = sx.create({ root: { color: "red" } });
+const view = <><Group style={{}} xstyle={styles.root} /><ArkYopem.ThemeSwitcher style={{}} xstyle={styles.root} /><CopiedSwitcher style={{}} xstyle={styles.root} /></>;`,
+    {
+      "yopem-ui/no-restyle": "error",
+      "yopem-ui/enforce-styling-methods": "error",
+    },
+  )
+
+  expect(result.status).toBe(1)
+  expect(result.output.match(/color cannot restyle ToggleGroup/g)).toHaveLength(
+    1,
+  )
+  expect(
+    result.output.match(/color cannot restyle ThemeSwitcher/g),
+  ).toHaveLength(2)
+  expect(result.output.match(/reactStyle styling is disabled/g)).toHaveLength(3)
+})
+
+test("direct Ark React imports do not use Yopem styling policies", () => {
+  const result = lint(
+    `import * as sx from "@stylexjs/stylex";
+import { ark, ToggleGroup } from "@ark-ui/react";
+import * as Ark from "@ark-ui/react/toggle-group";
+const styles = sx.create({ root: { color: "red" } });
+const view = <><ark.div {...sx.props(styles.root)} /><ToggleGroup.Root {...sx.props(styles.root)} /><Ark.ToggleGroupRoot {...sx.props(styles.root)} /></>;`,
+    {
+      "yopem-ui/no-restyle": "error",
+      "yopem-ui/enforce-styling-methods": "error",
+      "yopem-ui/prefer-layout-primitives": "error",
+    },
+  )
+
+  expect(result.status).toBe(0)
 })
 
 test("Message, Chart, and theme controls use the default styling contracts", () => {

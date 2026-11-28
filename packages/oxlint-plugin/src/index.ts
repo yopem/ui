@@ -86,6 +86,7 @@ interface RestyleOptions extends StylePolicy {
 const DEFAULT_COMPONENT_SOURCES = [
   "@/components/ui/",
   "@registry/components/ui/",
+  "@registry/ark/components/ui/",
   "@yopem-ui/ui",
 ]
 
@@ -740,6 +741,57 @@ const nativePrimitiveRecommendations = new Map<string, string>([
     .map((tag): [string, string] => [tag, `Heading render={<${tag} />}`]),
 ])
 
+function isAsChildHost(node: JSXOpeningElement) {
+  const element = getProperty(node, "parent")
+  const parent = getProperty(element, "parent")
+
+  if (!isNode(parent, "JSXElement")) return false
+
+  const opening = getProperty(parent, "openingElement")
+  const name = getProperty(opening, "name")
+
+  if (
+    !isNode(name, "JSXMemberExpression") &&
+    !/^[A-Z]/.test(getIdentifier(name) ?? "")
+  )
+    return false
+
+  const attributes = getProperty(opening, "attributes")
+
+  if (!Array.isArray(attributes)) return false
+
+  const asChild = attributes.findLast(
+    (attribute) =>
+      getAttributeName(attribute) === "asChild" ||
+      isNode(attribute, "JSXSpreadAttribute"),
+  )
+
+  if (
+    getAttributeName(asChild) !== "asChild" ||
+    (getProperty(asChild, "value") !== null &&
+      getProperty(getAttributeExpression(asChild), "value") !== true)
+  )
+    return false
+
+  const children = getProperty(parent, "children")
+
+  return (
+    Array.isArray(children) &&
+    children.every((child) => {
+      if (child === element) return true
+
+      if (isNode(child, "JSXExpressionContainer"))
+        return isNode(getProperty(child, "expression"), "JSXEmptyExpression")
+
+      if (!isNode(child, "JSXText")) return false
+
+      const text = getLiteralString(child)
+
+      return text !== null && /^[ \t]*[\r\n][ \t\r\n]*$/.test(text)
+    })
+  )
+}
+
 const preferLayoutPrimitivesRule: Rule = {
   meta: {
     type: "problem",
@@ -773,6 +825,9 @@ const preferLayoutPrimitivesRule: Rule = {
       JSXOpeningElement(node: JSXOpeningElement) {
         const element = getIdentifier(node.name)
 
+        if (element === null || !elements.has(element) || isAsChildHost(node))
+          return
+
         let ancestor = getProperty(node, "parent")
 
         while (isNode(ancestor)) {
@@ -785,18 +840,16 @@ const preferLayoutPrimitivesRule: Rule = {
           ancestor = getProperty(ancestor, "parent")
         }
 
-        if (element !== null && elements.has(element)) {
-          context.report({
-            data: {
-              element,
-              replacement:
-                nativePrimitiveRecommendations.get(element) ??
-                `Box render={<${element} />}`,
-            },
-            messageId: "nativeElement",
-            node: node.name,
-          })
-        }
+        context.report({
+          data: {
+            element,
+            replacement:
+              nativePrimitiveRecommendations.get(element) ??
+              `Box render={<${element} />}`,
+          },
+          messageId: "nativeElement",
+          node: node.name,
+        })
       },
     }
   },
