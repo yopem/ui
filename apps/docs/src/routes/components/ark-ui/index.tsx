@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import { ComponentsPage, catalogHead } from "@/catalog/components-page"
+import { catalogHead } from "@/catalog/catalog-routes"
+import { ComponentsPage } from "@/catalog/components-page"
 
 export const Route = createFileRoute("/components/ark-ui/")({
   head: () => catalogHead("ark-ui"),

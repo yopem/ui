@@ -1,4 +1,4 @@
-import type { FunctionComponent, SyntheticEvent } from "react"
+import type { SyntheticEvent } from "react"
 
 import { Box } from "@registry/components/ui/box"
 import { Heading } from "@registry/components/ui/heading"
@@ -6,13 +6,13 @@ import { Text } from "@registry/components/ui/text"
 import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { Link, notFound } from "@tanstack/react-router"
+import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 
 import { ApiReference } from "@/catalog/api-reference"
 import { PreviewPanel } from "@/catalog/catalog-ui"
 import { CopyableCode } from "@/catalog/code-block"
-import { createCatalogPreview, getCatalogItem } from "@/catalog/components"
+import { getCatalogItem } from "@/catalog/components"
 import { DocumentationLayout } from "@/catalog/docs-layout"
 import {
   DocsBody,
@@ -21,13 +21,13 @@ import {
   DocsTitle,
 } from "@/catalog/docs-page"
 import { docsStyles } from "@/catalog/docs-styles"
-import { getDocumentation } from "@/catalog/docs.functions"
 import { messageExampleDetails } from "@/catalog/message-example-details"
-import { createSeo } from "@/lib/seo"
 
+import type { loadComponent } from "./catalog-routes"
 import type { ComponentProvider } from "./provider"
 
-import { componentPath, initCommand } from "./provider"
+import { getExamplePreview } from "./catalog-routes"
+import { initCommand } from "./provider"
 import { ProviderNavigation } from "./provider-navigation"
 
 const styles = stylex.create({
@@ -110,64 +110,6 @@ const styles = stylex.create({
   },
 })
 
-const exampleModules = import.meta.glob<{ Preview: FunctionComponent }>([
-  "./message-examples/*.tsx",
-  "./ark-message-examples/*.tsx",
-])
-
-const examplePreviews = new Map(
-  Object.entries(exampleModules).flatMap(([path, load]) => {
-    const example = messageExampleDetails.find(({ id }) =>
-      path.endsWith(`/${id}.tsx`),
-    )
-
-    return example
-      ? [[path, createCatalogPreview(load, example.title)] as const]
-      : []
-  }),
-)
-
-function getExamplePreview(id: string, provider: ComponentProvider) {
-  const directory =
-    provider === "ark-ui" ? "ark-message-examples" : "message-examples"
-
-  const preview = examplePreviews.get(`./${directory}/${id}.tsx`)
-
-  if (!preview) throw new Error(`Missing live example: ${id}`)
-
-  return preview
-}
-
-export async function loadComponent(name: string, provider: ComponentProvider) {
-  const item = getCatalogItem(name, provider)
-
-  if (!item) throw notFound()
-
-  const [documentation] = await Promise.all([
-    getDocumentation({ data: name, provider }),
-    item.preview?.component.preload?.(),
-  ])
-
-  await Promise.all(
-    documentation.examples
-      .map(({ id }) => getExamplePreview(id, provider).component.preload?.())
-      .filter((pending) => pending !== undefined),
-  )
-
-  return documentation
-}
-
-export function componentHead(name: string, provider: ComponentProvider) {
-  const title = getCatalogItem(name)?.title ?? "Component"
-  const suffix = provider === "ark-ui" ? " · Ark UI" : ""
-
-  return createSeo({
-    description: `${title} source, preview, usage, and API reference for React and StyleX${suffix}.`,
-    path: componentPath(`/components/${name}`, provider),
-    title: `${title}${suffix} · Yopem UI`,
-  })
-}
-
 const introToc = [
   { title: "Overview", url: "#overview", depth: 2 },
   { title: "Preview", url: "#preview", depth: 2 },
@@ -190,12 +132,14 @@ const messageToc = [
   apiToc,
 ]
 
+type ComponentDocumentation = Awaited<ReturnType<typeof loadComponent>>
+
 export function ComponentPage({
   data,
   name,
   provider,
 }: {
-  data: Awaited<ReturnType<typeof loadComponent>>
+  data: ComponentDocumentation
   name: string
   provider: ComponentProvider
 }) {
@@ -280,46 +224,7 @@ export function ComponentPage({
               Open the API reference to see available parts and props.
             </Text>
           )}
-          {data.examples.length ? (
-            <>
-              <Heading
-                render={<h2>Examples</h2>}
-                xstyle={styles.h24}
-                id="examples"
-              />
-              {data.sharedExampleSource ? (
-                <Text xstyle={styles.paragraph8}>
-                  Copy the example you want to use. Copy the{" "}
-                  <a href="#shared-example-source">shared source</a> into the
-                  same directory.
-                </Text>
-              ) : null}
-              {data.examples.map((example) => (
-                <PreviewPanel
-                  key={example.id}
-                  id={example.id}
-                  description={example.description}
-                  preview={getExamplePreview(example.id, provider)}
-                  source={example.source}
-                />
-              ))}
-              {data.sharedExampleSource ? (
-                <>
-                  <Heading
-                    render={<h3>Shared example source</h3>}
-                    id="shared-example-source"
-                  />
-                  <Text xstyle={styles.paragraph8}>
-                    Save this file as <code>message-demo-parts.tsx</code>.
-                  </Text>
-                  <CopyableCode
-                    code={data.sharedExampleSource}
-                    title="message-demo-parts.tsx"
-                  />
-                </>
-              ) : null}
-            </>
-          ) : null}
+          <ComponentExamples data={data} provider={provider} />
           <Heading
             render={<h2>API reference</h2>}
             xstyle={styles.h25}
@@ -335,6 +240,53 @@ export function ComponentPage({
         </DocsBody>
       </DocsPage>
     </DocumentationLayout>
+  )
+}
+
+function ComponentExamples({
+  data,
+  provider,
+}: {
+  data: ComponentDocumentation
+  provider: ComponentProvider
+}) {
+  if (!data.examples.length) return null
+
+  return (
+    <>
+      <Heading render={<h2>Examples</h2>} xstyle={styles.h24} id="examples" />
+      {data.sharedExampleSource ? (
+        <Text xstyle={styles.paragraph8}>
+          Copy the example you want to use. Copy the{" "}
+          <a href="#shared-example-source">shared source</a> into the same
+          directory.
+        </Text>
+      ) : null}
+      {data.examples.map((example) => (
+        <PreviewPanel
+          key={example.id}
+          id={example.id}
+          description={example.description}
+          preview={getExamplePreview(example.id, provider)}
+          source={example.source}
+        />
+      ))}
+      {data.sharedExampleSource ? (
+        <>
+          <Heading
+            render={<h3>Shared example source</h3>}
+            id="shared-example-source"
+          />
+          <Text xstyle={styles.paragraph8}>
+            Save this file as <code>message-demo-parts.tsx</code>.
+          </Text>
+          <CopyableCode
+            code={data.sharedExampleSource}
+            title="message-demo-parts.tsx"
+          />
+        </>
+      ) : null}
+    </>
   )
 }
 

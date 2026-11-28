@@ -1,11 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import {
-  ComponentPage,
-  MissingComponent,
-  componentHead,
-  loadComponent,
-} from "@/catalog/component-page"
+import { componentHead, loadComponent } from "@/catalog/catalog-routes"
+import { ComponentPage, MissingComponent } from "@/catalog/component-page"
 
 export const Route = createFileRoute("/components/$name")({
   loader: ({ params }) => loadComponent(params.name, "base-ui"),

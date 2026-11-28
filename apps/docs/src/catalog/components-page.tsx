@@ -23,24 +23,11 @@ import {
   DocsTitle,
 } from "@/catalog/docs-page"
 import { catalogStyles } from "@/catalog/docs-styles"
-import { createSeo } from "@/lib/seo"
 
 import type { ComponentProvider } from "./provider"
 
 import { componentPath } from "./provider"
 import { ProviderNavigation } from "./provider-navigation"
-
-export function catalogHead(provider: ComponentProvider) {
-  const ark = provider === "ark-ui"
-
-  return createSeo({
-    description: ark
-      ? "Try Ark UI component previews. Copy Yopem UI StyleX source."
-      : "Try live component previews. Copy complete Yopem UI StyleX source.",
-    path: componentPath("/components", provider),
-    title: ark ? "Components · Ark UI · Yopem UI" : "Components · Yopem UI",
-  })
-}
 
 const styles = stylex.create({
   section: {
