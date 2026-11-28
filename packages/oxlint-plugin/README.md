@@ -56,10 +56,15 @@ native semantics, events, and ref types. See the
 
 Default component detection includes all public StyleX components except Link.
 This includes AspectRatio, Container, List, ListItem, Pre, Strong, and
-Figcaption. The rules use the same names for Base UI and Ark UI React copies.
-They also recognize the registry Ark source prefix
-`@registry/ark/components/ui/`. They do not apply Yopem styling contracts to
-direct `@ark-ui/react` imports.
+Figcaption. Base UI and Ark UI React copies both use `@/components/ui/`. The
+rules also recognize these repository import prefixes:
+
+- `@registry/components/ui/` for shared components
+- `@registry/providers/base-ui/components/ui/` for Base UI components
+- `@registry/providers/ark-ui/components/ui/` for Ark UI React components
+
+The rules do not apply Yopem styling contracts to direct `@base-ui/react` or
+`@ark-ui/react` imports.
 
 `no-restyle` resolves local styles through arrays, conditional expressions,
 logical results, and static string bracket access. It does not check dynamic

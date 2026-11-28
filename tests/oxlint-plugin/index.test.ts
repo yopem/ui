@@ -608,14 +608,18 @@ const view = <><AspectRatio style={{}} xstyle={styles.root} /><Items style={{}} 
   expect(result.output.match(/reactStyle styling is disabled/g)).toHaveLength(7)
 })
 
-test("Ark React Yopem imports use the same styling policies as consumer imports", () => {
+test.each([
+  ["@registry/providers/base-ui/components/ui/toggle-group", "ToggleGroup"],
+  ["@registry/providers/ark-ui/components/ui/toggle-group", "ToggleGroup"],
+  ["@registry/components/ui/box", "Box"],
+  ["@/components/ui/toggle-group", "ToggleGroup"],
+])("styling rules recognize Yopem components from %s", (source, component) => {
   const result = lint(
     `import * as sx from "@stylexjs/stylex";
-import { ToggleGroup as Group } from "@registry/ark/components/ui/toggle-group";
-import * as ArkYopem from "@registry/ark/components/ui/theme-switcher";
-import { ThemeSwitcher as CopiedSwitcher } from "@/components/ui/theme-switcher";
+import { ${component} as Part } from "${source}";
+import * as UI from "${source}";
 const styles = sx.create({ root: { color: "red" } });
-const view = <><Group style={{}} xstyle={styles.root} /><ArkYopem.ThemeSwitcher style={{}} xstyle={styles.root} /><CopiedSwitcher style={{}} xstyle={styles.root} /></>;`,
+const view = <><Part style={{}} xstyle={styles.root} /><UI.${component} style={{}} xstyle={styles.root} /></>;`,
     {
       "yopem-ui/no-restyle": "error",
       "yopem-ui/enforce-styling-methods": "error",
@@ -623,22 +627,20 @@ const view = <><Group style={{}} xstyle={styles.root} /><ArkYopem.ThemeSwitcher 
   )
 
   expect(result.status).toBe(1)
-  expect(result.output.match(/color cannot restyle ToggleGroup/g)).toHaveLength(
-    1,
-  )
+  expect(result.output.match(/yopem-ui\(no-restyle\)/g)).toHaveLength(2)
   expect(
-    result.output.match(/color cannot restyle ThemeSwitcher/g),
+    result.output.match(/yopem-ui\(enforce-styling-methods\)/g),
   ).toHaveLength(2)
-  expect(result.output.match(/reactStyle styling is disabled/g)).toHaveLength(3)
 })
 
-test("direct Ark React imports do not use Yopem styling policies", () => {
+test("direct primitive imports do not use Yopem styling policies", () => {
   const result = lint(
     `import * as sx from "@stylexjs/stylex";
 import { ark, ToggleGroup } from "@ark-ui/react";
 import * as Ark from "@ark-ui/react/toggle-group";
+import { Button } from "@base-ui/react/button";
 const styles = sx.create({ root: { color: "red" } });
-const view = <><ark.div {...sx.props(styles.root)} /><ToggleGroup.Root {...sx.props(styles.root)} /><Ark.ToggleGroupRoot {...sx.props(styles.root)} /></>;`,
+const view = <><ark.div {...sx.props(styles.root)} /><ToggleGroup.Root {...sx.props(styles.root)} /><Ark.ToggleGroupRoot {...sx.props(styles.root)} /><Button {...sx.props(styles.root)} /></>;`,
     {
       "yopem-ui/no-restyle": "error",
       "yopem-ui/enforce-styling-methods": "error",
