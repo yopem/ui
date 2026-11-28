@@ -139,11 +139,10 @@ const styles = stylex.create({
 export type TableVariant = "default" | "card"
 
 export type TableProps = StyleXComponentProps<
-  ComponentProps<"table">,
+  ComponentProps<typeof ark.table>,
   {
     variant?: TableVariant
     rowBorders?: boolean
-    asChild?: ComponentProps<typeof ark.div>["asChild"]
   }
 >
 
@@ -160,7 +159,8 @@ export function Table({
 
   const defaultProps = {
     children: (
-      <table
+      <ark.table
+        asChild={asChild}
         data-slot="table"
         {...mergeStylexProps(
           stylexProps(
@@ -178,19 +178,19 @@ export function Table({
     "data-variant": variant,
   }
 
-  return <ark.div asChild={asChild} {...defaultProps} />
+  return <ark.div {...defaultProps} />
 }
 
 export function TableHeader({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<ComponentProps<"thead">>) {
+}: StyleXComponentProps<ComponentProps<typeof ark.thead>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
   return (
-    <thead
+    <ark.thead
       data-slot="table-header"
       {...mergeStylexProps(stylexProps(className, xstyle), props)}
     />
@@ -201,12 +201,12 @@ export function TableBody({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<ComponentProps<"tbody">>) {
+}: StyleXComponentProps<ComponentProps<typeof ark.tbody>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
   return (
-    <tbody
+    <ark.tbody
       data-slot="table-body"
       {...mergeStylexProps(stylexProps(className, styles.body, xstyle), props)}
     />
@@ -217,12 +217,12 @@ export function TableFooter({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<ComponentProps<"tfoot">>) {
+}: StyleXComponentProps<ComponentProps<typeof ark.tfoot>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
   return (
-    <tfoot
+    <ark.tfoot
       data-slot="table-footer"
       {...mergeStylexProps(
         stylexProps(className, styles.footer, xstyle),
@@ -236,12 +236,12 @@ export function TableRow({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<ComponentProps<"tr">>) {
+}: StyleXComponentProps<ComponentProps<typeof ark.tr>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
   return (
-    <tr
+    <ark.tr
       data-slot="table-row"
       {...mergeStylexProps(stylexProps(className, styles.row, xstyle), props)}
     />
@@ -252,12 +252,12 @@ export function TableHead({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<ComponentProps<"th">>) {
+}: StyleXComponentProps<ComponentProps<typeof ark.th>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
   return (
-    <th
+    <ark.th
       data-slot="table-head"
       {...mergeStylexProps(stylexProps(className, styles.head, xstyle), props)}
     />
@@ -268,12 +268,12 @@ export function TableCell({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<ComponentProps<"td">>) {
+}: StyleXComponentProps<ComponentProps<typeof ark.td>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
   return (
-    <td
+    <ark.td
       data-slot="table-cell"
       {...mergeStylexProps(stylexProps(className, styles.cell, xstyle), props)}
     />
@@ -284,12 +284,12 @@ export function TableCaption({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<ComponentProps<"caption">>) {
+}: StyleXComponentProps<ComponentProps<typeof ark.caption>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
   return (
-    <caption
+    <ark.caption
       data-slot="table-caption"
       {...mergeStylexProps(
         stylexProps(className, styles.caption, xstyle),
