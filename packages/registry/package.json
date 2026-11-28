@@ -15,6 +15,7 @@
     "typecheck": "bun run docs:generate && tsc --noEmit"
   },
   "dependencies": {
+    "@ark-ui/react": "^5.40.1",
     "@base-ui/react": "^1.8.0",
     "@daypicker/react": "catalog:",
     "@shikijs/core": "^4.4.3",
