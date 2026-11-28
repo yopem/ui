@@ -205,7 +205,7 @@ export function MenuTrigger({
   className,
   children,
   ...restProps
-}: StyleXComponentProps<MenuPrimitive.TriggerProps>) {
+}: StyleXComponentProps<ComponentProps<typeof MenuPrimitive.Trigger>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -222,11 +222,12 @@ export function MenuTrigger({
 export function MenuPopup({
   xstyle: consumerXstyle,
   children,
+  asChild,
   className,
   portalProps,
   ...restProps
 }: StyleXComponentProps<
-  MenuPrimitive.ContentProps,
+  ComponentProps<typeof MenuPrimitive.Content>,
   {
     portalProps?: PortalProps
   }
@@ -241,13 +242,18 @@ export function MenuPopup({
         data-slot="menu-positioner"
       >
         <MenuPrimitive.Content
+          asChild={asChild}
           data-slot="menu-popup"
           {...mergeStylexProps(
             stylexProps(className, styles.popup, xstyle),
             props,
           )}
         >
-          <div {...stylex.props(styles.popupViewport)}>{children}</div>
+          {asChild ? (
+            children
+          ) : (
+            <div {...stylex.props(styles.popupViewport)}>{children}</div>
+          )}
         </MenuPrimitive.Content>
       </MenuPrimitive.Positioner>
     </MenuPortal>
@@ -258,7 +264,7 @@ export function MenuGroup({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<MenuPrimitive.ItemGroupProps>) {
+}: StyleXComponentProps<ComponentProps<typeof MenuPrimitive.ItemGroup>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -277,7 +283,7 @@ export function MenuItem({
   variant = "default",
   ...restProps
 }: StyleXComponentProps<
-  MenuPrimitive.ItemProps,
+  ComponentProps<typeof MenuPrimitive.Item>,
   {
     inset?: boolean
     variant?: "default" | "destructive"
@@ -303,14 +309,18 @@ export function MenuLinkItem({
   variant = "default",
   closeOnSelect = true,
   children,
+  asChild,
   href,
   ...restProps
 }: StyleXComponentProps<
-  MenuPrimitive.ItemProps & { href: string },
+  ComponentProps<typeof MenuPrimitive.Item>,
   {
     inset?: boolean
     variant?: "default" | "destructive"
-  }
+  } & (
+    | { asChild: true; href?: undefined }
+    | { asChild?: boolean; href: string }
+  )
 >) {
   const props = restProps
   const xstyle = consumerXstyle
@@ -324,7 +334,7 @@ export function MenuLinkItem({
       data-variant={variant}
       {...mergeStylexProps(stylexProps(className, styles.item, xstyle), props)}
     >
-      <a href={href}>{children}</a>
+      {asChild ? children : <a href={href}>{children}</a>}
     </MenuPrimitive.Item>
   )
 }
@@ -333,11 +343,12 @@ export function MenuCheckboxItem({
   xstyle: consumerXstyle,
   className,
   children,
+  asChild,
   checked,
   variant = "default",
   ...restProps
 }: StyleXComponentProps<
-  Omit<MenuPrimitive.CheckboxItemProps, "asChild">,
+  ComponentProps<typeof MenuPrimitive.CheckboxItem>,
   {
     variant?: "default" | "switch"
   }
@@ -347,6 +358,7 @@ export function MenuCheckboxItem({
 
   return (
     <MenuPrimitive.CheckboxItem
+      asChild={asChild}
       checked={checked}
       data-slot="menu-checkbox-item"
       data-variant={variant}
@@ -360,7 +372,9 @@ export function MenuCheckboxItem({
         props,
       )}
     >
-      {variant === "switch" ? (
+      {asChild ? (
+        children
+      ) : variant === "switch" ? (
         <>
           <span {...stylex.props(styles.choiceContentFirst)}>{children}</span>
           <ark.span data-slot="menu-switch" {...stylex.props(styles.switch)}>
@@ -400,7 +414,7 @@ export function MenuRadioGroup({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<MenuPrimitive.RadioItemGroupProps>) {
+}: StyleXComponentProps<ComponentProps<typeof MenuPrimitive.RadioItemGroup>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -416,37 +430,45 @@ export function MenuRadioItem({
   xstyle: consumerXstyle,
   className,
   children,
+  asChild,
   ...restProps
-}: StyleXComponentProps<Omit<MenuPrimitive.RadioItemProps, "asChild">>) {
+}: StyleXComponentProps<ComponentProps<typeof MenuPrimitive.RadioItem>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
   return (
     <MenuPrimitive.RadioItem
+      asChild={asChild}
       data-slot="menu-radio-item"
       {...mergeStylexProps(
         stylexProps(className, styles.choiceItem, styles.choiceDefault, xstyle),
         props,
       )}
     >
-      <MenuPrimitive.ItemIndicator {...stylex.props(styles.indicator)}>
-        <svg
-          {...stylex.props(menuSlotStyles.icon)}
-          aria-hidden="true"
-          fill="none"
-          height="24"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-          viewBox="0 0 24 24"
-          width="24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
-        </svg>
-      </MenuPrimitive.ItemIndicator>
-      <span {...stylex.props(styles.choiceContent)}>{children}</span>
+      {asChild ? (
+        children
+      ) : (
+        <>
+          <MenuPrimitive.ItemIndicator {...stylex.props(styles.indicator)}>
+            <svg
+              {...stylex.props(menuSlotStyles.icon)}
+              aria-hidden="true"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
+            </svg>
+          </MenuPrimitive.ItemIndicator>
+          <span {...stylex.props(styles.choiceContent)}>{children}</span>
+        </>
+      )}
     </MenuPrimitive.RadioItem>
   )
 }
@@ -457,7 +479,7 @@ export function MenuGroupLabel({
   inset,
   ...restProps
 }: StyleXComponentProps<
-  MenuPrimitive.ItemGroupLabelProps,
+  ComponentProps<typeof MenuPrimitive.ItemGroupLabel>,
   { inset?: boolean }
 >) {
   const props = restProps
@@ -476,7 +498,7 @@ export function MenuSeparator({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<MenuPrimitive.SeparatorProps>) {
+}: StyleXComponentProps<ComponentProps<typeof MenuPrimitive.Separator>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -519,9 +541,10 @@ export function MenuSubTrigger({
   className,
   inset,
   children,
+  asChild,
   ...restProps
 }: StyleXComponentProps<
-  Omit<MenuPrimitive.TriggerItemProps, "asChild">,
+  ComponentProps<typeof MenuPrimitive.TriggerItem>,
   { inset?: boolean }
 >) {
   const props = restProps
@@ -529,6 +552,7 @@ export function MenuSubTrigger({
 
   return (
     <MenuPrimitive.TriggerItem
+      asChild={asChild}
       data-inset={inset}
       data-slot="menu-sub-trigger"
       {...mergeStylexProps(
@@ -536,10 +560,16 @@ export function MenuSubTrigger({
         props,
       )}
     >
-      {children}
-      <ChevronRightIcon
-        {...stylex.props(menuSlotStyles.icon, styles.subIcon)}
-      />
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {children}
+          <ChevronRightIcon
+            {...stylex.props(menuSlotStyles.icon, styles.subIcon)}
+          />
+        </>
+      )}
     </MenuPrimitive.TriggerItem>
   )
 }
@@ -548,7 +578,7 @@ export function MenuSubPopup({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<MenuPrimitive.ContentProps>) {
+}: StyleXComponentProps<ComponentProps<typeof MenuPrimitive.Content>>) {
   const props = restProps
   const xstyle = consumerXstyle
 

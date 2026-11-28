@@ -1,7 +1,9 @@
 "use client"
 
+import { Box } from "@registry/ark/components/ui/box"
 import {
   ContextMenu,
+  contextMenuSlotStyles,
   ContextMenuCheckboxItem,
   ContextMenuItem,
   ContextMenuPopup,
@@ -12,9 +14,12 @@ import {
   ContextMenuTrigger,
 } from "@registry/ark/components/ui/context-menu"
 import * as stylex from "@stylexjs/stylex"
+import { CheckIcon, ChevronRightIcon } from "lucide-react"
 import { useState } from "react"
 
 const styles = stylex.create({
+  choiceText: { gridColumnStart: 2 },
+  subMenu: { padding: "0.25rem", inlineSize: "100%" },
   contextMenuTrigger: {
     display: "flex",
     blockSize: "calc(0.25rem * 32)",
@@ -46,19 +51,39 @@ export function Preview() {
         <ContextMenuItem value="copy-note-link">Copy note link</ContextMenuItem>
         <ContextMenuSeparator />
         <ContextMenuCheckboxItem
+          asChild
           value="pin"
           checked={pinned}
+          closeOnSelect={false}
           onCheckedChange={setPinned}
         >
-          Pin note
+          <Box data-preview-option="pin">
+            {pinned && (
+              <CheckIcon
+                aria-hidden="true"
+                {...stylex.props(contextMenuSlotStyles.icon)}
+              />
+            )}
+            <Box xstyle={styles.choiceText}>Pin note</Box>
+          </Box>
         </ContextMenuCheckboxItem>
         <ContextMenuCheckboxItem value="archive" checked={false} disabled>
           Archive note
         </ContextMenuCheckboxItem>
         <ContextMenuSub>
-          <ContextMenuSubTrigger>Move note</ContextMenuSubTrigger>
-          <ContextMenuSubPopup>
-            <ContextMenuItem value="field-notes">Field notes</ContextMenuItem>
+          <ContextMenuSubTrigger asChild>
+            <Box data-preview-option="move">
+              Move note
+              <ChevronRightIcon
+                aria-hidden="true"
+                {...stylex.props(contextMenuSlotStyles.icon)}
+              />
+            </Box>
+          </ContextMenuSubTrigger>
+          <ContextMenuSubPopup asChild>
+            <Box data-preview-surface="move" xstyle={styles.subMenu}>
+              <ContextMenuItem value="field-notes">Field notes</ContextMenuItem>
+            </Box>
           </ContextMenuSubPopup>
         </ContextMenuSub>
       </ContextMenuPopup>

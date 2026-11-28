@@ -207,7 +207,9 @@ export function ContextMenuTrigger({
   className,
   children,
   ...restProps
-}: StyleXComponentProps<ContextMenuPrimitive.ContextTriggerProps>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof ContextMenuPrimitive.ContextTrigger>
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -225,11 +227,12 @@ export function ContextMenuTrigger({
 export function ContextMenuPopup({
   xstyle: consumerXstyle,
   children,
+  asChild,
   className,
   portalProps,
   ...restProps
 }: StyleXComponentProps<
-  ContextMenuPrimitive.ContentProps,
+  ComponentProps<typeof ContextMenuPrimitive.Content>,
   {
     portalProps?: PortalProps
   }
@@ -244,13 +247,18 @@ export function ContextMenuPopup({
         data-slot="context-menu-positioner"
       >
         <ContextMenuPrimitive.Content
+          asChild={asChild}
           data-slot="context-menu-popup"
           {...mergeStylexProps(
             stylexProps(className, styles.popup, xstyle),
             props,
           )}
         >
-          <div {...stylex.props(styles.popupViewport)}>{children}</div>
+          {asChild ? (
+            children
+          ) : (
+            <div {...stylex.props(styles.popupViewport)}>{children}</div>
+          )}
         </ContextMenuPrimitive.Content>
       </ContextMenuPrimitive.Positioner>
     </ContextMenuPortal>
@@ -261,7 +269,9 @@ export function ContextMenuGroup({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<ContextMenuPrimitive.ItemGroupProps>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof ContextMenuPrimitive.ItemGroup>
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -280,7 +290,7 @@ export function ContextMenuItem({
   variant = "default",
   ...restProps
 }: StyleXComponentProps<
-  ContextMenuPrimitive.ItemProps,
+  ComponentProps<typeof ContextMenuPrimitive.Item>,
   {
     inset?: boolean
     variant?: "default" | "destructive"
@@ -306,14 +316,18 @@ export function ContextMenuLinkItem({
   variant = "default",
   closeOnSelect = true,
   children,
+  asChild,
   href,
   ...restProps
 }: StyleXComponentProps<
-  ContextMenuPrimitive.ItemProps & { href: string },
+  ComponentProps<typeof ContextMenuPrimitive.Item>,
   {
     inset?: boolean
     variant?: "default" | "destructive"
-  }
+  } & (
+    | { asChild: true; href?: undefined }
+    | { asChild?: boolean; href: string }
+  )
 >) {
   const props = restProps
   const xstyle = consumerXstyle
@@ -327,7 +341,7 @@ export function ContextMenuLinkItem({
       data-variant={variant}
       {...mergeStylexProps(stylexProps(className, styles.item, xstyle), props)}
     >
-      <a href={href}>{children}</a>
+      {asChild ? children : <a href={href}>{children}</a>}
     </ContextMenuPrimitive.Item>
   )
 }
@@ -336,11 +350,12 @@ export function ContextMenuCheckboxItem({
   xstyle: consumerXstyle,
   className,
   children,
+  asChild,
   checked,
   variant = "default",
   ...restProps
 }: StyleXComponentProps<
-  Omit<ContextMenuPrimitive.CheckboxItemProps, "asChild">,
+  ComponentProps<typeof ContextMenuPrimitive.CheckboxItem>,
   {
     variant?: "default" | "switch"
   }
@@ -350,6 +365,7 @@ export function ContextMenuCheckboxItem({
 
   return (
     <ContextMenuPrimitive.CheckboxItem
+      asChild={asChild}
       checked={checked}
       data-slot="context-menu-checkbox-item"
       data-variant={variant}
@@ -363,7 +379,9 @@ export function ContextMenuCheckboxItem({
         props,
       )}
     >
-      {variant === "switch" ? (
+      {asChild ? (
+        children
+      ) : variant === "switch" ? (
         <>
           <span {...stylex.props(styles.choiceContentFirst)}>{children}</span>
           <ark.span
@@ -408,7 +426,9 @@ export function ContextMenuRadioGroup({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<ContextMenuPrimitive.RadioItemGroupProps>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof ContextMenuPrimitive.RadioItemGroup>
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -424,37 +444,49 @@ export function ContextMenuRadioItem({
   xstyle: consumerXstyle,
   className,
   children,
+  asChild,
   ...restProps
-}: StyleXComponentProps<Omit<ContextMenuPrimitive.RadioItemProps, "asChild">>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof ContextMenuPrimitive.RadioItem>
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 
   return (
     <ContextMenuPrimitive.RadioItem
+      asChild={asChild}
       data-slot="context-menu-radio-item"
       {...mergeStylexProps(
         stylexProps(className, styles.choiceItem, styles.choiceDefault, xstyle),
         props,
       )}
     >
-      <ContextMenuPrimitive.ItemIndicator {...stylex.props(styles.indicator)}>
-        <svg
-          {...stylex.props(contextMenuSlotStyles.icon)}
-          aria-hidden="true"
-          fill="none"
-          height="24"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-          viewBox="0 0 24 24"
-          width="24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
-        </svg>
-      </ContextMenuPrimitive.ItemIndicator>
-      <span {...stylex.props(styles.choiceContent)}>{children}</span>
+      {asChild ? (
+        children
+      ) : (
+        <>
+          <ContextMenuPrimitive.ItemIndicator
+            {...stylex.props(styles.indicator)}
+          >
+            <svg
+              {...stylex.props(contextMenuSlotStyles.icon)}
+              aria-hidden="true"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path d="M5.252 12.7 10.2 18.63 18.748 5.37" />
+            </svg>
+          </ContextMenuPrimitive.ItemIndicator>
+          <span {...stylex.props(styles.choiceContent)}>{children}</span>
+        </>
+      )}
     </ContextMenuPrimitive.RadioItem>
   )
 }
@@ -465,7 +497,7 @@ export function ContextMenuGroupLabel({
   inset,
   ...restProps
 }: StyleXComponentProps<
-  ContextMenuPrimitive.ItemGroupLabelProps,
+  ComponentProps<typeof ContextMenuPrimitive.ItemGroupLabel>,
   { inset?: boolean }
 >) {
   const props = restProps
@@ -484,7 +516,9 @@ export function ContextMenuSeparator({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<ContextMenuPrimitive.SeparatorProps>) {
+}: StyleXComponentProps<
+  ComponentProps<typeof ContextMenuPrimitive.Separator>
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -527,9 +561,10 @@ export function ContextMenuSubTrigger({
   className,
   inset,
   children,
+  asChild,
   ...restProps
 }: StyleXComponentProps<
-  Omit<ContextMenuPrimitive.TriggerItemProps, "asChild">,
+  ComponentProps<typeof ContextMenuPrimitive.TriggerItem>,
   {
     inset?: boolean
   }
@@ -539,6 +574,7 @@ export function ContextMenuSubTrigger({
 
   return (
     <ContextMenuPrimitive.TriggerItem
+      asChild={asChild}
       data-inset={inset}
       data-slot="context-menu-sub-trigger"
       {...mergeStylexProps(
@@ -546,10 +582,16 @@ export function ContextMenuSubTrigger({
         props,
       )}
     >
-      {children}
-      <ChevronRightIcon
-        {...stylex.props(contextMenuSlotStyles.icon, styles.subIcon)}
-      />
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {children}
+          <ChevronRightIcon
+            {...stylex.props(contextMenuSlotStyles.icon, styles.subIcon)}
+          />
+        </>
+      )}
     </ContextMenuPrimitive.TriggerItem>
   )
 }
@@ -558,7 +600,7 @@ export function ContextMenuSubPopup({
   xstyle: consumerXstyle,
   className,
   ...restProps
-}: StyleXComponentProps<ContextMenuPrimitive.ContentProps>) {
+}: StyleXComponentProps<ComponentProps<typeof ContextMenuPrimitive.Content>>) {
   const props = restProps
   const xstyle = consumerXstyle
 
