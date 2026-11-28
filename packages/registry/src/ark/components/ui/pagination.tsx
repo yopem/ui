@@ -148,11 +148,10 @@ export function PaginationLink({
 
 export function PaginationPrevious({
   xstyle,
+  children,
   className,
   ...props
-}: StyleXComponentProps<
-  Omit<PaginationPrimitive.PrevTriggerProps, "asChild">
->) {
+}: StyleXComponentProps<PaginationPrimitive.PrevTriggerProps>) {
   return (
     <PaginationPrimitive.PrevTrigger
       aria-label="Go to previous page"
@@ -164,19 +163,22 @@ export function PaginationPrevious({
       })}
       {...props}
     >
-      <ChevronLeftIcon {...stylex.props(styles.previousIcon)} />
-      <span {...stylex.props(styles.mobileHidden)}>Previous</span>
+      {children ?? (
+        <>
+          <ChevronLeftIcon {...stylex.props(styles.previousIcon)} />
+          <span {...stylex.props(styles.mobileHidden)}>Previous</span>
+        </>
+      )}
     </PaginationPrimitive.PrevTrigger>
   )
 }
 
 export function PaginationNext({
   xstyle,
+  children,
   className,
   ...props
-}: StyleXComponentProps<
-  Omit<PaginationPrimitive.NextTriggerProps, "asChild">
->) {
+}: StyleXComponentProps<PaginationPrimitive.NextTriggerProps>) {
   return (
     <PaginationPrimitive.NextTrigger
       aria-label="Go to next page"
@@ -188,17 +190,22 @@ export function PaginationNext({
       })}
       {...props}
     >
-      <span {...stylex.props(styles.mobileHidden)}>Next</span>
-      <ChevronRightIcon {...stylex.props(styles.nextIcon)} />
+      {children ?? (
+        <>
+          <span {...stylex.props(styles.mobileHidden)}>Next</span>
+          <ChevronRightIcon {...stylex.props(styles.nextIcon)} />
+        </>
+      )}
     </PaginationPrimitive.NextTrigger>
   )
 }
 
 export function PaginationEllipsis({
   xstyle: consumerXstyle,
+  children,
   className,
   ...restProps
-}: StyleXComponentProps<Omit<PaginationPrimitive.EllipsisProps, "asChild">>) {
+}: StyleXComponentProps<PaginationPrimitive.EllipsisProps>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -212,8 +219,12 @@ export function PaginationEllipsis({
         props,
       )}
     >
-      <MoreHorizontalIcon {...stylex.props(styles.ellipsisIcon)} />
-      <span {...stylex.props(styles.visuallyHidden)}>More pages</span>
+      {children ?? (
+        <>
+          <MoreHorizontalIcon {...stylex.props(styles.ellipsisIcon)} />
+          <span {...stylex.props(styles.visuallyHidden)}>More pages</span>
+        </>
+      )}
     </PaginationPrimitive.Ellipsis>
   )
 }
