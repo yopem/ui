@@ -1,7 +1,7 @@
 import type { JsonValue } from "@cli/install"
 
 import { isRecord } from "@cli/install"
-import { expect, test } from "bun:test"
+import { afterAll, beforeAll, expect, test } from "bun:test"
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
@@ -31,57 +31,67 @@ const consumers = [
   },
 ] as const
 
-test("packed CLI builds Ark and legacy Base Checkbox consumers", async () => {
-  const directory = mkdtempSync(join(tmpdir(), "yopem-packed-providers-"))
-  const logs: string[] = []
+const directory = mkdtempSync(join(tmpdir(), "yopem-packed-providers-"))
 
-  const server = Bun.serve({
-    hostname: "127.0.0.1",
-    port: 0,
-    async fetch(request) {
-      const pathname = new URL(request.url).pathname
-      const name = /^\/r\/((?:ark-ui\/)?[a-z0-9-]+\.json)$/.exec(pathname)?.[1]
+const logs: string[] = []
 
-      if (!name) return new Response(null, { status: 404 })
+const server = Bun.serve({
+  hostname: "127.0.0.1",
+  port: 0,
+  async fetch(request) {
+    const pathname = new URL(request.url).pathname
+    const name = /^\/r\/((?:ark-ui\/)?[a-z0-9-]+\.json)$/.exec(pathname)?.[1]
 
-      const file = Bun.file(join(registryRoot, name))
-      const exists = await file.exists()
-      logs.push(`GET ${pathname}: ${exists ? 200 : 404}`)
+    if (!name) return new Response(null, { status: 404 })
 
-      return exists ? new Response(file) : new Response(null, { status: 404 })
-    },
-  })
+    const file = Bun.file(join(registryRoot, name))
+    const exists = await file.exists()
+    logs.push(`GET ${pathname}: ${exists ? 200 : 404}`)
 
-  const registry = ["--registry", new URL("/r", server.url).href]
+    return exists ? new Response(file) : new Response(null, { status: 404 })
+  },
+})
 
-  try {
-    for (const name of [
-      "base.json",
-      "ark-ui/base.json",
-      "checkbox.json",
-      "ark-ui/checkbox.json",
-    ]) {
-      const path = join(registryRoot, name)
-      expect(
-        await Bun.file(path).exists(),
-        `Missing ${path}. Run bun run registry:build first.`,
-      ).toBe(true)
-    }
+const registry = ["--registry", new URL("/r", server.url).href]
 
-    const archives = await packPublicCli(logs, directory)
+let archives: Awaited<ReturnType<typeof packPublicCli>>
 
-    for (const {
-      provider,
-      dependency,
-      excluded,
-      handler,
-      composition,
-      unsupported,
-    } of consumers) {
-      const project = join(directory, provider)
-      writeViteApp(
-        project,
-        `import { useState, type ComponentProps } from "react"
+beforeAll(async () => {
+  for (const name of [
+    "base.json",
+    "ark-ui/base.json",
+    "checkbox.json",
+    "ark-ui/checkbox.json",
+  ]) {
+    const path = join(registryRoot, name)
+    expect(
+      await Bun.file(path).exists(),
+      `Missing ${path}. Run bun run registry:build first.`,
+    ).toBe(true)
+  }
+
+  archives = await packPublicCli(logs, directory)
+}, 120_000)
+
+afterAll(async () => {
+  await server.stop(true)
+  saveLogs("ark-consumer", logs)
+  rmSync(directory, { recursive: true, force: true })
+})
+
+for (const {
+  provider,
+  dependency,
+  excluded,
+  handler,
+  composition,
+  unsupported,
+} of consumers) {
+  test(`packed CLI builds the ${provider} Checkbox consumer`, async () => {
+    const project = join(directory, provider)
+    writeViteApp(
+      project,
+      `import { useState, type ComponentProps } from "react"
 import { createRoot } from "react-dom/client"
 import { Checkbox } from "@/components/ui/checkbox"
 
@@ -99,81 +109,77 @@ const container = document.getElementById("root")
 if (!container) throw new Error("Missing app root")
 createRoot(container).render(<App />)
 `,
-      )
-      writeFileSync(
-        join(project, "tsconfig.app.json"),
-        JSON.stringify({
-          extends: "./tsconfig.json",
-          compilerOptions: {
-            module: "esnext",
-            moduleResolution: "bundler",
-            target: "esnext",
-            types: ["vite/client"],
-          },
-          include: ["src"],
-        }),
-      )
-      await run(
-        logs,
-        project,
-        "bun",
-        "add",
-        "-d",
-        ...archives,
-        "@types/react@19",
-        "@types/react-dom@19",
-      )
-      await run(
-        logs,
-        project,
-        "bunx",
-        "--no-install",
-        "yopem-ui",
-        "init",
-        "--framework",
-        "vite",
-        ...registry,
-        ...(provider === "ark-ui" ? ["--provider", provider] : []),
-      )
+    )
+    writeFileSync(
+      join(project, "tsconfig.app.json"),
+      JSON.stringify({
+        extends: "./tsconfig.json",
+        compilerOptions: {
+          module: "esnext",
+          moduleResolution: "bundler",
+          target: "esnext",
+          types: ["vite/client"],
+        },
+        include: ["src"],
+      }),
+    )
+    await run(
+      logs,
+      project,
+      "bun",
+      "add",
+      "--prefer-offline",
+      "-d",
+      ...archives,
+      "@types/react@19",
+      "@types/react-dom@19",
+    )
+    await run(
+      logs,
+      project,
+      "bunx",
+      "--no-install",
+      "yopem-ui",
+      "init",
+      "--framework",
+      "vite",
+      ...registry,
+      ...(provider === "ark-ui" ? ["--provider", provider] : []),
+    )
 
-      if (provider === "base-ui") {
-        const path = join(project, "ui.json")
-        const manifest: JsonValue = await Bun.file(path).json()
+    if (provider === "base-ui") {
+      const path = join(project, "ui.json")
+      const manifest: JsonValue = await Bun.file(path).json()
 
-        if (!isRecord(manifest)) throw new Error(`Invalid ${path}`)
+      if (!isRecord(manifest)) throw new Error(`Invalid ${path}`)
 
-        delete manifest.provider
-        writeFileSync(path, JSON.stringify(manifest))
-      }
-
-      await run(
-        logs,
-        project,
-        "bunx",
-        "--no-install",
-        "yopem-ui",
-        "add",
-        "checkbox",
-        ...registry,
-      )
-      const tree = await run(logs, project, "bun", "pm", "ls", "--all")
-      expect(tree).toContain(`${dependency}@`)
-      expect(tree).not.toContain(`${excluded}@`)
-      await run(
-        logs,
-        project,
-        join(root, "node_modules/.bin/tsc"),
-        "--project",
-        "tsconfig.app.json",
-      )
-      await run(logs, project, "bun", "run", "build")
-      logs.push(
-        `Verified ${provider}: copied Checkbox callback, Vite build, and installed dependency tree`,
-      )
+      delete manifest.provider
+      writeFileSync(path, JSON.stringify(manifest))
     }
-  } finally {
-    await server.stop(true)
-    saveLogs("ark-consumer", logs)
-    rmSync(directory, { recursive: true, force: true })
-  }
-}, 240_000)
+
+    await run(
+      logs,
+      project,
+      "bunx",
+      "--no-install",
+      "yopem-ui",
+      "add",
+      "checkbox",
+      ...registry,
+    )
+    const tree = await run(logs, project, "bun", "pm", "ls", "--all")
+    expect(tree).toContain(`${dependency}@`)
+    expect(tree).not.toContain(`${excluded}@`)
+    await run(
+      logs,
+      project,
+      join(root, "node_modules/.bin/tsc"),
+      "--project",
+      "tsconfig.app.json",
+    )
+    await run(logs, project, "bun", "run", "build")
+    logs.push(
+      `Verified ${provider}: copied Checkbox callback, Vite build, and installed dependency tree`,
+    )
+  }, 240_000)
+}
