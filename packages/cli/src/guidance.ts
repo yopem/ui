@@ -21,6 +21,12 @@ export function designGuidance(
   },
   provider: Provider = "base-ui",
 ) {
+  function hostExample(component: string, tag: string) {
+    return provider === "ark-ui"
+      ? `<${component} asChild><${tag} /></${component}>`
+      : `<${component} render={<${tag} />} />`
+  }
+
   const providerName = provider === "ark-ui" ? "Ark UI" : "Base UI"
 
   const block = `${begin}
@@ -253,7 +259,7 @@ Prefer design system primitives in application JSX, including unstyled wrappers 
 Preserve semantic elements, native attributes, events, and ref types.
 
 - Start with Box. Its default element is div.
-- Use the Box render prop for semantic elements, such as \`render={<section />}\`.
+- Use a semantic host, such as \`${hostExample("Box", "section")}\`.
 - Use Flex for custom direction and alignment.
 - Use Stack or VStack for columns. Use HStack for centered rows.
 - Use Grid for columns and rows. Use Center for centering on both axes.
@@ -263,15 +269,15 @@ Preserve semantic elements, native attributes, events, and ref types.
 - Use Wrap for wrapping rows. Customize layout with \`xstyle\`.
 - Use AspectRatio for a div with CSS \`aspectRatio\`. Its optional numeric \`ratio\` defaults to \`16 / 9\`.
 - Nonpositive and nonfinite ratios use the default. AspectRatio does not clip or automatically size children.
-- Use List for unordered lists. Use \`List render={<ol />}\` for ordered lists.
+- Use List for unordered lists. Use \`${hostExample("List", "ol")}\` for ordered lists.
 - Put native \`start\` and \`reversed\` attributes on the rendered ol.
 - Use ListItem for li elements. Import List and ListItem from the same \`list\` module.
 - AspectRatio, List, ListItem, Strong, and Figcaption accept \`xstyle\`, \`className\`, native attributes, events, and refs.
 - Use Text for paragraphs. Use Heading for semantic headings.
-- Heading defaults to h2. Use \`render={<h1 />}\` through h6 for other levels.
+- Heading defaults to h2. Use \`${hostExample("Heading", "h1")}\` or another heading level for other levels.
 - Use Blockquote for quotations, Em for emphasis, Strong for importance, and Mark for marked text.
 - Strong renders strong with weight 600 and inherits surrounding typography.
-- Use Figcaption inside \`Box render={<figure />}\` for figure captions. There is no Figure primitive.
+- Use Figcaption inside \`${hostExample("Box", "figure")}\` for figure captions. There is no Figure primitive.
 - Figcaption renders figcaption with muted text, \`0.875rem\` font size, and \`1.5\` line height.
 - Use Highlight for matching words. Use Prose for readable long-form content.
 - Use Pre for generic preformatted text. It renders a native pre with mono text, preserved whitespace, and horizontal scrolling. It adds no toolbar or copy button.

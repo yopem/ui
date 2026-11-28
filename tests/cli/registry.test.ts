@@ -206,9 +206,10 @@ test("Ark selection persists for init, add, update, and registry dependencies", 
       "provider",
       "ark-ui",
     )
-    expect(readFileSync(join(project.root, "AGENTS.md"), "utf8")).not.toContain(
-      "Base UI",
-    )
+    const guidance = readFileSync(join(project.root, "AGENTS.md"), "utf8")
+    expect(guidance).not.toContain("Base UI")
+    expect(guidance).not.toContain("render={<")
+    expect(guidance).toContain("<Box asChild><section /></Box>")
     await runCli(["init"], options)
     await runCli(["add", "button"], options)
     version = 2
