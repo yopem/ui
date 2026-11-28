@@ -4,6 +4,8 @@ import type { FunctionComponent } from "react"
 import { lazyRouteComponent } from "@tanstack/react-router"
 import { lazy } from "react"
 
+import type { ComponentProvider } from "./provider"
+
 export interface CatalogPreview {
   component: RouteComponent
   title: string
@@ -18,6 +20,10 @@ export interface CatalogItem {
 
 const modules = import.meta.glob<{ Preview: FunctionComponent }>(
   "./previews/*.tsx",
+)
+
+const arkModules = import.meta.glob<{ Preview: FunctionComponent }>(
+  "./ark-previews/*.tsx",
 )
 
 const compositionOverrides = new Map<
@@ -189,8 +195,36 @@ export const catalog: CatalogItem[] = Object.entries(modules)
   )
   .toSorted((left, right) => left.title.localeCompare(right.title))
 
-export function getCatalogItem(slug: string) {
-  return catalog.find((item) => item.slug === slug)
+const arkPreviewDescriptions = new Map([
+  ["chart", "Monthly visits bar chart"],
+  ["toolbar", "Record actions"],
+])
+
+const arkCatalog = catalog.map((item) => {
+  const load = arkModules[`./ark-previews/${item.slug}.tsx`]
+
+  return {
+    ...item,
+    preview: load
+      ? createCatalogPreview(
+          load,
+          arkPreviewDescriptions.get(item.slug) ??
+            item.preview?.title ??
+            `${item.title} in use`,
+        )
+      : item.preview,
+  }
+})
+
+export function getCatalog(provider: ComponentProvider) {
+  return provider === "ark-ui" ? arkCatalog : catalog
+}
+
+export function getCatalogItem(
+  slug: string,
+  provider: ComponentProvider = "base-ui",
+) {
+  return getCatalog(provider).find((item) => item.slug === slug)
 }
 
 function titleCase(value: string) {
