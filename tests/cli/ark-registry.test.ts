@@ -42,3 +42,13 @@ test("Ark registry publishes every item without Base UI dependencies", async () 
       expect(file.content).not.toContain("@base-ui/react")
   }
 })
+
+test("a fresh alert dialog install includes its button and icons", async () => {
+  for (const prefix of ["", "ark-ui/"]) {
+    const dialog = await resource(`${prefix}alert-dialog.json`)
+    expect(dialog.registryDependencies).toContain("button")
+    expect(
+      dialog.dependencies.some((name) => name.startsWith("lucide-react@")),
+    ).toBe(true)
+  }
+})
