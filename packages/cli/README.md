@@ -126,12 +126,33 @@ is zero. Normal calls return `{ installed, skipped }`. Previewed writes apply
 only if no conflicts block the command and files remain unchanged before the
 real installation.
 
+## Component provider
+
+Base UI is the default. Select Ark UI when you run init:
+
+```sh
+bunx --bun @yopem-ui/cli init --provider ark-ui
+npx @yopem-ui/cli init --provider ark-ui
+pnpm dlx @yopem-ui/cli init --provider ark-ui
+yarn dlx @yopem-ui/cli init --provider ark-ui
+```
+
+The CLI stores `base-ui` or `ark-ui` in `ui.json`. Add and update use this
+value. If the value is absent, the CLI uses Base UI. Init uses the saved
+provider if no flag is set. The CLI does not change providers while `ui.json`
+tracks files.
+
 ## Registry
 
 Pass `--registry <URL>` to `init`, `add`, or `update` to use another registry.
 The setting applies only to that command. The CLI does not store it in
 `ui.json`. URLs must use HTTPS, except HTTP on `localhost` or loopback
 addresses. The CLI rejects credentials, query strings, and fragments.
+
+Use the same registry root for both providers. Do not add `/ark-ui` to the URL.
+For a fixed version, put the version in the root, for example
+`https://ui.yopem.com/r/0.1.0`. The CLI adds `/ark-ui` after the version for Ark
+UI requests.
 
 For local development, start this repository's docs server with `bun run dev`:
 

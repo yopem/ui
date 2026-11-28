@@ -1,3 +1,5 @@
+import type { Provider } from "./install.js"
+
 export type Guidance = "design" | "agents" | "none"
 
 export function isGuidance(value: string | undefined): value is Guidance {
@@ -17,13 +19,16 @@ export function designGuidance(
     lib: `${importPrefix}lib/stylex`,
     css: `${importPrefix}styles/styles.css`,
   },
+  provider: Provider = "base-ui",
 ) {
+  const providerName = provider === "ark-ui" ? "Ark UI" : "Base UI"
+
   const block = `${begin}
 ## Yopem UI design system
 
 ### Source and imports
 
-Yopem UI provides source-owned React components with TypeScript, Base UI, and StyleX.
+Yopem UI provides source-owned React components with TypeScript, ${providerName}, and StyleX.
 Init installs only base files. Install each component before you use it.
 Use the installed source and component documentation as the API reference.
 
@@ -258,7 +263,7 @@ Preserve semantic elements, native attributes, events, and ref types.
 - Use Wrap for wrapping rows. Customize layout with \`xstyle\`.
 - Use AspectRatio for a div with CSS \`aspectRatio\`. Its optional numeric \`ratio\` defaults to \`16 / 9\`.
 - Nonpositive and nonfinite ratios use the default. AspectRatio does not clip or automatically size children.
-- Use List for unordered lists. Use \`List render={<ol />}\` for ordered lists through Base UI \`useRender\`.
+- Use List for unordered lists. Use \`List render={<ol />}\` for ordered lists.
 - Put native \`start\` and \`reversed\` attributes on the rendered ol.
 - Use ListItem for li elements. Import List and ListItem from the same \`list\` module.
 - AspectRatio, List, ListItem, Strong, and Figcaption accept \`xstyle\`, \`className\`, native attributes, events, and refs.
@@ -354,7 +359,7 @@ Use \`ThemeSwitcher\` for Light, Dark, and System options. Render either control
 inside ThemeProvider.
 Keep ThemeScript synchronous. Keep its \`data-cfasync="false"\` attribute to prevent Rocket Loader deferral.
 
-Preserve Base UI keyboard behavior, focus management, dismissal, and disabled states.
+Preserve ${providerName} keyboard behavior, focus management, dismissal, and disabled states.
 Provide accessible names for controls. Keep visible focus styles and form labels.
 Preserve reduced motion and coarse-pointer targets. Do not communicate status through color alone.
 Test pointer and keyboard workflows, focus changes, and rendered accessibility states.
