@@ -455,7 +455,9 @@ export function Button({
     : "button"
 
   const defaultProps = {
-    children: (
+    children: asChild ? (
+      children
+    ) : (
       <>
         {children}
         {loading ? (
@@ -488,5 +490,5 @@ export function Button({
     type: typeValue,
   }
 
-  return <ark.button asChild={asChild} {...{ ...defaultProps, ...props }} />
+  return <ark.button asChild={asChild} {...defaultProps} {...props} />
 }
