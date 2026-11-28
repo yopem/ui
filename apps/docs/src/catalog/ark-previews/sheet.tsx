@@ -1,0 +1,67 @@
+import { Button } from "@registry/ark/components/ui/button"
+import { Field, FieldLabel } from "@registry/ark/components/ui/field"
+import { Form } from "@registry/ark/components/ui/form"
+import { Input } from "@registry/ark/components/ui/input"
+import {
+  Sheet,
+  SheetClose,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetPanel,
+  SheetPopup,
+  SheetTitle,
+  SheetTrigger,
+} from "@registry/ark/components/ui/sheet"
+import * as stylex from "@stylexjs/stylex"
+import { useRef } from "react"
+
+const styles = stylex.create({
+  form: { display: "contents" },
+  sheetPanel: { display: "grid", gap: "calc(0.25rem * 4)" },
+})
+
+const visitFields = [
+  { defaultValue: "Nora Ellis", label: "Name" },
+  { defaultValue: "East reed bed", label: "Location" },
+]
+
+export function Preview() {
+  const nameRef = useRef<HTMLInputElement>(null)
+
+  return (
+    <Sheet initialFocusEl={() => nameRef.current}>
+      <SheetTrigger asChild>
+        <Button variant="outline">Open Sheet</Button>
+      </SheetTrigger>
+      <SheetPopup frameTitle="Field visit">
+        <SheetHeader>
+          <SheetTitle>Edit field visit</SheetTitle>
+          <SheetDescription>
+            Set the contact name and survey location for the station log.
+          </SheetDescription>
+        </SheetHeader>
+        <Form xstyle={styles.form}>
+          <SheetPanel xstyle={styles.sheetPanel}>
+            {visitFields.map(({ defaultValue, label }) => (
+              <Field key={label}>
+                <FieldLabel>{label}</FieldLabel>
+                <Input
+                  defaultValue={defaultValue}
+                  ref={label === "Name" ? nameRef : undefined}
+                  type="text"
+                />
+              </Field>
+            ))}
+          </SheetPanel>
+          <SheetFooter>
+            <SheetClose asChild>
+              <Button variant="ghost">Cancel</Button>
+            </SheetClose>
+            <Button type="submit">Save</Button>
+          </SheetFooter>
+        </Form>
+      </SheetPopup>
+    </Sheet>
+  )
+}
