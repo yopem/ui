@@ -3,7 +3,7 @@ import type { SourceItem } from "@registry/items/types"
 import { brandLogoItem } from "@registry/items/brand-logo"
 import { sourceItems } from "@registry/items/index"
 import { registryItemSchema, registrySchema } from "@registry/schema"
-import { rewriteImports } from "@registry/source-files"
+import { getSourcePath, rewriteImports } from "@registry/source-files"
 import { createHash } from "node:crypto"
 import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises"
 import { dirname, resolve } from "node:path"
@@ -35,18 +35,19 @@ async function writeJson<Value>(path: string, value: Value) {
 async function buildItem(sourceItem: SourceItem, ark = false) {
   const files = await Promise.all(
     sourceItem.files.map(async (file) => {
-      const source = await readFile(resolve(root, "src", file.path), "utf8")
-      const variant = resolve(root, "src/ark", file.path)
+      const sourcePath = getSourcePath(file, ark ? "ark-ui" : "base-ui")
 
       const content = rewriteImports(
-        ark &&
-          (source.includes("@base-ui/react") ||
-            (await Bun.file(variant).exists()))
-          ? await readFile(variant, "utf8")
-          : source,
+        await readFile(resolve(root, "src", sourcePath), "utf8"),
       )
 
-      return { ...file, content, integrity: integrity(content) }
+      return {
+        path: file.path,
+        target: file.target,
+        type: file.type,
+        content,
+        integrity: integrity(content),
+      }
     }),
   )
 

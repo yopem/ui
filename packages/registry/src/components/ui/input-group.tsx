@@ -4,9 +4,15 @@ import type { StyleXComponentProps } from "@registry/lib/stylex"
 // oxlint-disable jsx-a11y/prefer-tag-over-role -- input-group uses div+role=group intentionally; fieldset semantics not appropriate
 import type { ComponentProps, MouseEvent } from "react"
 
-import { Input, type InputProps } from "@registry/components/ui/input"
-import { Textarea, type TextareaProps } from "@registry/components/ui/textarea"
 import { mergeStylexProps, stylexProps } from "@registry/lib/stylex"
+import {
+  Input,
+  type InputProps,
+} from "@registry/providers/base-ui/components/ui/input"
+import {
+  Textarea,
+  type TextareaProps,
+} from "@registry/providers/base-ui/components/ui/textarea"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { useState } from "react"

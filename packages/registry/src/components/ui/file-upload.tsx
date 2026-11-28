@@ -8,9 +8,9 @@ import type {
   MouseEvent,
 } from "react"
 
-import { Button } from "@registry/components/ui/button"
 import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { mergeStylexProps, stylexProps } from "@registry/lib/stylex"
+import { Button } from "@registry/providers/base-ui/components/ui/button"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { UploadIcon, XIcon } from "lucide-react"

@@ -4,15 +4,12 @@ import { format } from "oxfmt"
 import ts from "typescript-api"
 
 import { sourceItems } from "./items/index"
+import { getSourcePath } from "./source-files"
 
 const root = dirname(fileURLToPath(import.meta.url))
 
 export function extractDocs(ark = false) {
-  function sourcePath(path: string) {
-    const variant = resolve(root, "ark", path)
-
-    return ark && ts.sys.fileExists(variant) ? variant : resolve(root, path)
-  }
+  const provider = ark ? "ark-ui" : "base-ui"
 
   const configPath = resolve(root, "../tsconfig.json")
   const config = ts.readConfigFile(configPath, (path) => ts.sys.readFile(path))
@@ -41,15 +38,14 @@ export function extractDocs(ark = false) {
   const files = sourceItems.flatMap((item) =>
     item.files
       .filter((file) => /\.tsx?$/.test(file.path))
-      .map((file) => sourcePath(file.path)),
+      .map((file) => resolve(root, getSourcePath(file, provider))),
   )
 
   if (ark)
     parsed.options.paths = {
       ...parsed.options.paths,
-      "@registry/components/ui/*": [
-        resolve(root, "ark/components/ui/*"),
-        resolve(root, "components/ui/*"),
+      "@registry/providers/base-ui/components/ui/*": [
+        resolve(root, "providers/ark-ui/components/ui/*"),
       ],
     }
 
@@ -101,7 +97,9 @@ export function extractDocs(ark = false) {
     const path = node.getSourceFile().fileName.replaceAll("\\", "/")
     const dependency = path.lastIndexOf("node_modules/")
 
-    return dependency >= 0 ? path.slice(dependency + 13) : relative(root, path)
+    return dependency >= 0
+      ? path.slice(dependency + 13)
+      : relative(root, path).replace(/^providers\/(base-ui|ark-ui)\//, "")
   }
 
   function defaults(node: ts.Node, seen = new Set<ts.Node>()) {
@@ -476,7 +474,10 @@ export function extractDocs(ark = false) {
     parts: item.files
       .filter((file) => /\.tsx?$/.test(file.path))
       .flatMap((file) => {
-        const source = program.getSourceFile(sourcePath(file.path))
+        const source = program.getSourceFile(
+          resolve(root, getSourcePath(file, provider)),
+        )
+
         const symbol = source && checker.getSymbolAtLocation(source)
 
         if (!symbol) throw new Error(`Cannot extract ${file.path}`)
@@ -585,8 +586,8 @@ if (import.meta.main) {
       await Bun.write(
         resolve(root, "ark-preview-generated", file),
         source.replaceAll(
-          /@registry\/components\/ui\/(button|input|textarea)(?=["'])/g,
-          "@registry/ark/components/ui/$1",
+          "@registry/providers/base-ui/components/ui/",
+          "@registry/providers/ark-ui/components/ui/",
         ),
       )
     }),

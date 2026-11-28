@@ -128,6 +128,7 @@ export const foundationItems: SourceItem[] = [
     files: [
       {
         path: "components/ui/button.tsx",
+        providerSpecific: true,
         target: "@/components/ui/button.tsx",
         type: "registry:ui",
       },

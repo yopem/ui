@@ -15,11 +15,10 @@ const cases = [
   ["input-group", "input-group", ["input", "textarea"]],
 ] as const
 
-for (const provider of ["ark", "base"] as const) {
+for (const provider of ["ark-ui", "base-ui"] as const) {
   for (const [preview, shared, dependencies] of cases) {
     test(`${provider} ${preview} preview resolves its own UI dependencies`, async () => {
-      const directory = provider === "ark" ? "ark-previews" : "previews"
-      const entry = resolve(catalog, directory, `${preview}.tsx`)
+      const entry = resolve(catalog, "previews", provider, `${preview}.tsx`)
 
       const { metafile } = await Bun.build({
         entrypoints: [entry],
@@ -40,7 +39,9 @@ for (const provider of ["ark", "base"] as const) {
       for (const dependency of dependencies) {
         const expected = resolve(
           registry,
-          provider === "ark" ? "ark/components/ui" : "components/ui",
+          "providers",
+          provider,
+          "components/ui",
           `${dependency}.tsx`,
         )
 

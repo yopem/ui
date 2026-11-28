@@ -1,4 +1,6 @@
+import { sourceItems } from "@registry/items/index"
 import { registryItemSchema, registrySchema } from "@registry/schema"
+import { getSourcePath } from "@registry/source-files"
 import { expect, test } from "bun:test"
 import { readFile } from "node:fs/promises"
 import { resolve } from "node:path"
@@ -40,6 +42,80 @@ test("Ark registry publishes every item without Base UI dependencies", async () 
 
     for (const file of item.files)
       expect(file.content).not.toContain("@base-ui/react")
+  }
+})
+
+test("both provider inventories keep public file paths and resolve canonical sources", async () => {
+  const sourceRoot = resolve(import.meta.dirname, "../../packages/registry/src")
+  const components = new Bun.Glob("*.tsx")
+
+  const overrides = new Set(
+    components.scanSync(resolve(sourceRoot, "providers/ark-ui/components/ui")),
+  )
+
+  expect(overrides.has("checkbox.tsx")).toBe(true)
+  expect(
+    new Set(
+      components.scanSync(
+        resolve(sourceRoot, "providers/base-ui/components/ui"),
+      ),
+    ),
+  ).toEqual(overrides)
+  const base = await inventory("registry.json")
+  const ark = await inventory("ark-ui/registry.json")
+
+  for (const item of sourceItems) {
+    for (const file of item.files) {
+      const paired =
+        file.path.startsWith("components/ui/") &&
+        overrides.delete(file.path.slice("components/ui/".length))
+
+      for (const [provider, listing] of [
+        ["base-ui", base],
+        ["ark-ui", ark],
+      ] as const) {
+        const path = getSourcePath(file, provider)
+        expect(path).toBe(
+          paired ? `providers/${provider}/${file.path}` : file.path,
+        )
+        expect(await Bun.file(resolve(sourceRoot, path)).exists()).toBe(true)
+        const published = listing.items.find(({ name }) => name === item.name)
+        expect(published?.files).toContainEqual(
+          expect.objectContaining({ path: file.path, target: file.target }),
+        )
+        expect(file.path).not.toContain("providers/")
+      }
+
+      if (paired)
+        expect(await Bun.file(resolve(sourceRoot, file.path)).exists()).toBe(
+          false,
+        )
+    }
+  }
+
+  expect(overrides.size).toBe(0)
+})
+
+test("both provider references keep consumer import paths", async () => {
+  for (const prefix of ["", "ark-ui/"]) {
+    for (const [item, part] of [
+      ["checkbox", "Checkbox"],
+      ["input-group", "InputGroupInput"],
+    ]) {
+      const reference: unknown = JSON.parse(
+        await readFile(resolve(root, `${prefix}docs/${item}.json`), "utf8"),
+      )
+
+      expect(reference).toHaveProperty(
+        "parts",
+        expect.arrayContaining([
+          expect.objectContaining({
+            name: part,
+            importPath: `@/components/ui/${item}`,
+          }),
+        ]),
+      )
+    }
   }
 })
 
