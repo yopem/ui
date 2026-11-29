@@ -24,7 +24,12 @@ const styles = stylex.create({
     userSelect: "none",
     verticalAlign: "middle",
   },
-  image: { blockSize: "100%", inlineSize: "100%", objectFit: "cover" },
+  image: {
+    blockSize: "100%",
+    display: { default: "block", "[hidden]": "none" },
+    inlineSize: "100%",
+    objectFit: "cover",
+  },
   fallback: {
     alignItems: "center",
     backgroundColor: tokens["--muted"],

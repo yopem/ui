@@ -124,7 +124,7 @@ const styles = stylex.create({
   },
   popup: {
     color: tokens["--foreground"],
-    display: "flex",
+    display: { default: "flex", "[hidden]": "none" },
     flex: 1,
     flexDirection: "column",
     maxBlockSize: "min(var(--available-height), 23rem)",
