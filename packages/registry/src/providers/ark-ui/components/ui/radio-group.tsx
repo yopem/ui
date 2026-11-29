@@ -11,13 +11,22 @@ import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({
   group: { display: "flex", flexDirection: "column", gap: "0.75rem" },
+  label: {
+    alignItems: "center",
+    color: tokens["--foreground"],
+    display: "inline-flex",
+    fontSize: { default: "0.875rem", "@media (min-width: 640px)": "0.75rem" },
+    fontWeight: 500,
+    gap: "0.5rem",
+    lineHeight: { default: "1.125rem", "@media (min-width: 640px)": "1rem" },
+  },
   radio: {
     alignItems: "center",
     backgroundColor: tokens["--control-background"],
     blockSize: { default: "1.125rem", "@media (min-width: 640px)": "1rem" },
     borderColor: {
       default: tokens["--input"],
-      "[aria-invalid]":
+      "[data-invalid]":
         "color-mix(in oklab, var(--destructive, currentColor) 36%, transparent)",
     },
     borderRadius: "9999px",
@@ -98,7 +107,9 @@ export function Radio({
       aria-label={asChild ? ariaLabel : undefined}
       aria-labelledby={asChild ? ariaLabelledBy : undefined}
       data-slot="radio"
-      {...(asChild ? stylexProps(className, xstyle) : undefined)}
+      {...(asChild
+        ? stylexProps(className, xstyle)
+        : stylex.props(styles.label))}
       {...props}
     >
       {asChild ? (
@@ -110,12 +121,15 @@ export function Radio({
             aria-labelledby={ariaLabelledBy}
           />
           <RadioGroupPrimitive.ItemControl
+            asChild
             {...stylexProps(className, styles.radio, xstyle)}
           >
-            <ark.span
-              {...stylex.props(styles.indicator)}
-              data-slot="radio-indicator"
-            />
+            <ark.span>
+              <ark.span
+                {...stylex.props(styles.indicator)}
+                data-slot="radio-indicator"
+              />
+            </ark.span>
           </RadioGroupPrimitive.ItemControl>
           {children}
         </>
