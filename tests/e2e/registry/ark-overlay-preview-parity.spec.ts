@@ -98,11 +98,11 @@ test("Ark Pagination starts with the Base UI page window and Next changes page",
     preview.locator('[data-slot="pagination-ellipsis"]'),
   ).toBeVisible()
   await expect(
-    preview.getByRole("button", { name: /^Page 2/ }),
+    preview.getByRole("button", { name: /^Page 2/i }),
   ).toHaveAttribute("aria-current", "page")
   await preview.getByRole("button", { name: "Go to next page" }).click()
   await expect(
-    preview.getByRole("button", { name: /^Page 3/ }),
+    preview.getByRole("button", { name: /^Page 3/i }),
   ).toHaveAttribute("aria-current", "page")
 })
 
@@ -113,7 +113,25 @@ test("Ark Toast previews default and status notifications", async ({
   const preview = page.locator(previewSelector)
   await preview.getByRole("button", { name: "Default Toast" }).click()
   const toast = page.locator('[data-slot="toast-root"]')
-  await expect(toast).toBeVisible()
+  const defaultToast = toast.filter({ hasText: "Field visit reserved" })
+  await expect(defaultToast).toBeVisible()
+  await preview.getByRole("button", { name: "Success Toast" }).click()
+  const successToast = toast.filter({ hasText: "Success notification" })
+  await expect(successToast).toBeVisible()
+  await expect
+    .poll(async () => {
+      const [newer, older] = await Promise.all([
+        successToast.boundingBox(),
+        defaultToast.boundingBox(),
+      ])
+
+      return newer && older ? newer.y - older.y : 0
+    })
+    .toBeGreaterThan(0)
+  await successToast
+    .getByRole("button", { name: "Dismiss notification" })
+    .click()
+  await expect(successToast).toBeHidden()
   await toast.getByRole("button", { name: "Dismiss notification" }).click()
   await expect(toast).toBeHidden()
 
@@ -132,15 +150,15 @@ test("Ark Toolbar mirrors the formatting controls and keeps arrow navigation", a
 }) => {
   await openPreview(page, "ark-ui/toolbar")
   const toolbar = page.locator(previewSelector).getByRole("toolbar")
-  const left = toolbar.getByRole("button", { name: "Align left" })
-  const center = toolbar.getByRole("button", { name: "Align center" })
-  await expect(left).toHaveAttribute("aria-pressed", "true")
+  const left = toolbar.getByRole("radio", { name: "Align left" })
+  const center = toolbar.getByRole("radio", { name: "Align center" })
+  await expect(left).toBeChecked()
   await left.focus()
   await left.press("ArrowRight")
   await expect(center).toBeFocused()
   await center.press("Space")
-  await expect(center).toHaveAttribute("aria-pressed", "true")
-  await expect(left).toHaveAttribute("aria-pressed", "false")
+  await expect(center).toBeChecked()
+  await expect(left).not.toBeChecked()
   await expect(
     toolbar.getByRole("button", { name: "Format as currency" }),
   ).toBeVisible()
