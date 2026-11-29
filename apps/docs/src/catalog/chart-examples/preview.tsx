@@ -349,6 +349,27 @@ function renderRadialTooltip(context: ChartTooltipBodyRenderContext<unknown>) {
   )
 }
 
+function exportData(rows: typeof traffic) {
+  const csv = [
+    "Month,Device,Visits",
+    ...rows.map(({ month, series, visits }) => `${month},${series},${visits}`),
+  ].join("\n")
+
+  const url = URL.createObjectURL(
+    new Blob([csv], { type: "text/csv;charset=utf-8" }),
+  )
+
+  const link = document.createElement("a")
+  link.href = url
+  link.download = "chart-visits.csv"
+
+  try {
+    link.click()
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
 function ChartOverview() {
   const {
     Section,
@@ -387,27 +408,8 @@ function ChartOverview() {
       (series === "all" || row.series === series),
   )
 
-  function exportData() {
-    const csv = [
-      "Month,Device,Visits",
-      ...rows.map(
-        ({ month, series, visits }) => `${month},${series},${visits}`,
-      ),
-    ].join("\n")
-
-    const url = URL.createObjectURL(
-      new Blob([csv], { type: "text/csv;charset=utf-8" }),
-    )
-
-    const link = document.createElement("a")
-    link.href = url
-    link.download = "chart-visits.csv"
-
-    try {
-      link.click()
-    } finally {
-      URL.revokeObjectURL(url)
-    }
+  function handleExportData() {
+    exportData(rows)
   }
 
   const activeLegend = seriesLegend.filter(
@@ -646,7 +648,7 @@ function ChartOverview() {
             <Collapsible>
               <Wrap>
                 <CollapsibleTrigger>View data table</CollapsibleTrigger>
-                <Button variant="outline" onClick={exportData}>
+                <Button variant="outline" onClick={handleExportData}>
                   Export CSV
                 </Button>
               </Wrap>
