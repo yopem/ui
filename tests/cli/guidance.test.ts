@@ -368,10 +368,20 @@ function checkGuidance(text: string, shared = false) {
     sourceValue("components/ui/text.tsx", "styles", "root", "fontWeight"),
   ).toBe(400)
   expect(
-    sourceValue("components/ui/heading.tsx", "styles", "root", "lineHeight"),
+    sourceValue(
+      "providers/base-ui/components/ui/heading.tsx",
+      "styles",
+      "root",
+      "lineHeight",
+    ),
   ).toBe(1.25)
   expect(
-    sourceValue("components/ui/heading.tsx", "styles", "root", "fontWeight"),
+    sourceValue(
+      "providers/base-ui/components/ui/heading.tsx",
+      "styles",
+      "root",
+      "fontWeight",
+    ),
   ).toBe(400)
 
   for (const [level, size] of [
@@ -384,7 +394,7 @@ function checkGuidance(text: string, shared = false) {
   ] as const)
     expect(
       sourceValue(
-        "components/ui/heading.tsx",
+        "providers/base-ui/components/ui/heading.tsx",
         "styles",
         "root",
         "fontSize",
@@ -409,7 +419,7 @@ function checkGuidance(text: string, shared = false) {
   ]) {
     expect(
       sourceValue(
-        `components/ui/${file}.tsx`,
+        `providers/base-ui/components/ui/${file}.tsx`,
         "styles",
         variant,
         "blockSize",
@@ -418,7 +428,7 @@ function checkGuidance(text: string, shared = false) {
     ).toBe(small)
     expect(
       sourceValue(
-        `components/ui/${file}.tsx`,
+        `providers/base-ui/components/ui/${file}.tsx`,
         "styles",
         variant,
         "blockSize",
@@ -437,7 +447,7 @@ function checkGuidance(text: string, shared = false) {
   ).toBe("90rem")
   expect(
     sourceValue(
-      "components/ui/button.tsx",
+      "providers/base-ui/components/ui/button.tsx",
       "styles",
       "root",
       "::after",
@@ -447,7 +457,7 @@ function checkGuidance(text: string, shared = false) {
   ).toBe("2.75rem")
   expect(
     sourceValue(
-      "components/ui/button.tsx",
+      "providers/base-ui/components/ui/button.tsx",
       "styles",
       "root",
       "::after",
@@ -464,7 +474,7 @@ function checkGuidance(text: string, shared = false) {
   ]) {
     expect(
       sourceValue(
-        `components/ui/${file}.tsx`,
+        `providers/base-ui/components/ui/${file}.tsx`,
         "styles",
         variant,
         "fontSize",
@@ -473,7 +483,7 @@ function checkGuidance(text: string, shared = false) {
     ).toBe(small)
     expect(
       sourceValue(
-        `components/ui/${file}.tsx`,
+        `providers/base-ui/components/ui/${file}.tsx`,
         "styles",
         variant,
         "fontSize",
