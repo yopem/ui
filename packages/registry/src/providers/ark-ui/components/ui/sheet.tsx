@@ -395,7 +395,7 @@ export function SheetPopup({
                 <SheetPrimitive.CloseTrigger
                   aria-label="Close"
                   {...mergeStylexProps(
-                    stylex.props(styles.close),
+                    stylex.props(closeProps?.asChild && styles.close),
                     closeProps ?? {},
                   )}
                   asChild
@@ -403,7 +403,7 @@ export function SheetPopup({
                   {closeProps?.asChild ? (
                     closeProps.children
                   ) : (
-                    <Button size="icon" variant="ghost">
+                    <Button size="icon" variant="ghost" xstyle={styles.close}>
                       {closeProps?.children ?? (
                         <XIcon {...stylex.props(styles.closeIcon)} />
                       )}
