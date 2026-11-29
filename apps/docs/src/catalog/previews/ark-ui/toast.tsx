@@ -15,6 +15,7 @@ import * as stylex from "@stylexjs/stylex"
 const styles = stylex.create({
   anchor: { anchorName: "--toast-preview-anchor" },
   anchoredViewport: {
+    blockSize: "var(--first-height)",
     inlineSize: "14rem",
     positionAnchor: "--toast-preview-anchor",
     positionTryFallbacks: "flip-inline, flip-block, flip-inline flip-block",

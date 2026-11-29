@@ -157,6 +157,7 @@ test("Ark Toast places an anchored notification beside its trigger", async ({
   })
 
   await expect(toast).toBeVisible()
+  await expect(toast).toBeInViewport()
   await expect
     .poll(async () => {
       const [anchor, popup] = await Promise.all([
