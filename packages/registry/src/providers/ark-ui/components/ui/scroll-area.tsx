@@ -19,6 +19,7 @@ const styles = stylex.create({
     maxBlockSize: "inherit",
     borderRadius: "inherit",
     outline: "none",
+    scrollbarWidth: "none",
     transitionProperty: "box-shadow",
     ":focus-visible": {
       boxShadow: `0 0 0 2px ${tokens["--ring"]}, 0 0 0 3px ${tokens["--background"]}`,
@@ -50,6 +51,13 @@ const styles = stylex.create({
     opacity: 0,
     transitionDelay: "300ms",
     transitionProperty: "opacity",
+    '[data-orientation="horizontal"]:not([data-overflow-x])': {
+      visibility: "hidden",
+    },
+    '[data-orientation="vertical"]:not([data-overflow-y])': {
+      visibility: "hidden",
+    },
+    "[data-dragging]": { opacity: 1, transitionDelay: "0ms" },
     "[data-hover]": {
       opacity: 1,
       transitionDelay: "0ms",
@@ -69,7 +77,7 @@ const styles = stylex.create({
   thumb: {
     backgroundColor: tokens["--input"],
     borderRadius: "9999px",
-    flex: 1,
+    flexShrink: 0,
     position: "relative",
   },
 })
