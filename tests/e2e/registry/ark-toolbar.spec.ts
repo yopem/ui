@@ -1,12 +1,14 @@
 import { expect, test } from "@playwright/test"
 
+import { openPreview } from "./helpers"
+
 test.beforeEach(async ({ page }) => {
-  await page.goto("/components/ark-ui/toolbar")
+  await openPreview(page, "ark-ui/toolbar")
   await expect(
     page.getByRole("toolbar", { name: "Record actions" }),
   ).toBeHidden()
   await expect(page.getByRole("toolbar", { name: "Record views" })).toBeHidden()
-  await page.getByText("More toolbar examples", { exact: true }).click()
+  await page.getByText("More toolbar examples", { exact: true }).press("Enter")
   await expect(
     page.getByRole("toolbar", { name: "Record actions" }),
   ).toBeVisible()
