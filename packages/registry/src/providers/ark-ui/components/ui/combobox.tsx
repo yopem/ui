@@ -33,6 +33,7 @@ export const comboboxSlotStyles = stylex.create({
 })
 
 const styles = stylex.create({
+  root: { inlineSize: "100%", minInlineSize: 0 },
   inputPadding: {
     paddingInlineStart: {
       default: null,
@@ -138,7 +139,7 @@ const styles = stylex.create({
     display: "flex",
     maxBlockSize: "100%",
     maxInlineSize: "var(--available-width)",
-    minInlineSize: "var(--anchor-width)",
+    minInlineSize: "var(--reference-width)",
     position: "relative",
     transformOrigin: "var(--transform-origin)",
     transitionProperty: "scale, opacity",
@@ -151,11 +152,6 @@ const styles = stylex.create({
     maxBlockSize: "min(var(--available-height), 23rem)",
   },
   item: {
-    minInlineSize: {
-      default: null,
-      ':is([data-slot="select-positioner"][data-side="none"] [data-slot="combobox-item"])':
-        "calc(var(--anchor-width) + 1.25rem)",
-    },
     alignItems: "center",
     borderRadius: tokens["--radius-sm"],
     cursor: "default",
@@ -305,7 +301,7 @@ export function Combobox<Item>({
   return (
     <ComboboxPrimitive.Root
       positioning={{ placement: "bottom-start", gutter: 4, ...positioning }}
-      {...props}
+      {...mergeStylexProps(stylex.props(styles.root), props)}
     />
   )
 }
