@@ -36,9 +36,7 @@ export function Preview() {
     <Accordion xstyle={styles.accordion} defaultValue={previewDefaultValue}>
       {items.map((item) => (
         <AccordionItem key={item.id} value={item.id}>
-          <AccordionTrigger asChild>
-            <button type="button">{item.title}</button>
-          </AccordionTrigger>
+          <AccordionTrigger>{item.title}</AccordionTrigger>
           <AccordionPanel asChild>
             <section>{item.content}</section>
           </AccordionPanel>

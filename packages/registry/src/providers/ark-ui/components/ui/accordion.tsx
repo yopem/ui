@@ -125,6 +125,7 @@ export function AccordionTrigger({
           <>
             {children}
             <ChevronDownIcon
+              aria-hidden="true"
               {...stylex.props(styles.indicator)}
               data-slot="accordion-indicator"
             />
