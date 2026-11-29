@@ -1,6 +1,7 @@
 "use client"
 
 import { createListCollection } from "@ark-ui/react/select"
+import { Stack } from "@registry/components/ui/stack"
 import { Button } from "@registry/providers/ark-ui/components/ui/button"
 import {
   Select,
@@ -17,6 +18,8 @@ import {
   Toolbar,
   ToolbarButton,
   ToolbarGroup,
+  ToolbarInput,
+  ToolbarLink,
   ToolbarSeparator,
 } from "@registry/providers/ark-ui/components/ui/toolbar"
 import {
@@ -24,6 +27,7 @@ import {
   TooltipPopup,
   TooltipTrigger,
 } from "@registry/providers/ark-ui/components/ui/tooltip"
+import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import {
   AlignCenterIcon,
@@ -34,6 +38,11 @@ import {
 } from "lucide-react"
 
 const styles = stylex.create({
+  preview: { alignItems: "center" },
+  summary: { cursor: "pointer", fontSize: "0.875rem" },
+  examples: { marginBlockStart: `calc(${tokens["--spacing"]} * 4)` },
+  actions: { alignItems: "center", flexWrap: "wrap" },
+  input: { maxInlineSize: "100%" },
   toggleGroup: {
     borderStyle: "none",
     paddingBlock: "0px",
@@ -67,6 +76,52 @@ const tooltipPosition = { gutter: 8 }
 const defaultFont = ["geist"]
 
 export function Preview() {
+  return (
+    <Stack xstyle={styles.preview}>
+      <FormattingToolbar />
+      <details>
+        <summary {...stylex.props(styles.summary)}>
+          More toolbar examples
+        </summary>
+        <RecordToolbars />
+      </details>
+    </Stack>
+  )
+}
+
+function RecordToolbars() {
+  return (
+    <Stack xstyle={styles.examples}>
+      <Toolbar
+        id="record-actions"
+        aria-label="Record actions"
+        xstyle={styles.actions}
+      >
+        <ToolbarGroup aria-label="Edit">
+          <ToolbarButton>Undo</ToolbarButton>
+          <ToolbarButton disabled>Redo</ToolbarButton>
+        </ToolbarGroup>
+        <ToolbarSeparator />
+        <ToolbarButton>Save</ToolbarButton>
+        <ToolbarLink aria-disabled="true" href="#record-views">
+          Publish
+        </ToolbarLink>
+        <ToolbarLink href="#record-actions">Record shortcut</ToolbarLink>
+        <ToolbarInput aria-label="Record name" xstyle={styles.input} />
+      </Toolbar>
+      <Toolbar
+        id="record-views"
+        aria-label="Record views"
+        orientation="vertical"
+      >
+        <ToolbarButton>List view</ToolbarButton>
+        <ToolbarButton>Grid view</ToolbarButton>
+      </Toolbar>
+    </Stack>
+  )
+}
+
+function FormattingToolbar() {
   return (
     <Toolbar aria-label="Format table cells">
       <ToggleGroup

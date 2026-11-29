@@ -194,8 +194,6 @@ export const catalog: CatalogItem[] = Object.entries(modules)
   })
   .toSorted((left, right) => left.title.localeCompare(right.title))
 
-const arkPreviewDescriptions = new Map([["toolbar", "Record actions"]])
-
 const arkCatalog = catalog.map((item) => {
   const load = arkModules[`./previews/ark-ui/${item.slug}.tsx`]
 
@@ -204,9 +202,7 @@ const arkCatalog = catalog.map((item) => {
     preview: load
       ? createCatalogPreview(
           load,
-          arkPreviewDescriptions.get(item.slug) ??
-            item.preview?.title ??
-            `${item.title} in use`,
+          item.preview?.title ?? `${item.title} in use`,
         )
       : item.preview,
   }

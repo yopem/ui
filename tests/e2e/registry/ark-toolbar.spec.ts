@@ -1,9 +1,23 @@
 import { expect, test } from "@playwright/test"
 
+test.beforeEach(async ({ page }) => {
+  await page.goto("/components/ark-ui/toolbar")
+  await expect(
+    page.getByRole("toolbar", { name: "Record actions" }),
+  ).toBeHidden()
+  await expect(page.getByRole("toolbar", { name: "Record views" })).toBeHidden()
+  await page.getByText("More toolbar examples", { exact: true }).click()
+  await expect(
+    page.getByRole("toolbar", { name: "Record actions" }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole("toolbar", { name: "Record views" }),
+  ).toBeVisible()
+})
+
 test("Ark toolbar has one command tab stop and keeps native input and link behavior", async ({
   page,
 }) => {
-  await page.goto("/components/ark-ui/toolbar")
   const toolbar = page.getByRole("toolbar", { name: "Record actions" })
   const edit = toolbar.getByRole("group", { name: "Edit" })
   const undo = edit.getByRole("button", { name: "Undo" })
@@ -59,7 +73,6 @@ test("Ark toolbar has one command tab stop and keeps native input and link behav
 test("Ark toolbar follows vertical orientation and inherited RTL direction", async ({
   page,
 }) => {
-  await page.goto("/components/ark-ui/toolbar")
   const vertical = page.getByRole("toolbar", { name: "Record views" })
   const list = vertical.getByRole("button", { name: "List view" })
   const grid = vertical.getByRole("button", { name: "Grid view" })
