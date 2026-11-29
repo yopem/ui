@@ -145,6 +145,37 @@ test("Ark Toast previews default and status notifications", async ({
   }
 })
 
+test("Ark Toast places an anchored notification beside its trigger", async ({
+  page,
+}) => {
+  await openPreview(page, "ark-ui/toast")
+  const button = page.getByRole("button", { name: "Anchored Toast" })
+  await button.click()
+
+  const toast = page.locator('[data-slot="toast-root"]').filter({
+    hasText: "Field visit reserved",
+  })
+
+  await expect(toast).toBeVisible()
+  await expect
+    .poll(async () => {
+      const [anchor, popup] = await Promise.all([
+        button.boundingBox(),
+        toast.boundingBox(),
+      ])
+
+      if (!anchor || !popup) return Infinity
+
+      return Math.min(
+        Math.abs(popup.y - anchor.y - anchor.height),
+        Math.abs(anchor.y - popup.y - popup.height),
+      )
+    })
+    .toBeLessThan(16)
+  await toast.getByRole("button", { name: "Dismiss notification" }).click()
+  await expect(toast).toBeHidden()
+})
+
 test("Ark Toolbar mirrors the formatting controls and keeps arrow navigation", async ({
   page,
 }) => {

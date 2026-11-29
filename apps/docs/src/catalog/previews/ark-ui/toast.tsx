@@ -2,12 +2,35 @@
 
 import type { MouseEvent } from "react"
 
+import { createToaster } from "@ark-ui/react/toast"
 import { Wrap } from "@registry/components/ui/wrap"
 import { Button } from "@registry/providers/ark-ui/components/ui/button"
 import {
   toastManager,
   ToastProvider,
 } from "@registry/providers/ark-ui/components/ui/toast"
+import { tokens } from "@registry/styles/tokens.stylex"
+import * as stylex from "@stylexjs/stylex"
+
+const styles = stylex.create({
+  anchor: { anchorName: "--toast-preview-anchor" },
+  anchoredViewport: {
+    inlineSize: "14rem",
+    positionAnchor: "--toast-preview-anchor",
+    positionTryFallbacks: "flip-inline, flip-block, flip-inline flip-block",
+  },
+})
+
+const anchoredToaster = createToaster({
+  offsets: {
+    bottom: "0px",
+    left: "anchor(left)",
+    right: "0px",
+    top: `calc(anchor(bottom) + ${tokens["--spacing"]})`,
+  },
+  max: 1,
+  placement: "top-start",
+})
 
 function showDefaultToast() {
   toastManager.create({
@@ -26,9 +49,21 @@ function showStatusToast(event: MouseEvent<HTMLButtonElement>) {
   })
 }
 
+function showAnchoredToast() {
+  const toaster = CSS.supports("anchor-name", "--toast-preview-anchor")
+    ? anchoredToaster
+    : toastManager
+
+  toaster.create({ title: "Field visit reserved" })
+}
+
 export function Preview() {
   return (
     <ToastProvider>
+      <ToastProvider
+        toaster={anchoredToaster}
+        xstyle={styles.anchoredViewport}
+      />
       <Wrap>
         <Button onClick={showDefaultToast} variant="outline">
           Default Toast
@@ -43,6 +78,13 @@ export function Preview() {
             {type[0].toUpperCase() + type.slice(1)} Toast
           </Button>
         ))}
+        <Button
+          onClick={showAnchoredToast}
+          variant="outline"
+          xstyle={styles.anchor}
+        >
+          Anchored Toast
+        </Button>
       </Wrap>
     </ToastProvider>
   )
