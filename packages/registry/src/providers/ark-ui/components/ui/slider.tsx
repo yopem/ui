@@ -16,6 +16,7 @@ const styles = stylex.create({
     },
   },
   control: {
+    alignItems: "center",
     blockSize: {
       default: null,
       "[data-orientation=vertical]": "100%",
@@ -79,7 +80,9 @@ const styles = stylex.create({
   },
   indicator: {
     backgroundColor: tokens["--accent-solid"],
+    blockSize: { "[data-orientation=horizontal]": "100%" },
     borderRadius: "9999px",
+    inlineSize: { "[data-orientation=vertical]": "100%" },
     userSelect: "none",
   },
   thumb: {
