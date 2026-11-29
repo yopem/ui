@@ -1,9 +1,9 @@
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
-import { Box } from "@registry/providers/base-ui/components/ui/box"
-import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 
 import { CopyableCode } from "@/catalog/code-block"
+
+import { useChartPreviewParts } from "./preview-parts"
 
 export const chartUsageSources = {
   area: `"use client"
@@ -423,12 +423,13 @@ const descriptions = {
 } as const
 
 export function ChartUsage({ type }: { type: keyof typeof chartUsageSources }) {
+  const { Section, Heading } = useChartPreviewParts()
   const label = type[0].toUpperCase() + type.slice(1)
 
   return (
-    <Box render={<section />} aria-label={`${label} usage`}>
+    <Section aria-label={`${label} usage`}>
       <Stack>
-        <Heading render={<h3>{label} usage</h3>} />
+        <Heading level={3}>{label} usage</Heading>
         <Text>{descriptions[type]}</Text>
         <Text>
           The chart tokens keep the same series colors in light and dark themes.
@@ -446,6 +447,6 @@ export function ChartUsage({ type }: { type: keyof typeof chartUsageSources }) {
           preview
         />
       </Stack>
-    </Box>
+    </Section>
   )
 }

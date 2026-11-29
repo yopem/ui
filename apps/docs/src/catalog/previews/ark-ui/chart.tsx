@@ -1,52 +1,129 @@
 "use client"
 
+import { createListCollection } from "@ark-ui/react/select"
+import { Box } from "@registry/providers/ark-ui/components/ui/box"
+import { Button } from "@registry/providers/ark-ui/components/ui/button"
 import {
-  Chart,
-  ChartContainer,
-  ChartLegendContent,
-  ChartTooltipContent,
-} from "@registry/components/ui/chart"
-import { tokens } from "@registry/styles/tokens.stylex"
-import { barY, defineChart } from "@tanstack/charts"
-import { scaleBand } from "@tanstack/charts/scales/band"
-import { scaleLinear } from "@tanstack/charts/scales/linear"
-import { tooltip } from "@tanstack/charts/tooltip"
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardPanel,
+} from "@registry/providers/ark-ui/components/ui/card"
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from "@registry/providers/ark-ui/components/ui/collapsible"
+import { Heading } from "@registry/providers/ark-ui/components/ui/heading"
+import { Label } from "@registry/providers/ark-ui/components/ui/label"
+import {
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from "@registry/providers/ark-ui/components/ui/select"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@registry/providers/ark-ui/components/ui/table"
 
-const config = {
-  visits: { label: "Visits", color: tokens["--chart-1"] },
+import type {
+  ChartPreviewParts,
+  ChartSelectProps,
+} from "@/catalog/chart-examples/preview-parts"
+
+import { ChartPreview } from "@/catalog/chart-examples/preview"
+import { ChartPreviewContext } from "@/catalog/chart-examples/preview-parts"
+
+function ChartSelect({
+  id,
+  label,
+  items,
+  value,
+  defaultValue,
+  onValueChange,
+}: ChartSelectProps) {
+  const collection = createListCollection({ items })
+
+  return (
+    <>
+      <Label id={`${id}-label`} htmlFor={id}>
+        {label}
+      </Label>
+      <Select
+        collection={collection}
+        ids={{ trigger: id }}
+        value={value === undefined ? undefined : [value]}
+        defaultValue={defaultValue === undefined ? undefined : [defaultValue]}
+        onValueChange={({ value }) => onValueChange?.(value[0] ?? null)}
+      >
+        <SelectTrigger aria-labelledby={`${id}-label`}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectPopup>
+          {collection.items.map((item) => (
+            <SelectItem key={item.value} item={item}>
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectPopup>
+      </Select>
+    </>
+  )
 }
 
-const observations = [
-  { month: "January", visits: 120 },
-  { month: "February", visits: 180 },
-  { month: "March", visits: 150 },
-]
-
-const legend = [{ name: "visits" }]
-
-const definition = defineChart({
-  marks: [
-    barY(observations, { x: "month", y: "visits", fill: config.visits.color }),
-  ],
-  scales: {
-    x: { scale: () => scaleBand<string>().padding(0.2) },
-    y: { scale: scaleLinear, grid: true },
+const parts: ChartPreviewParts = {
+  Box,
+  Section({ children, "aria-label": label }) {
+    return (
+      <Box asChild aria-label={label}>
+        <section>{children}</section>
+      </Box>
+    )
   },
-  tooltip: { use: tooltip, items: [{ field: "visits", label: "visits" }] },
-})
+  Heading({ children, level }) {
+    return level === 3 ? (
+      <Heading asChild>
+        <h3>{children}</h3>
+      </Heading>
+    ) : (
+      <Heading>{children}</Heading>
+    )
+  },
+  Button,
+  Select: ChartSelect,
+  Collapsible,
+  CollapsibleTrigger({ children }) {
+    return (
+      <CollapsibleTrigger asChild>
+        <Button variant="outline">{children}</Button>
+      </CollapsibleTrigger>
+    )
+  },
+  CollapsiblePanel,
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardPanel,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+}
 
 export function Preview() {
   return (
-    <ChartContainer config={config}>
-      <Chart
-        ariaLabel="Monthly visits"
-        definition={definition}
-        height={260}
-        renderTooltipBody={(context) => (
-          <ChartTooltipContent context={context} />
-        )}
-      />
-      <ChartLegendContent items={legend} />
-    </ChartContainer>
+    <ChartPreviewContext value={parts}>
+      <ChartPreview />
+    </ChartPreviewContext>
   )
 }

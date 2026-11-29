@@ -11,16 +11,6 @@ import {
 import { Grid } from "@registry/components/ui/grid"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
-import { Box } from "@registry/providers/base-ui/components/ui/box"
-import { Button } from "@registry/providers/base-ui/components/ui/button"
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardPanel,
-  CardTitle,
-} from "@registry/providers/base-ui/components/ui/card"
-import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { barY, defineChart, group } from "@tanstack/charts"
@@ -32,6 +22,8 @@ import { useState } from "react"
 
 import { InitialFocusExamples } from "@/catalog/chart-examples/initial-focus"
 import { ChartUsage } from "@/catalog/chart-examples/usage"
+
+import { useChartPreviewParts } from "./preview-parts"
 
 const styles = stylex.create({
   grid: {
@@ -131,7 +123,15 @@ function formatVisits(value: string, name: string) {
   )
 }
 
-function renderContent(context: TooltipContext, variant: Variant) {
+function TooltipContent({
+  context,
+  variant,
+}: {
+  context: TooltipContext
+  variant: Variant
+}) {
+  const { Box } = useChartPreviewParts()
+
   const content = (
     <ChartTooltipContent
       context={context}
@@ -173,6 +173,16 @@ function renderContent(context: TooltipContext, variant: Variant) {
 }
 
 function TooltipExample({ variant }: { variant: (typeof variants)[number] }) {
+  const {
+    Section,
+    Card,
+    CardHeader,
+    CardTitle,
+    CardDescription,
+    CardPanel,
+    Button,
+  } = useChartPreviewParts()
+
   const [focusVersion, setFocusVersion] = useState(0)
 
   function handleShowFocus() {
@@ -180,11 +190,11 @@ function TooltipExample({ variant }: { variant: (typeof variants)[number] }) {
   }
 
   function renderTooltip(context: TooltipContext) {
-    return renderContent(context, variant.name)
+    return <TooltipContent context={context} variant={variant.name} />
   }
 
   return (
-    <Box render={<section />} aria-label={`Tooltip ${variant.name}`}>
+    <Section aria-label={`Tooltip ${variant.name}`}>
       <Card>
         <CardHeader>
           <CardTitle>{variant.name}</CardTitle>
@@ -216,13 +226,15 @@ function TooltipExample({ variant }: { variant: (typeof variants)[number] }) {
           ) : null}
         </CardPanel>
       </Card>
-    </Box>
+    </Section>
   )
 }
 
 export function TooltipExamples() {
+  const { Section, Heading } = useChartPreviewParts()
+
   return (
-    <Box render={<section />} aria-label="Tooltip examples">
+    <Section aria-label="Tooltip examples">
       <Stack>
         <Heading>Tooltip examples</Heading>
         <Text>Use keyboard arrows or the pointer to inspect each chart.</Text>
@@ -234,6 +246,6 @@ export function TooltipExamples() {
         <InitialFocusExamples />
         <ChartUsage type="tooltip" />
       </Stack>
-    </Box>
+    </Section>
   )
 }

@@ -73,9 +73,12 @@ export async function getDocumentation({
       : (previewSources[`./previews/${provider}/${slug}.tsx`] ??
         previewSources[`./previews/${slug}.tsx`])
 
-  const previewSource = previewLoader
-    ? rewriteImports(await previewLoader())
-    : null
+  const previewSource =
+    slug === "chart"
+      ? (usageSnippets.get(slug) ?? null)
+      : previewLoader
+        ? rewriteImports(await previewLoader())
+        : null
 
   const sharedExampleLoader =
     slug === "message"

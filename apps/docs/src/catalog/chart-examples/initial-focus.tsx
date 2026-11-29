@@ -10,29 +10,14 @@ import {
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import { Wrap } from "@registry/components/ui/wrap"
-import { Box } from "@registry/providers/base-ui/components/ui/box"
-import { Button } from "@registry/providers/base-ui/components/ui/button"
-import {
-  Card,
-  CardHeader,
-  CardPanel,
-  CardTitle,
-} from "@registry/providers/base-ui/components/ui/card"
-import { Heading } from "@registry/providers/base-ui/components/ui/heading"
-import { Label } from "@registry/providers/base-ui/components/ui/label"
-import {
-  Select,
-  SelectItem,
-  SelectPopup,
-  SelectTrigger,
-  SelectValue,
-} from "@registry/providers/base-ui/components/ui/select"
 import { tokens } from "@registry/styles/tokens.stylex"
 import { barY, defineChart } from "@tanstack/charts"
 import { scaleBand } from "@tanstack/charts/scales/band"
 import { scaleLinear } from "@tanstack/charts/scales/linear"
 import { tooltip } from "@tanstack/charts/tooltip"
 import { StrictMode, useState } from "react"
+
+import { useChartPreviewParts } from "./preview-parts"
 
 interface Point {
   date: string
@@ -53,6 +38,9 @@ function InitialFocusSlot({
   name: "First" | "Second" | "Deferred"
   deferred?: boolean
 }) {
+  const { Section, Card, CardHeader, CardTitle, CardPanel, Button } =
+    useChartPreviewParts()
+
   const [shown, setShown] = useState(false)
   const [loaded, setLoaded] = useState(!deferred)
   const [version, setVersion] = useState(0)
@@ -76,7 +64,7 @@ function InitialFocusSlot({
   })
 
   return (
-    <Box render={<section />} aria-label={`${name} initial focus`}>
+    <Section aria-label={`${name} initial focus`}>
       <Card>
         <CardHeader>
           <CardTitle>{name} initial focus</CardTitle>
@@ -116,7 +104,7 @@ function InitialFocusSlot({
           </Stack>
         </CardPanel>
       </Card>
-    </Box>
+    </Section>
   )
 }
 
@@ -126,30 +114,25 @@ const selectionItems = [
 ]
 
 export function InitialFocusExamples() {
+  const { Section, Heading, Select } = useChartPreviewParts()
+
   return (
-    <Box render={<section />} aria-label="Initial focus lifecycle">
+    <Section aria-label="Initial focus lifecycle">
       <Stack>
         <Heading>Initial focus lifecycle</Heading>
         <Text>Show each chart to inspect its initial focus.</Text>
         <Stack>
-          <Label htmlFor="chart-lifecycle-selection">Lifecycle selection</Label>
-          <Select items={selectionItems} defaultValue="first">
-            <SelectTrigger id="chart-lifecycle-selection">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectPopup>
-              {selectionItems.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectPopup>
-          </Select>
+          <Select
+            id="chart-lifecycle-selection"
+            label="Lifecycle selection"
+            items={selectionItems}
+            defaultValue="first"
+          />
         </Stack>
         <InitialFocusSlot name="First" />
         <InitialFocusSlot name="Second" />
         <InitialFocusSlot name="Deferred" deferred />
       </Stack>
-    </Box>
+    </Section>
   )
 }

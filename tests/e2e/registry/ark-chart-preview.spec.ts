@@ -4,8 +4,10 @@ import { expect, test } from "@playwright/test"
 import { openPreview } from "./helpers"
 
 test("@a11y Ark chart preview shows and filters each chart family", async ({
+  context,
   page,
 }, testInfo) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
   await page.emulateMedia({ reducedMotion: "reduce" })
   const response = await openPreview(page, "ark-ui/chart")
   expect(response?.ok()).toBe(true)
@@ -24,6 +26,15 @@ test("@a11y Ark chart preview shows and filters each chart family", async ({
   await expect(
     page.getByRole("region", { name: "Tooltip examples", exact: true }),
   ).toBeVisible()
+
+  await page
+    .getByRole("button", { name: /Copy .* source/ })
+    .first()
+    .click()
+  const source = await page.evaluate(() => navigator.clipboard.readText())
+  expect(source).toContain('"@/components/ui/chart"')
+  expect(source).toContain('"@tanstack/charts"')
+  expect(source).not.toContain("@/catalog/")
 
   const series = page.getByRole("combobox", { name: "Series", exact: true })
   await series.click()
