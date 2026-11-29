@@ -171,6 +171,7 @@ export function Toolbar({
   onClickCapture,
   onFocus,
   onKeyDown,
+  onKeyDownCapture,
   ref,
   ...props
 }: StyleXComponentProps<
@@ -228,6 +229,16 @@ export function Toolbar({
     navigateToolbar(event)
   }
 
+  function handleKeyDownCapture(event: KeyboardEvent<HTMLDivElement>) {
+    onKeyDownCapture?.(event)
+
+    if (
+      event.target instanceof Element &&
+      event.target.matches('[role="radio"]')
+    )
+      navigateToolbar(event)
+  }
+
   return (
     <ToolbarPrimitive.Root
       role="toolbar"
@@ -246,6 +257,7 @@ export function Toolbar({
       onClickCapture={handleClickCapture}
       onFocus={handleFocus}
       onKeyDown={handleKeyDown}
+      onKeyDownCapture={handleKeyDownCapture}
     />
   )
 }

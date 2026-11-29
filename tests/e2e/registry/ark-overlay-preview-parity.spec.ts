@@ -191,9 +191,12 @@ test("Ark Toolbar mirrors the formatting controls and keeps arrow navigation", a
   await center.press("Space")
   await expect(center).toBeChecked()
   await expect(left).not.toBeChecked()
-  await expect(
-    toolbar.getByRole("button", { name: "Format as currency" }),
-  ).toBeVisible()
+  const right = toolbar.getByRole("radio", { name: "Align right" })
+  const currency = toolbar.getByRole("button", { name: "Format as currency" })
+  await center.press("ArrowRight")
+  await expect(right).toBeFocused()
+  await right.press("ArrowRight")
+  await expect(currency).toBeFocused()
   await expect(
     toolbar.getByRole("button", { name: "Format as percent" }),
   ).toBeVisible()
