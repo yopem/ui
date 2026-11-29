@@ -36,6 +36,9 @@ const styles = stylex.create({
   },
   indicator: {
     backgroundColor: tokens["--accent-solid"],
+    blockSize: { "[data-orientation=horizontal]": "100%" },
+    display: "block",
+    inlineSize: { "[data-orientation=vertical]": "100%" },
     transitionDuration: "500ms",
     transitionProperty: "all",
   },
