@@ -411,6 +411,7 @@ const usageNoteValues = {
   ],
   sidebar: [
     "Wrap Sidebar and the main content in SidebarProvider. Place SidebarTrigger where users can reach it. Use SidebarInset for inset content.",
+    "SidebarInset renders a main landmark by default. Use render to supply a section when the sidebar is inside an existing main landmark.",
     "Build navigation with SidebarGroup, SidebarMenu, SidebarMenuItem, and SidebarMenuButton. Use render for links. Use isActive for the current location.",
     "collapsible selects offcanvas, icon, or none. Mobile layout uses a sheet. useSidebar provides desktop and mobile state separately. Tooltip text identifies icon-only items in the collapsed state.",
     "Mobile Sidebar uses one flat sidebar-colored surface. Its inner surface inherits the outer background and corner radius.",

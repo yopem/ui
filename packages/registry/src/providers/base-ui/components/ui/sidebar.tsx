@@ -858,17 +858,23 @@ export function SidebarRail({
 export function SidebarInset({
   xstyle: consumerXstyle,
   className,
+  render,
   ...restProps
-}: StyleXComponentProps<ComponentProps<"main">>) {
+}: StyleXComponentProps<useRender.ComponentProps<"main">>) {
   const props = restProps
   const xstyle = consumerXstyle
 
-  return (
-    <main
-      data-slot="sidebar-inset"
-      {...mergeStylexProps(stylexProps(className, styles.inset, xstyle), props)}
-    />
-  )
+  return useRender({
+    defaultTagName: "main",
+    props: mergeStylexProps(
+      {
+        ...stylexProps(className, styles.inset, xstyle),
+        "data-slot": "sidebar-inset",
+      },
+      props,
+    ),
+    render,
+  })
 }
 
 export function SidebarInput({

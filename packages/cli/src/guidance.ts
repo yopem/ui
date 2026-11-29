@@ -347,6 +347,8 @@ configures that close control. Drawer hides its close button by default.
 CommandDialogPopup includes the Dialog close button.
 SheetPopup accepts \`surfaceXstyle\` for its inner surface. Mobile Sidebar uses
 this slot for one flat surface.
+SidebarInset renders \`main\` by default. Use Base UI \`render\` or Ark UI
+\`asChild\` to supply a section inside an existing main landmark.
 Drawer uses one sidebar-colored surface for its frame, content, and footer.
 Select and Combobox use neutral hover and solid-accent selected rows.
 Steps is a static ordered process, not a navigation control. Center each step
