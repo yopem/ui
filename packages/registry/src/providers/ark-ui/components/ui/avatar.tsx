@@ -30,7 +30,7 @@ const styles = stylex.create({
     backgroundColor: tokens["--muted"],
     blockSize: "100%",
     borderRadius: "9999px",
-    display: "flex",
+    display: { default: "flex", "[hidden]": "none" },
     inlineSize: "100%",
     justifyContent: "center",
   },
