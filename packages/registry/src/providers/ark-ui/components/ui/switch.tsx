@@ -107,10 +107,16 @@ export function Switch({
         children
       ) : (
         <>
-          <SwitchPrimitive.HiddenInput
-            aria-label={ariaLabel}
-            aria-labelledby={ariaLabelledBy}
-          />
+          <SwitchPrimitive.Context>
+            {({ checked }) => (
+              <SwitchPrimitive.HiddenInput
+                aria-checked={checked}
+                aria-label={ariaLabel}
+                aria-labelledby={ariaLabelledBy}
+                role="switch"
+              />
+            )}
+          </SwitchPrimitive.Context>
           <SwitchPrimitive.Control
             {...stylexProps(className, styles.root, xstyle)}
           >
