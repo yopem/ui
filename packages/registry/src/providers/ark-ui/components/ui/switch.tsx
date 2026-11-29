@@ -9,6 +9,11 @@ import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 
 const styles = stylex.create({
+  layout: {
+    alignItems: "center",
+    display: "inline-flex",
+    gap: `calc(${tokens["--spacing"]} * 4)`,
+  },
   root: {
     alignItems: "center",
     backgroundColor: {
@@ -93,7 +98,9 @@ export function Switch({
       aria-label={asChild ? ariaLabel : undefined}
       aria-labelledby={asChild ? ariaLabelledBy : undefined}
       data-slot="switch"
-      {...(asChild ? stylexProps(className, xstyle) : undefined)}
+      {...(asChild
+        ? stylexProps(className, xstyle)
+        : stylex.props(styles.layout))}
       {...props}
     >
       {asChild ? (
