@@ -1,12 +1,18 @@
 "use client"
 
 import { ark } from "@ark-ui/react"
+import { Stack } from "@registry/components/ui/stack"
 import { isString } from "@registry/lib/stylex"
 import { Button } from "@registry/providers/ark-ui/components/ui/button"
 import {
   Checkbox,
   CheckboxPrimitive,
 } from "@registry/providers/ark-ui/components/ui/checkbox"
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from "@registry/providers/ark-ui/components/ui/collapsible"
 import { Form } from "@registry/providers/ark-ui/components/ui/form"
 import { Label } from "@registry/providers/ark-ui/components/ui/label"
 import { tokens } from "@registry/styles/tokens.stylex"
@@ -49,11 +55,34 @@ const styles = stylex.create({
 })
 
 export function Preview() {
+  return (
+    <Stack>
+      <Checkbox>
+        <CheckboxPrimitive.Label>
+          Include a printed trail map
+        </CheckboxPrimitive.Label>
+      </Checkbox>
+      <Collapsible lazyMount>
+        <CollapsibleTrigger asChild>
+          <Button variant="ghost" size="sm">
+            Show form example
+          </Button>
+        </CollapsibleTrigger>
+        <CollapsiblePanel>
+          <CheckboxForm />
+        </CollapsiblePanel>
+      </Collapsible>
+    </Stack>
+  )
+}
+
+function CheckboxForm() {
   const compassId = useId()
   const [selection, setSelection] = useState("")
 
   return (
     <Form
+      aria-label="Equipment choices"
       xstyle={styles.form}
       onSubmit={(event) => {
         event.preventDefault()
