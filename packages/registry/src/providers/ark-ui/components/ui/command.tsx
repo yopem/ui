@@ -49,7 +49,9 @@ const styles = stylex.create({
     zIndex: 50,
   },
   popup: { maxBlockSize: "min(100%, 30rem)", maxInlineSize: "42rem" },
+  root: { display: "flex", flexDirection: "column", minBlockSize: 0 },
   inputWrap: {
+    flexShrink: 0,
     borderBlockEndColor: tokens["--border"],
     borderBlockEndStyle: "solid",
     borderBlockEndWidth: 1,
@@ -77,7 +79,7 @@ const styles = stylex.create({
   searchIcon: { blockSize: "1.25rem", inlineSize: "1.25rem" },
   list: { ":not(:empty)": { padding: "0.5rem", scrollPaddingBlock: "0.5rem" } },
   empty: { ":not(:empty)": { paddingBlock: "1.5rem" } },
-  panel: { minBlockSize: 0 },
+  panel: { display: "flex", flexDirection: "column", minBlockSize: 0 },
   groupLabel: {
     fontSize: "0.6875rem",
     letterSpacing: "0.05em",
@@ -111,6 +113,7 @@ const styles = stylex.create({
     borderEndStartRadius: "calc(var(--radius) - 1px)",
     color: tokens["--muted-foreground"],
     display: "flex",
+    flexShrink: 0,
     fontSize: "0.75rem",
     gap: "0.5rem",
     justifyContent: "space-between",
@@ -220,7 +223,7 @@ export function Command<Item>(
     <Autocomplete
       open
       defaultHighlightedValue={props.collection.firstValue}
-      {...props}
+      {...mergeStylexProps(stylex.props(styles.root), props)}
     />
   )
 }
@@ -260,6 +263,7 @@ export function CommandInput({
         // oxlint-disable-next-line jsx-a11y/no-autofocus, react-doctor/no-autofocus -- command palettes intentionally focus their search input
         autoFocus
         className={className}
+        data-slot="command-input"
         controlXstyle={controlStyles}
         xstyle={inputStyles}
         placeholder={placeholder}
