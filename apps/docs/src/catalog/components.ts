@@ -104,6 +104,7 @@ const previewDescriptionValues = {
   input: "Single-line text entry",
   "input-group": "Search field with icon addon",
   kbd: "Keyboard shortcut keycaps",
+  label: "Email field label",
   link: "Link to component catalog",
   marquee: "Pauseable scrolling content",
   menu: "Field recording actions menu",
@@ -190,10 +191,7 @@ export const catalog: CatalogItem[] = Object.entries(modules)
       title,
     }
   })
-  .concat(
-    { name: "Label", slug: "label", title: "Label" },
-    { name: "Sidebar", slug: "sidebar", title: "Sidebar" },
-  )
+  .concat({ name: "Sidebar", slug: "sidebar", title: "Sidebar" })
   .toSorted((left, right) => left.title.localeCompare(right.title))
 
 const arkPreviewDescriptions = new Map([

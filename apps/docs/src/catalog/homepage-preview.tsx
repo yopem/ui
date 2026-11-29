@@ -3,8 +3,6 @@
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
-import { Input } from "@registry/providers/base-ui/components/ui/input"
-import { Label } from "@registry/providers/base-ui/components/ui/label"
 import {
   Sidebar,
   SidebarContent,
@@ -22,7 +20,6 @@ import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { Link } from "@tanstack/react-router"
 import { BookOpenIcon, PackageIcon } from "lucide-react"
-import { useId } from "react"
 
 import type { CatalogItem } from "./components"
 
@@ -64,8 +61,6 @@ export function HomepagePreview({ item }: { item: CatalogItem }) {
 
   if (item.slug === "heading") return <HomepageHeadingPreview />
 
-  if (item.slug === "label") return <HomepageLabelPreview />
-
   if (item.slug === "sidebar")
     return (
       <SidebarProvider xstyle={styles.sidebarProvider}>
@@ -90,17 +85,6 @@ export function HomepageHeadingPreview() {
         render={<h6>Bird observations</h6>}
         xstyle={styles.subsectionHeading}
       />
-    </Stack>
-  )
-}
-
-export function HomepageLabelPreview() {
-  const id = useId()
-
-  return (
-    <Stack>
-      <Label htmlFor={id}>Email address</Label>
-      <Input id={id} placeholder="nora@example.com" type="email" />
     </Stack>
   )
 }
