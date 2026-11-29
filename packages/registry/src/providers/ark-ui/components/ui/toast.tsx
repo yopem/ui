@@ -44,12 +44,20 @@ const styles = stylex.create({
     boxShadow: tokens["--shadow-md"],
     color: tokens["--popover-foreground"],
     inlineSize: "100%",
-    transitionProperty: "transform, opacity, height",
+    opacity: "var(--opacity, 1)",
+    transform: "translate3d(var(--x, 0), var(--y, 0), 0)",
+    transitionProperty: "transform, opacity, scale",
     transitionDuration: {
       default: "250ms",
       "@media (prefers-reduced-motion: reduce)": "0ms",
     },
-    "[data-state=closed]": { opacity: 0 },
+    zIndex: "var(--z-index)",
+    "[data-side=top]": { transformOrigin: "center top" },
+    "[data-side=bottom]": { transformOrigin: "center bottom" },
+    "[data-overlap][data-sibling]": {
+      blockSize: "var(--height)",
+      scale: "max(0, calc(1 - var(--index) * 0.05))",
+    },
   },
   content: {
     alignItems: "center",
@@ -95,7 +103,13 @@ const TOAST_ICONS = {
   warning: TriangleAlertIcon,
 } as const
 
-export const toastManager = createToaster({ placement: "bottom-end" })
+export const toastManager = createToaster({
+  gap: 12,
+  offsets: "var(--toast-inset)",
+  overlap: true,
+  placement: "bottom-end",
+  removeDelay: 250,
+})
 
 export type ToastPosition =
   | "top-left"
