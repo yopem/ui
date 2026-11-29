@@ -52,8 +52,7 @@ const styles = stylex.create({
   vertical: { alignSelf: "stretch", inlineSize: 1, marginBlock: "0.375rem" },
 })
 
-const commandSelector =
-  '[data-slot="toolbar-button"], [data-slot="toolbar-link"]'
+const commandSelector = "[data-toolbar-command]"
 
 function getCommands(toolbar: HTMLElement) {
   return Array.from(
@@ -263,6 +262,7 @@ export function ToolbarButton({
     <ToolbarPrimitive.Button
       type="button"
       data-slot="toolbar-button"
+      data-toolbar-command=""
       {...mergeStylexProps(stylexProps(className, xstyle), props)}
     />
   )
@@ -279,6 +279,7 @@ export function ToolbarLink({
   return (
     <ToolbarPrimitive.Link
       data-slot="toolbar-link"
+      data-toolbar-command=""
       {...mergeStylexProps(stylexProps(className, xstyle), props)}
     />
   )
