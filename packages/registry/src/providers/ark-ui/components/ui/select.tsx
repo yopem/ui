@@ -28,6 +28,7 @@ export const selectSlotStyles = stylex.create({
 })
 
 const styles = stylex.create({
+  root: { inlineSize: "100%", minInlineSize: 0 },
   trigger: {
     lineHeight: "1.25rem",
     alignItems: "center",
@@ -36,7 +37,7 @@ const styles = stylex.create({
     borderColor: {
       default: tokens["--input"],
       ":focus-visible": tokens["--ring"],
-      "[aria-invalid]":
+      '[aria-invalid="true"]':
         "color-mix(in oklab, var(--destructive, currentColor) 36%, transparent)",
     },
     borderRadius: tokens["--radius"],
@@ -58,7 +59,7 @@ const styles = stylex.create({
       default: "2.5rem",
       "@media (min-width: 640px)": "2.5rem",
     },
-    minInlineSize: "9rem",
+    minInlineSize: "min(9rem, 100%)",
     outline: "none",
     paddingBlock: "0.5rem",
     paddingInline: "0.75rem",
@@ -151,7 +152,7 @@ const styles = stylex.create({
     blockSize: "100%",
     borderRadius: tokens["--radius"],
     boxShadow: tokens["--shadow-md"],
-    minInlineSize: "var(--anchor-width)",
+    minInlineSize: "var(--reference-width)",
     position: "relative",
   },
   list: {
@@ -160,11 +161,6 @@ const styles = stylex.create({
     padding: "0.25rem",
   },
   item: {
-    minInlineSize: {
-      default: null,
-      ':is([data-slot="select-positioner"][data-side="none"] [data-slot="select-item"])':
-        "calc(var(--anchor-width) + 1.25rem)",
-    },
     alignItems: "center",
     borderRadius: tokens["--radius-sm"],
     cursor: "default",
@@ -256,7 +252,7 @@ export function Select<Item>({
     <SelectPrimitive.Root
       asChild={asChild}
       positioning={{ placement: "bottom-start", gutter: 4, ...positioning }}
-      {...props}
+      {...mergeStylexProps(stylex.props(styles.root), props)}
     >
       {asChild ? (
         children
