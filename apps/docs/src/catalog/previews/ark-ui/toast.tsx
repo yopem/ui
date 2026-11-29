@@ -11,23 +11,27 @@ import {
 } from "@registry/providers/ark-ui/components/ui/toast"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
+import { useState } from "react"
 
 const styles = stylex.create({
   anchor: { anchorName: "--toast-preview-anchor" },
   anchoredViewport: {
     blockSize: "var(--first-height)",
-    inlineSize: "14rem",
+    inlineSize: "min(14rem, calc(100vi - 1rem))",
     positionAnchor: "--toast-preview-anchor",
-    positionTryFallbacks: "flip-inline, flip-block, flip-inline flip-block",
+    "--toast-anchor-top": `calc(anchor(bottom) + ${tokens["--spacing"]})`,
+  },
+  above: {
+    "--toast-anchor-top": `calc(anchor(top) - var(--first-height) - ${tokens["--spacing"]})`,
   },
 })
 
 const anchoredToaster = createToaster({
   offsets: {
     bottom: "0px",
-    left: "anchor(left)",
-    right: "0px",
-    top: `calc(anchor(bottom) + ${tokens["--spacing"]})`,
+    left: "clamp(0.5rem, anchor(left), max(0.5rem, 100vi - 14.5rem))",
+    right: "clamp(0.5rem, anchor(right), max(0.5rem, 100vi - 14.5rem))",
+    top: "var(--toast-anchor-top)",
   },
   max: 1,
   placement: "top-start",
@@ -50,20 +54,25 @@ function showStatusToast(event: MouseEvent<HTMLButtonElement>) {
   })
 }
 
-function showAnchoredToast() {
-  const toaster = CSS.supports("anchor-name", "--toast-preview-anchor")
-    ? anchoredToaster
-    : toastManager
-
-  toaster.create({ title: "Field visit reserved" })
-}
-
 export function Preview() {
+  const [above, setAbove] = useState(false)
+
+  function showAnchoredToast(event: MouseEvent<HTMLButtonElement>) {
+    const toaster = CSS.supports("anchor-name", "--toast-preview-anchor")
+      ? anchoredToaster
+      : toastManager
+
+    const { top, height } = event.currentTarget.getBoundingClientRect()
+
+    setAbove(top + height / 2 > window.innerHeight / 2)
+    toaster.create({ title: "Field visit reserved" })
+  }
+
   return (
     <ToastProvider>
       <ToastProvider
         toaster={anchoredToaster}
-        xstyle={styles.anchoredViewport}
+        xstyle={[styles.anchoredViewport, above && styles.above]}
       />
       <Wrap>
         <Button onClick={showDefaultToast} variant="outline">
