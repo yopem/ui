@@ -37,24 +37,26 @@ test("@a11y Ark Dialog has no accessibility violations when open", async ({
   await page.screenshot({ path: testInfo.outputPath("ark-dialog.png") })
 })
 
-test("Ark Menu exposes disabled options and toggles checked state", async ({
+test("Ark Menu supports recording actions, settings, and submenus", async ({
   page,
 }) => {
   await openDocsPage(page, "/components/ark-ui/menu")
 
-  const trigger = page.getByRole("button", {
-    name: "Field recording actions",
-    exact: true,
-  })
+  const trigger = page.getByRole("button", { name: "Open menu", exact: true })
 
   await trigger.click()
-  await expect(
-    page.getByRole("menuitem", { name: "Download recording" }),
-  ).toBeDisabled()
-  const pin = page.getByRole("menuitemcheckbox", { name: "Pin recording" })
-  await expect(pin).not.toBeChecked()
-  await expect(pin).toBeInViewport()
-  await pin.click()
+  await expect(page.getByRole("menuitem", { name: /^Pause/ })).toBeDisabled()
+  const shuffle = page.getByRole("menuitemcheckbox", { name: "Shuffle" })
+  await expect(shuffle).not.toBeChecked()
+  await expect(shuffle).toBeInViewport()
+  await shuffle.click()
+  await expect(shuffle).toBeChecked()
 
-  await expect(pin).toBeChecked()
+  const observer = page.getByRole("menuitemradio", { name: "Observer" })
+  await observer.click()
+  await expect(observer).toBeChecked()
+
+  await page.getByRole("menuitem", { name: "Add to collection" }).click()
+  await page.getByRole("menuitem", { name: "Wetlands" }).click()
+  await expect(page.getByRole("menuitem", { name: "Reed bed" })).toBeVisible()
 })
