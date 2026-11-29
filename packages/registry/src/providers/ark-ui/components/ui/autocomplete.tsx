@@ -30,6 +30,7 @@ export const autocompleteSlotStyles = stylex.create({
 })
 
 const styles = stylex.create({
+  root: { inlineSize: "100%", minInlineSize: 0 },
   inputPadding: {
     paddingInlineStart: {
       default: null,
@@ -116,7 +117,7 @@ const styles = stylex.create({
     display: "flex",
     maxBlockSize: "100%",
     maxInlineSize: "var(--available-width)",
-    minInlineSize: "var(--anchor-width)",
+    minInlineSize: "var(--reference-width)",
     position: "relative",
     transformOrigin: "var(--transform-origin)",
     transitionProperty: "scale, opacity",
@@ -187,7 +188,7 @@ export function Autocomplete<Item>({
   return (
     <AutocompletePrimitive.Root
       positioning={{ placement: "bottom-start", gutter: 4, ...positioning }}
-      {...props}
+      {...mergeStylexProps(stylex.props(styles.root), props)}
     />
   )
 }
