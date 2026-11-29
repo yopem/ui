@@ -15,12 +15,7 @@ const previews = (await getBasePreviewSlugs()).slice(
 
 for (const provider of ["base-ui", "ark-ui"]) {
   for (const theme of ["light", "dark"] as const) {
-    const providerPreviews =
-      provider === "ark-ui" && !process.env.A11Y_LIMIT
-        ? [...previews, "label", "sidebar"]
-        : previews
-
-    for (const slug of providerPreviews) {
+    for (const slug of previews) {
       test(`@a11y @full-a11y ${provider} ${slug} preview has no ${theme} theme violations`, async ({
         page,
       }) => {

@@ -125,6 +125,7 @@ const previewDescriptionValues = {
   select: "Dropdown selection",
   separator: "Section heading and divider",
   sheet: "Edit field visit sheet",
+  sidebar: "Collapsible station workspace",
   skeleton: "Loading profile cards",
   slider: "Adjustable range",
   spinner: "Indeterminate loading spinner",
@@ -191,7 +192,6 @@ export const catalog: CatalogItem[] = Object.entries(modules)
       title,
     }
   })
-  .concat({ name: "Sidebar", slug: "sidebar", title: "Sidebar" })
   .toSorted((left, right) => left.title.localeCompare(right.title))
 
 const arkPreviewDescriptions = new Map([
