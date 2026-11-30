@@ -1,1 +1,5 @@
-export { Sidebar10 as Preview } from "@registry/components/blocks/sidebar-10"
+import { Sidebar10 } from "@registry/components/blocks/sidebar-10"
+
+export function Preview() {
+  return <Sidebar10 defaultOpen={false} />
+}

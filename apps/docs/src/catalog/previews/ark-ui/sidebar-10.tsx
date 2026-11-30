@@ -1,1 +1,5 @@
-export { Sidebar10 as Preview } from "@registry/ark-preview-generated/sidebar-10"
+import { Sidebar10 } from "@registry/ark-preview-generated/sidebar-10"
+
+export function Preview() {
+  return <Sidebar10 defaultOpen={false} />
+}

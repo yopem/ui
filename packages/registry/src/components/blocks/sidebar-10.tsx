@@ -4,10 +4,10 @@ import type { ReactNode } from "react"
 
 import {
   sidebarLayoutStyles,
+  SidebarIdentity,
   SidebarWorkspace,
 } from "@registry/components/blocks/sidebar-workspace"
 import { NativeSelect } from "@registry/components/ui/native-select"
-import { Text } from "@registry/components/ui/text"
 import {
   Collapsible,
   CollapsiblePanel,
@@ -35,6 +35,8 @@ import {
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
+import { GalleryVerticalEndIcon } from "lucide-react"
+import { EllipsisIcon } from "lucide-react"
 import {
   ChevronRightIcon,
   BlocksIcon,
@@ -148,19 +150,29 @@ const styles = stylex.create({
   },
 })
 
-export function Sidebar10() {
+export function Sidebar10({
+  defaultOpen = true,
+}: { defaultOpen?: boolean } = {}) {
   const [selected, setSelected] = useState("Project Management & Task Tracking")
 
   return (
     <SidebarProvider xstyle={styles.frame}>
       <Sidebar xstyle={styles.panel}>
         <SidebarHeader>
-          <Text>Workspace</Text>
-          <NativeSelect aria-label="Workspace">
-            {["Acme Inc", "Acme Corp.", "Evil Corp."].map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </NativeSelect>
+          <SidebarIdentity
+            name="Workspace"
+            icon={<GalleryVerticalEndIcon size={16} />}
+            detail={
+              <NativeSelect
+                xstyle={sidebarLayoutStyles.picker}
+                aria-label="Workspace"
+              >
+                {["Acme Inc", "Acme Corp.", "Evil Corp."].map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </NativeSelect>
+            }
+          />
         </SidebarHeader>
         <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
           <SidebarGroup>
@@ -223,8 +235,10 @@ export function Sidebar10() {
         trigger={<SidebarTrigger />}
         layout="document"
         actions={
-          <Popover>
-            <PopoverTrigger>Page actions</PopoverTrigger>
+          <Popover defaultOpen={defaultOpen}>
+            <PopoverTrigger aria-label="Page actions">
+              <EllipsisIcon aria-hidden="true" size={18} />
+            </PopoverTrigger>
             <PopoverPopup>
               <Sidebar collapsible="none">
                 <SidebarContent xstyle={sidebarLayoutStyles.scroll}>

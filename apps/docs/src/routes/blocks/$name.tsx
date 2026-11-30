@@ -10,6 +10,11 @@ import { Suspense } from "react"
 import { getCatalogItem } from "@/catalog/components"
 import { createSeo } from "@/lib/seo"
 
+const ActionsPreview = lazyRouteComponent(
+  () => import("@registry/components/blocks/sidebar-10"),
+  "Sidebar10",
+)
+
 const SettingsPreview = lazyRouteComponent(
   () => import("@registry/components/blocks/sidebar-13"),
   "Sidebar13",
@@ -36,14 +41,20 @@ export const Route = createFileRoute("/blocks/$name")({
 
 function BlockPreview() {
   const { name } = Route.useLoaderData()
-  const Preview = getCatalogItem(name)?.preview?.component
+
+  const Preview =
+    name === "sidebar-13"
+      ? SettingsPreview
+      : name === "sidebar-10"
+        ? ActionsPreview
+        : getCatalogItem(name)?.preview?.component
 
   if (!Preview) throw notFound()
 
   return (
     <Box render={<main aria-label={`${name} preview`} />}>
       <Suspense fallback={null}>
-        {name === "sidebar-13" ? <SettingsPreview /> : <Preview />}
+        <Preview />
       </Suspense>
     </Box>
   )
