@@ -9,16 +9,24 @@ const portrait = {
   contentType: "image/svg+xml",
 }
 
-test("Ark accordion shows the indicator in both states", async ({ page }) => {
+test("Ark accordion opens and closes with an indicator in both states", async ({
+  page,
+}) => {
   await openPreview(page, "ark-ui/accordion")
 
-  const trigger = page
-    .locator(livePreview)
-    .first()
-    .getByRole("button", { name: "What can I borrow?" })
+  const preview = page.locator(livePreview).first()
 
+  const initiallyOpen = preview.getByRole("button", {
+    name: "Can I extend a loan?",
+  })
+
+  const trigger = preview.getByRole("button", { name: "What can I borrow?" })
   const indicator = trigger.locator('[data-slot="accordion-indicator"]')
+  const panel = preview.getByRole("region", { name: "What can I borrow?" })
 
+  await expect(initiallyOpen).toHaveAttribute("aria-expanded", "true")
+  await initiallyOpen.click()
+  await expect(initiallyOpen).toHaveAttribute("aria-expanded", "false")
   await expect(indicator).toBeVisible()
 
   const closed = await indicator.evaluate(
@@ -27,8 +35,14 @@ test("Ark accordion shows the indicator in both states", async ({ page }) => {
 
   await trigger.press("Enter")
   await expect(trigger).toHaveAttribute("aria-expanded", "true")
+  await expect(panel).toBeVisible()
   await expect(indicator).toBeVisible()
   await expect(indicator).not.toHaveCSS("transform", closed)
+
+  await trigger.press("Space")
+  await expect(trigger).toHaveAttribute("aria-expanded", "false")
+  await expect(panel).toBeHidden()
+  await expect(indicator).toHaveCSS("transform", closed)
 })
 
 test("Ark avatar shows the loaded image instead of its fallback", async ({

@@ -33,7 +33,11 @@ export function Preview() {
   ]
 
   return (
-    <Accordion xstyle={styles.accordion} defaultValue={previewDefaultValue}>
+    <Accordion
+      collapsible
+      xstyle={styles.accordion}
+      defaultValue={previewDefaultValue}
+    >
       {items.map((item) => (
         <AccordionItem key={item.id} value={item.id}>
           <AccordionTrigger>{item.title}</AccordionTrigger>
