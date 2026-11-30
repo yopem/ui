@@ -76,11 +76,6 @@ export function BlockGalleryCode({ name }: { name: string }) {
 
   return (
     <Stack>
-      <CopyableCode
-        code={`bunx --bun @yopem-ui/cli add ${name}`}
-        title="install command"
-        language="sh"
-      />
       <Wrap aria-label="Block actions" xstyle={styles.toolbar}>
         <Button
           size="sm"

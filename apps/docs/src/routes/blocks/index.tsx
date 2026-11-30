@@ -16,6 +16,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { z } from "zod"
 
 import { BlockGalleryCode } from "@/catalog/block-gallery-code"
+import { CopyableCode } from "@/catalog/code-block"
 import { DocumentationLayout } from "@/catalog/docs-layout"
 import { SidebarGalleryPreview } from "@/catalog/sidebar-gallery-preview"
 import { createSeo } from "@/lib/seo"
@@ -94,6 +95,7 @@ function BlocksPage() {
                           <Stack>
                             <Heading id={`block-${name}`}>{name}</Heading>
                             <Text>{summary}</Text>
+                            <BlockGalleryCode name={name} />
                             {name.startsWith("sidebar-") ? (
                               <SidebarGalleryPreview name={name} />
                             ) : (
@@ -104,7 +106,11 @@ function BlocksPage() {
                                 {...stylex.props(styles.preview)}
                               />
                             )}
-                            <BlockGalleryCode name={name} />
+                            <CopyableCode
+                              code={`bunx --bun @yopem-ui/cli add ${name}`}
+                              title="install command"
+                              language="sh"
+                            />
                           </Stack>
                         </Box>
                       ))}
