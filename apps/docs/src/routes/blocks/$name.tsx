@@ -1,5 +1,7 @@
 import { blockItems } from "@registry/items/blocks"
 import { Box } from "@registry/providers/base-ui/components/ui/box"
+import { tokens } from "@registry/styles/tokens.stylex"
+import * as stylex from "@stylexjs/stylex"
 import {
   createFileRoute,
   lazyRouteComponent,
@@ -39,6 +41,15 @@ export const Route = createFileRoute("/blocks/$name")({
   component: BlockPreview,
 })
 
+const styles = stylex.create({
+  authPage: {
+    display: "grid",
+    alignContent: "center",
+    minBlockSize: "100dvh",
+    backgroundColor: tokens["--muted"],
+  },
+})
+
 function BlockPreview() {
   const { name } = Route.useLoaderData()
 
@@ -52,7 +63,10 @@ function BlockPreview() {
   if (!Preview) throw notFound()
 
   return (
-    <Box render={<main aria-label={`${name} preview`} />}>
+    <Box
+      render={<main aria-label={`${name} preview`} />}
+      xstyle={!name.startsWith("sidebar-") && styles.authPage}
+    >
       <Suspense fallback={null}>
         <Preview />
       </Suspense>
