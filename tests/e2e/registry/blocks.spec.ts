@@ -95,6 +95,27 @@ for (const prefix of ["", "ark-ui/"]) {
           const email = preview.getByLabel("Email", { exact: true })
           await email.fill("reader@example.com")
           await expect(email).toHaveValue("reader@example.com")
+
+          if (
+            number === 1 ||
+            number === 4 ||
+            number === 5 ||
+            (group === "login" && number === 3)
+          ) {
+            const providers = number === 1 ? ["Google"] : ["Apple", "Google"]
+
+            for (const provider of providers) {
+              const button = preview.getByRole("button", {
+                name: `Continue with ${provider}`,
+                exact: true,
+              })
+
+              await expect(
+                button.locator('svg[aria-hidden="true"]'),
+              ).toBeVisible()
+            }
+          }
+
           await expect(preview.locator('input[type="password"]')).toHaveCount(
             number === 5 ? 0 : group === "signup" ? 2 : 1,
           )
