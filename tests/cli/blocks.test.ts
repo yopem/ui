@@ -23,7 +23,7 @@ for (const provider of ["", "ark-ui/"]) {
         expect(item.name).toBe(name)
         expect(
           item.files.some(
-            ({ target }) => target === `@/components/ui/${name}.tsx`,
+            ({ target }) => target === `@/components/blocks/${name}.tsx`,
           ),
         ).toBe(true)
         expect(item.registryDependencies.length).toBeGreaterThan(0)
