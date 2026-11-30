@@ -3,7 +3,6 @@
 import { useListCollection } from "@ark-ui/react/combobox"
 import { Flex } from "@registry/components/ui/flex"
 import { Kbd, KbdGroup } from "@registry/components/ui/kbd"
-import { Wrap } from "@registry/components/ui/wrap"
 import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { Box } from "@registry/providers/ark-ui/components/ui/box"
 import { Button } from "@registry/providers/ark-ui/components/ui/button"
@@ -23,11 +22,17 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from "@registry/providers/ark-ui/components/ui/command"
-import { DialogTitle } from "@registry/providers/ark-ui/components/ui/dialog"
-import { ListItem } from "@registry/providers/ark-ui/components/ui/list"
+import { List, ListItem } from "@registry/providers/ark-ui/components/ui/list"
+import { ScrollArea } from "@registry/providers/ark-ui/components/ui/scroll-area"
+import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { useHydrated } from "@tanstack/react-router"
-import { ArrowDownIcon, ArrowUpIcon, CornerDownLeftIcon } from "lucide-react"
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  CornerDownLeftIcon,
+  SearchIcon,
+} from "lucide-react"
 import { Fragment, useRef, useState } from "react"
 
 const styles = stylex.create({
@@ -36,6 +41,35 @@ const styles = stylex.create({
   flex2: { alignItems: "center", gap: "calc(0.25rem * 2)" },
   flex3: { alignItems: "center", gap: "calc(0.25rem * 2)" },
   flex4: { alignItems: "center", gap: "calc(0.25rem * 2)" },
+  search: {
+    borderBlockEndColor: tokens["--border"],
+    borderBlockEndStyle: "solid",
+    borderBlockEndWidth: 1,
+    boxShadow: {
+      default: "none",
+      ":has(:focus-visible)": `inset 0 -2px 0 ${tokens["--ring"]}`,
+    },
+    flexShrink: 0,
+    paddingInline: "1rem",
+    position: "relative",
+  },
+  searchIcon: {
+    blockSize: "1.25rem",
+    inlineSize: "1.25rem",
+    insetBlock: 0,
+    insetInlineStart: "1.75rem",
+    marginBlock: "auto",
+    opacity: 0.8,
+    pointerEvents: "none",
+    position: "absolute",
+  },
+  options: { listStyle: "none", paddingInlineStart: 0 },
+  searchInput: {
+    display: "block",
+    inlineSize: "100%",
+    outline: "none",
+    "::placeholder": { color: tokens["--muted-foreground"] },
+  },
 })
 
 interface Item {
@@ -84,7 +118,7 @@ function matchesQuery(label: string, query: string) {
   return label.toLocaleLowerCase().includes(query.toLocaleLowerCase())
 }
 
-function CommandPalette() {
+export function Preview() {
   const hydrated = useHydrated()
   const [open, setOpen] = useState(false)
 
@@ -148,46 +182,76 @@ function CommandPalette() {
             if (items.length > 0) setOpen(false)
           }}
         >
-          <CommandInput
-            aria-label="Search station tools"
-            onKeyDown={(event) => {
-              if (event.key === "Escape") setOpen(false)
-            }}
-            placeholder="Search station tools..."
-            ref={inputRef}
-          />
+          <Box xstyle={styles.search}>
+            <SearchIcon
+              aria-hidden="true"
+              {...stylex.props(styles.searchIcon)}
+            />
+            <CommandInput
+              asChild
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setOpen(false)
+              }}
+              placeholder="Search station tools..."
+              ref={inputRef}
+              xstyle={styles.searchInput}
+            >
+              <input
+                aria-label="Search station tools"
+                data-command-preview-search=""
+              />
+            </CommandInput>
+          </Box>
           <CommandPanel>
             {collection.items.length === 0 && (
               <CommandEmpty>No results found.</CommandEmpty>
             )}
-            <CommandList aria-label="Station tools">
-              {groupedItems.map((group) => {
-                const matches = group.items.filter((item) =>
-                  collection.has(item.value),
-                )
+            <ScrollArea overscrollContain scrollbarGutter scrollFade>
+              <CommandList aria-label="Station tools" asChild>
+                <ul>
+                  {groupedItems.map((group) => {
+                    const matches = group.items.filter((item) =>
+                      collection.has(item.value),
+                    )
 
-                if (matches.length === 0) return null
+                    if (matches.length === 0) return null
 
-                return (
-                  <Fragment key={group.value}>
-                    <CommandGroup id={group.value}>
-                      <CommandGroupLabel>{group.value}</CommandGroupLabel>
-                      {matches.map((item) => (
-                        <CommandItem key={item.value} item={item}>
-                          <Box asChild xstyle={styles.span}>
-                            <span>{item.label}</span>
-                          </Box>
-                          {item.shortcut && (
-                            <CommandShortcut>{item.shortcut}</CommandShortcut>
-                          )}
-                        </CommandItem>
-                      ))}
-                    </CommandGroup>
-                    <CommandSeparator />
-                  </Fragment>
-                )
-              })}
-            </CommandList>
+                    return (
+                      <Fragment key={group.value}>
+                        <CommandGroup asChild id={group.value}>
+                          <ListItem>
+                            <CommandGroupLabel>{group.value}</CommandGroupLabel>
+                            <List role="presentation" xstyle={styles.options}>
+                              {matches.map((item) => (
+                                <CommandItem
+                                  asChild
+                                  key={item.value}
+                                  item={item}
+                                >
+                                  <ListItem>
+                                    <Box asChild xstyle={styles.span}>
+                                      <span>{item.label}</span>
+                                    </Box>
+                                    {item.shortcut && (
+                                      <CommandShortcut>
+                                        {item.shortcut}
+                                      </CommandShortcut>
+                                    )}
+                                  </ListItem>
+                                </CommandItem>
+                              ))}
+                            </List>
+                          </ListItem>
+                        </CommandGroup>
+                        <CommandSeparator asChild>
+                          <ListItem role="presentation" />
+                        </CommandSeparator>
+                      </Fragment>
+                    )
+                  })}
+                </ul>
+              </CommandList>
+            </ScrollArea>
           </CommandPanel>
           <CommandFooter>
             <Flex xstyle={styles.flex}>
@@ -226,15 +290,6 @@ function CommandPalette() {
   )
 }
 
-export function Preview() {
-  return (
-    <Wrap>
-      <CommandPalette />
-      <AsChildExample />
-    </Wrap>
-  )
-}
-
 const previewStyles = stylex.create({
   icon: {
     blockSize: "0.75rem",
@@ -243,70 +298,3 @@ const previewStyles = stylex.create({
     pointerEvents: "none",
   },
 })
-
-const hostItems = [
-  { label: "Open station map", value: "map" },
-  { label: "View field records", value: "records" },
-]
-
-function AsChildExample() {
-  const [open, setOpen] = useState(false)
-  const [selected, setSelected] = useState("")
-
-  const { collection, filter, reset } = useListCollection({
-    initialItems: hostItems,
-    filter: matchesQuery,
-  })
-
-  return (
-    <CommandDialog
-      open={open}
-      lazyMount
-      unmountOnExit
-      onOpenChange={({ open: next }) => {
-        if (next) reset()
-        setOpen(next)
-      }}
-    >
-      <CommandDialogTrigger asChild>
-        <Button variant="outline">Open command menu</Button>
-      </CommandDialogTrigger>
-      {selected ? <output>{selected}</output> : null}
-      <CommandDialogPopup>
-        <DialogTitle>Commands</DialogTitle>
-        <Command
-          collection={collection}
-          onInputValueChange={({ inputValue }) => filter(inputValue)}
-          onValueChange={({ items: matches }) => {
-            const match = matches[0]
-
-            if (!match) return
-            setSelected(match.label)
-            setOpen(false)
-          }}
-        >
-          <CommandInput asChild>
-            <input
-              aria-label="Search commands"
-              data-command-preview-search=""
-            />
-          </CommandInput>
-          <CommandList asChild>
-            <ul>
-              {collection.items.map((item) => (
-                <CommandItem asChild key={item.value} item={item}>
-                  <ListItem>{item.label}</ListItem>
-                </CommandItem>
-              ))}
-              {collection.items.length === 0 ? (
-                <ListItem>
-                  <CommandEmpty>No commands found.</CommandEmpty>
-                </ListItem>
-              ) : null}
-            </ul>
-          </CommandList>
-        </Command>
-      </CommandDialogPopup>
-    </CommandDialog>
-  )
-}

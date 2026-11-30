@@ -7,23 +7,37 @@ test("Ark Command uses consumer hosts for the input, list, and options", async (
 }) => {
   await openDocsPage(page, "/components/ark-ui/command")
   const preview = page.locator('[aria-label$="live preview"]').first()
-  await preview.getByRole("button", { name: "Open command menu" }).click()
-  const dialog = page.getByRole("dialog", { name: "Commands" })
-  const input = dialog.getByRole("combobox", { name: "Search commands" })
-  await expect(input).toHaveAttribute("data-command-preview-search", "")
-  await expect(input).toHaveAttribute("data-slot", "command-input")
+  const trigger = preview.getByRole("button", { name: /Open Command Palette/ })
+  await trigger.click()
+  const dialog = page.getByRole("dialog", { name: "Command palette" })
+  const input = dialog.getByRole("combobox", { name: "Search station tools" })
   await expect(
-    dialog.locator('[data-slot="command-input-wrapper"]'),
-  ).toHaveCount(0)
-  const list = dialog.locator('ul[data-slot="command-list"]')
+    dialog.locator(
+      'input[data-slot="command-input"][data-command-preview-search]',
+    ),
+  ).toBeFocused()
+
+  const list = dialog
+    .getByRole("listbox", { name: "Station tools" })
+    .and(dialog.locator('ul[data-slot="command-list"]'))
+
   await expect(list).toBeVisible()
+
   const listId = await input.getAttribute("aria-controls")
   expect(listId).toBeTruthy()
   await expect(list).toHaveAttribute("id", listId ?? "")
-  await input.fill("field")
-  await expect(dialog.locator('li[data-slot="command-item"]')).toHaveCount(1)
+  await input.fill("Field notebook")
+
+  const option = list
+    .getByRole("option", { name: /Field notebook/ })
+    .and(dialog.locator('li[data-slot="command-item"]'))
+
+  await expect(option).toBeVisible()
   await input.press("ArrowDown")
+
+  const optionId = await option.getAttribute("id")
+  expect(optionId).toBeTruthy()
+  await expect(input).toHaveAttribute("aria-activedescendant", optionId ?? "")
   await input.press("Enter")
   await expect(dialog).toBeHidden()
-  await expect(preview.getByRole("status")).toHaveText("View field records")
 })

@@ -15,7 +15,9 @@ test("Ark Command searches grouped options and restores focus", async ({
   page,
 }) => {
   await openPreview(page, "ark-ui/command")
-  const trigger = page.getByRole("button", { name: /Open Command Palette/ })
+  const preview = page.locator(previewSelector).first()
+  await expect(preview.getByRole("button")).toHaveCount(1)
+  const trigger = preview.getByRole("button", { name: /Open Command Palette/ })
   await trigger.click()
 
   const dialog = page.getByRole("dialog", { name: "Command palette" })
