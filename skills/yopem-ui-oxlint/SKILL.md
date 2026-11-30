@@ -4,7 +4,8 @@ description: >-
   Configure @yopem-ui/oxlint-plugin and repair Yopem UI lint diagnostics. Use
   for Oxlint plugin registration, recommended rules, copied-component overrides,
   custom import paths, no-restyle policies, static StyleX, semantic color
-  tokens, unused styles, layout primitives, and optional atoms policies.
+  tokens, layout primitives with Base UI or Ark UI React, unused styles, and
+  optional atoms policies.
 ---
 
 # Yopem UI Oxlint plugin
@@ -15,9 +16,10 @@ Read the project's Oxlint configuration, package scripts, installed component
 paths, and plugin version. Preserve unrelated rules and explicit settings. Check
 the installed plugin before using options from newer documentation.
 
-Read `provider` in `ui.json`. A missing value selects `base-ui`. Ark UI React
-uses `ark-ui`. Use the same lint rules for both providers. Check the copied
-component props before you apply a lint recommendation.
+Read `provider` in the `ui.json` for the package that owns the copied source. A
+missing value selects `base-ui`. The `ark-ui` value selects Ark UI React. Use
+the same lint rules for both providers. Check the copied component props before
+you apply a lint recommendation.
 
 The plugin namespace is `yopem-ui`. Registration alone enables no rules. The
 recommended preset contains four error rules:
@@ -104,18 +106,18 @@ these repairs. Fix the source contract instead of weakening checks.
 
 ### Layout and semantic elements
 
-Use `Box render={<section />}` for sections. Use List for ul and
-`List render={<ol />}` for ordered lists, with ListItem for li. Use Strong for
-importance and Figcaption inside `Box render={<figure />}` for figure captions.
-Use `Text` for paragraphs and `Heading render={<h1 />}` through h6 for headings.
-Use Pre for generic preformatted content. Preserve native props and refs.
-Codeblock adds a wrapper and toolbar; it cannot replace every native pre ref.
+Use Box for sections and figures, List for lists, and ListItem for list items.
+Use Strong for importance and Figcaption for figure captions. Use Text for
+paragraphs, Heading for headings, and Pre for generic preformatted content.
+Preserve native props and refs. Codeblock adds a wrapper and toolbar; it cannot
+replace every native pre ref.
 
-The rule checks supported native tags regardless of styling or props. Native
-markup inside `render` is permitted. For Ark components that support `asChild`,
-pass one element child, for example `<Box asChild><section /></Box>`. The rule
-permits that host element. It still checks the host's contents. It also checks
-native tags when `asChild` is false or the slot has multiple children.
+The rule checks supported native tags regardless of styling or props. With Base
+UI, use `render`, for example `<Box render={<section />} />`. With Ark UI, use
+`asChild` on a part that supports it, for example
+`<Box asChild><section /></Box>`. Pass one element child. The rule permits the
+host element but checks its contents. It also checks native tags when `asChild`
+is false or the slot has multiple children.
 
 Native controls, tables, SVG, metadata, anchors, `strong`, and inline `code` are
 not default replacement targets. Component guidance also recommends List,

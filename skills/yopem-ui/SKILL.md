@@ -1,8 +1,8 @@
 ---
 name: yopem-ui
 description: >-
-  Build React interfaces with Yopem UI source-owned components, Base UI, and
-  StyleX. Use for component selection and composition, forms, dialogs, selection
+  Build React interfaces with Yopem UI source-owned components, Base UI or Ark
+  UI React, and StyleX. Use for component composition, forms, dialogs, selection
   controls, responsive layout, spacing, typography, headings, text, code blocks,
   themes, or component accessibility. Applies to projects with ui.json or
   imports from copied Yopem UI source.
@@ -12,10 +12,12 @@ description: >-
 
 ## Primitive provider
 
-Read `provider` in `ui.json`. A missing value selects `base-ui`. For Ark UI
-React, use `ark-ui`. Check the copied source before using a prop or callback.
-Base UI and Ark UI do not use the same part names or event signatures. The
-`render` examples below apply to Base UI. Do not pass `render` to Ark
+Read `provider` in the `ui.json` for the package that owns the copied source. A
+missing value selects `base-ui`. The `ark-ui` value selects Ark UI React. Check
+the copied source for part names, props, and callbacks. Do not import Base UI
+primitives into an Ark UI installation.
+
+The `render` examples below apply to Base UI. Do not pass `render` to Ark
 components. For Ark composition, pass `asChild` and one child element to a part
 that supports it:
 
@@ -52,10 +54,14 @@ Use installed source as the version-specific API reference. Read only the
 required component documentation:
 
 - [Documentation index](https://ui.yopem.com/llms.txt)
-- [Component index](https://ui.yopem.com/components.md)
-- [Button documentation](https://ui.yopem.com/components/button.md)
-- [Button API JSON](https://ui.yopem.com/r/docs/button.json)
-- [Registry inventory](https://ui.yopem.com/r/registry.json)
+- Base UI: [component index](https://ui.yopem.com/components.md),
+  [Button documentation](https://ui.yopem.com/components/button.md),
+  [Button API JSON](https://ui.yopem.com/r/docs/button.json),
+  [registry inventory](https://ui.yopem.com/r/registry.json).
+- Ark UI: [component index](https://ui.yopem.com/components/ark-ui.md),
+  [Button documentation](https://ui.yopem.com/components/ark-ui/button.md),
+  [Button API JSON](https://ui.yopem.com/r/ark-ui/docs/button.json),
+  [registry inventory](https://ui.yopem.com/r/ark-ui/registry.json).
 
 Replace `button` with the required item name. Install each component before
 importing it; init installs only base files. Import from the copied file, such
@@ -157,10 +163,10 @@ Give icon-only buttons an accessible name. Hide decorative icons from assistive
 technology. Set Lucide dimensions explicitly; Button does not size arbitrary
 SVGs.
 
-Button defaults to `type="button"` when `render` is omitted. Set the type
-explicitly when composing a rendered button. Use `type="submit"` for submission.
-`loading` shows a spinner, keeps the children, and disables native interaction.
-Retain meaningful action text.
+An uncomposed Button defaults to `type="button"`. Set the type on a composed
+native button. Use `type="submit"` for submission. `loading` shows a spinner,
+keeps the children, and disables native interaction. Retain meaningful action
+text.
 
 A rendered anchor does not support native button `disabled`. Prevent its
 navigation when disabled. Keep coarse-pointer targets at least 44px. Do not clip
@@ -169,10 +175,9 @@ the extended targets.
 ### Forms and validation
 
 Compose `Form`, `Field`, `FieldLabel`, a control, and optional description/error
-parts. Input already uses Base UI Input; do not wrap it in another
-`FieldControl`. Use `Fieldset` with `FieldsetLegend` for related controls. Keep
-individual labels. A standalone `Label` needs matching `htmlFor` and control
-`id` values.
+parts. Do not wrap Input in another `FieldControl`. Use `Fieldset` with
+`FieldsetLegend` for related controls. Keep individual labels. A standalone
+`Label` needs matching `htmlFor` and control `id` values.
 
 Input visual sizes are `sm`, `default`, and `lg`. Numeric `size` controls native
 input width. Use `rows` for Textarea height. `controlXstyle` targets the outer
@@ -233,6 +238,10 @@ files on the server.
 Controlled callbacks must update the supplied state. `default*` props set only
 initial state. Selection and popup `open` state are separate.
 
+These selection contracts apply to Base UI. For Ark UI, use the installed
+component's parts and callback detail objects. For example, Ark Checkbox passes
+one details object to `onCheckedChange`. Read its `checked` property.
+
 | Component        | State contract                                                                       |
 | ---------------- | ------------------------------------------------------------------------------------ |
 | Checkbox, Switch | Boolean `checked` and `onCheckedChange`; initial `defaultChecked`.                   |
@@ -255,13 +264,14 @@ callbacks.
 
 ### Dialog composition
 
-Compose triggers and close controls through `render`, not `asChild`. Do not nest
-buttons. `DialogPopup` includes its portal, backdrop, viewport, and default
-close button. Do not add a second portal or backdrop around it.
+Compose triggers and close controls with `render` for Base UI. Use `asChild`
+with one button child for Ark UI. Do not nest buttons. `DialogPopup` includes
+its portal, backdrop, viewport, and default close button. Do not add another
+portal or backdrop around it.
 
-Use `DialogPanel` for scrollable body content. Keep Base UI focus management,
-Escape handling, dismissal, and focus return. Give dialogs an accessible title
-and an appropriate description. `frameTitle` supplies a visual caption, not the
+Use `DialogPanel` for scrollable body content. Keep focus management, Escape
+handling, dismissal, and focus return. Give dialogs an accessible title and an
+appropriate description. `frameTitle` supplies a visual caption, not the
 accessible title. Dialog, AlertDialog, Sheet, Drawer, and Command popups accept
 it. AlertDialog shows its close button by default. It cancels, not confirms.
 Drawer hides its close button by default. Its frame, content, and footer share
@@ -312,15 +322,15 @@ uses that alias pattern: `DrawerContent` is not `DrawerPopup`.
 ## Build layouts with primitives
 
 All layout primitives accept native attributes, events, refs, `className`, and
-`xstyle`. Box and List support `render`; other layout primitives render fixed
-div elements. There are no `gap`, `direction`, `align`, `columns`, `as`, or
-`asChild` props. Choose the closest layout primitive first. Use StyleX through
-`xstyle` only for layout requirements that its defaults and supported
-composition cannot meet.
+`xstyle`. Compose Box and List with Base UI `render` or Ark UI `asChild`. Other
+layout primitives render fixed div elements. There are no `gap`, `direction`,
+`align`, `columns`, or `as` props. Choose the closest layout primitive first.
+Use StyleX through `xstyle` only for layout requirements that its defaults and
+supported composition cannot meet.
 
 | Primitive      | Default and purpose                                                                                                     |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Box            | Generic div. Use `render` for sections, landmarks, figures, or inline spans.                                            |
+| Box            | Generic div. Compose it with sections, landmarks, figures, or inline spans.                                             |
 | Flex           | Flex row; no gap or wrapping. Use for custom alignment and direction.                                                   |
 | Stack          | Flex column; children stretch; gap four spacing units.                                                                  |
 | VStack         | Flex column; children center across the column; gap four spacing units.                                                 |
@@ -339,9 +349,10 @@ not clip or automatically size children. Set child dimensions through their own
 attributes or styles when needed.
 
 Import List and ListItem from `@/components/ui/list`. List renders ul by
-default. Use `List render={<ol start={3} reversed />}` for ordered lists through
-Base UI `useRender`. Keep native `start` and `reversed` attributes on ol.
-ListItem renders li. Neither component has an `ordered` or `as` prop.
+default. Use `List render={<ol start={3} reversed />}` for ordered lists with
+Base UI. For Ark UI, use `List asChild` with one `ol` child. Put native `start`
+and `reversed` attributes on `ol`. ListItem renders li. Neither component has an
+`ordered` or `as` prop.
 
 Float placements combine `top`, `middle`, or `bottom` with `start`, `center`, or
 `end`, such as `bottom-start`. Start/end follow text direction. Float does not
@@ -441,14 +452,15 @@ export function ProjectsPage() {
 Typography uses Geist Sans for body text and headings, and Geist Mono for code.
 Load both fonts in the application; font tokens do not download fonts.
 
-These components accept native attributes, refs, `className`, and `xstyle`. Only
-Heading supports `render`. Do not invent `size`, `weight`, `level`, `as`, or
-`asChild` props. Heading size follows the rendered native heading level.
+These components accept native attributes, refs, `className`, and `xstyle`.
+Compose Heading with Base UI `render` or Ark UI `asChild`. Heading size follows
+its native heading level. Do not invent `size`, `weight`, `level`, or `as`
+props.
 
 | Component  | Semantics and defaults                                                                                                          |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | Text       | Fixed paragraph; `1rem`, line height `1.5`, weight 400, zero margin.                                                            |
-| Heading    | h2 by default; line height `1.25`, weight 400, zero margin. Use `render={<h1 />}` through h6.                                   |
+| Heading    | h2 by default; line height `1.25`, weight 400, zero margin. Compose it with h1 through h6.                                      |
 | Blockquote | Block quotation; italic, muted foreground, line height `1.65`, inline-start border. Native `cite` does not display attribution. |
 | Em         | Inline semantic stress with italic text; inherits font size, weight, and line height.                                           |
 | Strong     | Semantic strong; weight 600; inherits surrounding font family, size, line height, and color.                                    |
@@ -474,9 +486,10 @@ Keep block content inside Prose or layout primitives. Use Strong for semantic
 importance. Native inline `code` remains valid. Text inside Prose keeps its own
 typography defaults.
 
-Place Figcaption inside `Box render={<figure />}` with its associated content.
+Place Figcaption inside a figure with its associated content. Compose Box with
+`render={<figure />}` for Base UI or one `figure` child with Ark UI `asChild`.
 There is no Figure primitive. Strong and Figcaption accept native attributes,
-refs, `className`, and `xstyle`; neither supports `render`.
+refs, `className`, and `xstyle`. They do not support `render` or `asChild`.
 
 Highlight matches literal substrings without case sensitivity, including within
 supplied child elements. It does not split the query into terms or match across
