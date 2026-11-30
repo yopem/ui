@@ -20,6 +20,9 @@ for (const prefix of ["", "ark-ui/"]) {
             await preview.getByRole("button", { name: "Open settings" }).click()
             const dialog = page.getByRole("dialog")
             await expect(dialog).toBeVisible()
+            await expect(
+              dialog.getByRole("region", { name: "Workspace" }),
+            ).toBeVisible()
             await dialog
               .getByRole("button", { name: "Appearance", exact: true })
               .click()
@@ -38,7 +41,15 @@ for (const prefix of ["", "ark-ui/"]) {
               preview.getByRole("button", { name: "Open settings" }),
             ).toBeFocused()
           } else {
-            await expect(preview.getByRole("heading").first()).toBeVisible()
+            const workspace = preview.getByRole("region", { name: "Workspace" })
+            await expect(workspace.getByRole("heading").first()).toBeVisible()
+            const bounds = await workspace.boundingBox()
+            expect(bounds?.width).toBeGreaterThan(0)
+            expect(
+              await workspace.evaluate(
+                (element) => element.scrollWidth <= element.clientWidth + 1,
+              ),
+            ).toBe(true)
 
             const toggle = preview
               .getByRole("button", { name: /toggle sidebar/i })
