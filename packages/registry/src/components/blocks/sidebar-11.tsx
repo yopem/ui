@@ -1,6 +1,9 @@
 "use client"
 
-import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
+import {
+  sidebarLayoutStyles,
+  SidebarWorkspace,
+} from "@registry/components/blocks/sidebar-workspace"
 import { Text } from "@registry/components/ui/text"
 import {
   Collapsible,
@@ -24,6 +27,7 @@ import {
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
+import { ChevronRightIcon } from "lucide-react"
 import { useState } from "react"
 
 const styles = stylex.create({
@@ -117,7 +121,14 @@ function Files({
         return (
           <SidebarMenuItem key={folder}>
             <Collapsible defaultOpen={folder === "app"}>
-              <CollapsibleTrigger>{folder}</CollapsibleTrigger>
+              <CollapsibleTrigger xstyle={sidebarLayoutStyles.row}>
+                {folder}
+                <ChevronRightIcon
+                  aria-hidden="true"
+                  size={14}
+                  {...stylex.props(sidebarLayoutStyles.chevron)}
+                />
+              </CollapsibleTrigger>
               <CollapsiblePanel>
                 <Files
                   entries={children}
@@ -143,7 +154,7 @@ export function Sidebar11() {
         <SidebarHeader>
           <Text>Files</Text>
         </SidebarHeader>
-        <SidebarContent>
+        <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
           <SidebarGroup>
             <SidebarGroupLabel>Changes</SidebarGroupLabel>
             <Files

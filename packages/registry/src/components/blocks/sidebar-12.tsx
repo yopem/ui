@@ -1,6 +1,9 @@
 "use client"
 
-import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
+import {
+  sidebarLayoutStyles,
+  SidebarWorkspace,
+} from "@registry/components/blocks/sidebar-workspace"
 import { Calendar } from "@registry/components/ui/calendar"
 import { HStack } from "@registry/components/ui/hstack"
 import { Text } from "@registry/components/ui/text"
@@ -32,6 +35,7 @@ import {
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
+import { ChevronRightIcon } from "lucide-react"
 import { useRef, useState } from "react"
 
 const calendars = [
@@ -70,11 +74,18 @@ export function Sidebar12() {
           <Text>Calendar</Text>
           <Calendar mode="single" selected={date} onSelect={setDate} />
         </SidebarHeader>
-        <SidebarContent>
+        <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
           {calendars.map((calendar) => (
             <SidebarGroup key={calendar.name}>
               <Collapsible defaultOpen>
-                <CollapsibleTrigger>{calendar.name}</CollapsibleTrigger>
+                <CollapsibleTrigger xstyle={sidebarLayoutStyles.row}>
+                  {calendar.name}
+                  <ChevronRightIcon
+                    aria-hidden="true"
+                    size={14}
+                    {...stylex.props(sidebarLayoutStyles.chevron)}
+                  />
+                </CollapsibleTrigger>
                 <CollapsiblePanel>
                   <SidebarMenu>
                     {calendar.items.map((label) => (
@@ -93,7 +104,7 @@ export function Sidebar12() {
         </SidebarContent>
         <SidebarFooter>
           <Menu>
-            <MenuTrigger>Account</MenuTrigger>
+            <MenuTrigger xstyle={sidebarLayoutStyles.row}>Account</MenuTrigger>
             <MenuPopup portalProps={{ container: sidebarRef }}>
               <MenuRadioGroup value={selected}>
                 <MenuRadioItem

@@ -1,6 +1,9 @@
 "use client"
 
-import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
+import {
+  sidebarLayoutStyles,
+  SidebarWorkspace,
+} from "@registry/components/blocks/sidebar-workspace"
 import { HStack } from "@registry/components/ui/hstack"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
@@ -122,6 +125,7 @@ const messages = [
 
 const styles = stylex.create({
   frame: {
+    "--sidebar-width": "350px",
     position: "relative",
     blockSize: "100svh",
     minBlockSize: 0,
@@ -159,7 +163,7 @@ export function Sidebar09() {
             <SidebarHeader>
               <Text>Mail</Text>
             </SidebarHeader>
-            <SidebarContent>
+            <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
               <SidebarGroup>
                 <SidebarGroupLabel>Mail</SidebarGroupLabel>
                 <SidebarMenu>
@@ -189,7 +193,9 @@ export function Sidebar09() {
             </SidebarContent>
             <SidebarFooter>
               <Menu>
-                <MenuTrigger>Account</MenuTrigger>
+                <MenuTrigger xstyle={sidebarLayoutStyles.row}>
+                  Account
+                </MenuTrigger>
                 <MenuPopup portalProps={{ container: sidebarRef }}>
                   <MenuRadioGroup value={selected}>
                     <MenuRadioItem
@@ -213,7 +219,7 @@ export function Sidebar09() {
             <SidebarHeader>
               <Text>{selected}</Text>
             </SidebarHeader>
-            <SidebarContent>
+            <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
               <SidebarMenu>
                 {folderMessages.map((item) => (
                   <SidebarMenuItem key={item.subject}>

@@ -1,6 +1,9 @@
 "use client"
 
-import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
+import {
+  sidebarLayoutStyles,
+  SidebarWorkspace,
+} from "@registry/components/blocks/sidebar-workspace"
 import { Text } from "@registry/components/ui/text"
 import {
   Collapsible,
@@ -35,6 +38,7 @@ import {
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
+import { ChevronRightIcon } from "lucide-react"
 import { useRef, useId, useState } from "react"
 
 const sections = [
@@ -84,7 +88,7 @@ export function Sidebar08() {
         <SidebarHeader>
           <Text>Acme Inc.</Text>
         </SidebarHeader>
-        <SidebarContent>
+        <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
           {sections.map((section) => (
             <SidebarGroup key={section.title}>
               <SidebarMenu>
@@ -92,8 +96,16 @@ export function Sidebar08() {
                   <Collapsible
                     defaultOpen={section.title === sections[0]?.title}
                   >
-                    <CollapsibleTrigger aria-label={section.title}>
+                    <CollapsibleTrigger
+                      xstyle={sidebarLayoutStyles.row}
+                      aria-label={section.title}
+                    >
                       {section.title}
+                      <ChevronRightIcon
+                        aria-hidden="true"
+                        size={14}
+                        {...stylex.props(sidebarLayoutStyles.chevron)}
+                      />
                     </CollapsibleTrigger>
                     <CollapsiblePanel>
                       <SidebarMenuSub>
@@ -135,7 +147,7 @@ export function Sidebar08() {
         </SidebarContent>
         <SidebarFooter>
           <Menu>
-            <MenuTrigger>Account</MenuTrigger>
+            <MenuTrigger xstyle={sidebarLayoutStyles.row}>Account</MenuTrigger>
             <MenuPopup portalProps={{ container: sidebarRef }}>
               <MenuRadioGroup value={selected}>
                 <MenuRadioItem
