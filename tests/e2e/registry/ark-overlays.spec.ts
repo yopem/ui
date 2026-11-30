@@ -154,13 +154,22 @@ test("Ark tooltip describes its trigger on keyboard focus and closes on Escape",
   page,
 }) => {
   await openPreview(page, "ark-ui/tooltip")
-  const trigger = page.getByRole("button", { name: "Hover me" })
-  await trigger.focus()
-  await page.keyboard.press("Shift+Tab")
-  await expect(trigger).not.toBeFocused()
+
+  const preview = page.getByRole("group", {
+    name: "Helpful hint on hover live preview",
+  })
+
+  const trigger = preview.getByRole("button", { name: "Hover me" })
+  const tooltip = page.getByRole("tooltip")
+
+  await preview.scrollIntoViewIfNeeded()
+  await expect(trigger).toBeInViewport({ ratio: 1 })
+  await preview.focus()
+  await expect(preview).toBeFocused()
+  await expect(tooltip).toBeHidden()
+
   await page.keyboard.press("Tab")
   await expect(trigger).toBeFocused()
-  const tooltip = page.getByRole("tooltip")
   await expect(tooltip).toBeVisible()
   await expect(tooltip.locator('[data-slot="tooltip-arrow"]')).toBeVisible()
   await expect(trigger).toHaveAttribute("aria-describedby", /\S/)
