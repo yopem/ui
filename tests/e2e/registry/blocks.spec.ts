@@ -23,9 +23,15 @@ for (const prefix of ["", "ark-ui/"]) {
             await expect(
               dialog.getByRole("region", { name: "Workspace" }),
             ).toBeVisible()
-            await dialog
-              .getByRole("button", { name: "Appearance", exact: true })
-              .click()
+
+            if ((page.viewportSize()?.width ?? 0) < 800)
+              await dialog
+                .getByRole("combobox", { name: "Settings section" })
+                .selectOption("Appearance")
+            else
+              await dialog
+                .getByRole("button", { name: "Appearance", exact: true })
+                .click()
             await expect(
               dialog.getByRole("heading", { name: "Appearance" }),
             ).toBeVisible()
@@ -99,7 +105,13 @@ for (const prefix of ["", "ark-ui/"]) {
               await page.keyboard.press("Escape")
               await expect(panel).toBeHidden()
             } else {
+              const before = await workspace.boundingBox()
               await toggle.click()
+
+              if (number === 7 || number === 9)
+                await expect
+                  .poll(async () => (await workspace.boundingBox())?.width ?? 0)
+                  .toBeGreaterThan(before?.width ?? 0)
             }
           }
         } else {
