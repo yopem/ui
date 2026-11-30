@@ -538,6 +538,34 @@ test("copy block installation and source from the gallery", async ({
   }
 })
 
+test("resize auth previews without losing input", async ({ page }) => {
+  await openDocsPage(page, "/blocks?type=login")
+  const card = page.locator('section[aria-labelledby="block-login-01"]')
+  const frame = card.frameLocator("iframe")
+  const email = frame.getByLabel("Email", { exact: true })
+  await email.fill("reader@example.com")
+
+  for (const [label, width] of [
+    ["Mobile", 390],
+    ["Tablet", 768],
+    ["Desktop", 1024],
+  ] as const) {
+    const button = card.getByRole("button", { name: label, exact: true })
+    await button.click()
+    await expect(button).toHaveAttribute("aria-pressed", "true")
+
+    const actual = () =>
+      frame
+        .locator("html")
+        .evaluate((el) => el.ownerDocument.defaultView?.innerWidth ?? 0)
+
+    if (label === "Desktop")
+      await expect.poll(actual).toBeGreaterThanOrEqual(width)
+    else await expect.poll(actual).toBe(width)
+    await expect(email).toHaveValue("reader@example.com")
+  }
+})
+
 test("expand a gallery block to fullscreen", async ({ page }) => {
   await openDocsPage(page, "/blocks?type=signup")
   const card = page.locator('section[aria-labelledby="block-signup-02"]')
