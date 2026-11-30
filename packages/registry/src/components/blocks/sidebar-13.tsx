@@ -1,5 +1,7 @@
 "use client"
 
+import type { ReactNode } from "react"
+
 import {
   sidebarLayoutStyles,
   SidebarWorkspace,
@@ -29,6 +31,21 @@ import {
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
+import {
+  BellIcon,
+  CheckIcon,
+  FileTextIcon,
+  GlobeIcon,
+  HomeIcon,
+  KeyboardIcon,
+  LinkIcon,
+  LockIcon,
+  MenuIcon,
+  MessageCircleIcon,
+  PaintbrushIcon,
+  SettingsIcon,
+  VideoIcon,
+} from "lucide-react"
 import { useState } from "react"
 
 const groups = [
@@ -50,6 +67,23 @@ const groups = [
     ],
   },
 ]
+
+const navigationIcons = new Map<string, ReactNode>(
+  Object.entries({
+    Notifications: <BellIcon aria-hidden="true" size={16} />,
+    Navigation: <MenuIcon aria-hidden="true" size={16} />,
+    Home: <HomeIcon aria-hidden="true" size={16} />,
+    Appearance: <PaintbrushIcon aria-hidden="true" size={16} />,
+    "Messages & media": <MessageCircleIcon aria-hidden="true" size={16} />,
+    "Language & region": <GlobeIcon aria-hidden="true" size={16} />,
+    Accessibility: <KeyboardIcon aria-hidden="true" size={16} />,
+    "Mark as read": <CheckIcon aria-hidden="true" size={16} />,
+    "Audio & video": <VideoIcon aria-hidden="true" size={16} />,
+    "Connected accounts": <LinkIcon aria-hidden="true" size={16} />,
+    "Privacy & visibility": <LockIcon aria-hidden="true" size={16} />,
+    Advanced: <SettingsIcon aria-hidden="true" size={16} />,
+  }),
+)
 
 const styles = stylex.create({
   settingsNav: {
@@ -103,6 +137,9 @@ export function Sidebar13() {
                             isActive={label === selected}
                             onClick={() => setSelected(label)}
                           >
+                            {navigationIcons.get(label) ?? (
+                              <FileTextIcon aria-hidden="true" size={16} />
+                            )}
                             <SidebarMenuText>{label}</SidebarMenuText>
                           </SidebarMenuButton>
                         </SidebarMenuItem>
