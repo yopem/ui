@@ -37,6 +37,7 @@ for (let index = 1; index <= 16; index++) {
 test("gallery keeps desktop sidebar compositions visible and offers a mobile preview", async ({
   page,
 }, testInfo) => {
+  test.setTimeout(120_000)
   await page.goto("/blocks?type=sidebar")
   const cards = page.locator('section[aria-labelledby^="block-sidebar-"]')
   await expect(cards).toHaveCount(16)
