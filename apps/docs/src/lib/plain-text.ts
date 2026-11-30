@@ -1,7 +1,7 @@
 import type { getDocumentation } from "@/catalog/docs.functions"
 import type { ComponentProvider } from "@/catalog/provider"
 
-import { componentPath, initCommand } from "@/catalog/provider"
+import { arkCatalogPath, componentPath, initCommand } from "@/catalog/provider"
 import {
   convertPackageManagerCommand,
   packageManagers,
@@ -10,16 +10,12 @@ import {
 const cacheControl = "public, max-age=3600"
 
 function cliRunners(provider: ComponentProvider) {
-  const commands = packageManagers.map(
-    (manager) =>
-      `\`\`\`sh\n${convertPackageManagerCommand(initCommand(provider), manager)}\n\`\`\``,
-  )
-
-  return `Yopem UI supports Bun, npm, pnpm, and Yarn 2 or later.
-Select a command for your package manager:
-
-${commands.join("\n\n")}
-`
+  return packageManagers
+    .map(
+      (manager) =>
+        `\`\`\`sh\n${convertPackageManagerCommand(initCommand(provider), manager)}\n\`\`\``,
+    )
+    .join("\n\n")
 }
 
 export function createLlms(
@@ -44,7 +40,7 @@ export function createLlms(
   const arkLinks = catalog
     .map(
       (item) =>
-        `- [${item.title}](${url(`/components/ark-ui/${item.slug}.md`)})`,
+        `- [${item.title}](${url(componentPath(`/components/${item.slug}.md`, "ark-ui"))})`,
     )
     .join("\n")
 
@@ -59,19 +55,24 @@ Supported frameworks are Vite React, client TanStack Router, TanStack Start, Rea
 React Router supports client mode and framework mode, not React Router RSC mode.
 Next.js Pages Router is not supported. Next.js App Router requires Node 24 or later and webpack.
 
+Yopem UI supports Bun, npm, pnpm, and Yarn 2 or later.
+Select a command for your provider and package manager.
+Add \`--dry-run\` to preview setup.
+
+### Base UI (default)
+
 ${cliRunners("base-ui")}
 
-Preview setup with \`bunx --bun @yopem-ui/cli init --dry-run\`.
-Run \`bunx --bun @yopem-ui/cli init\` to install tokens, reset CSS, StyleX helpers, dependencies, and the Oxlint plugin.
+### Ark UI React
+
+${cliRunners("ark-ui")}
+
+Init installs tokens, reset CSS, StyleX helpers, dependencies, and the Oxlint plugin.
 Init configures aliases, build plugins, and root styles. Conflicting configuration stops init.
-To select Ark UI, use this command:
 
-\`\`\`sh
-${initCommand("ark-ui")}
-\`\`\`
-
-Choose a component from the [catalog](${url("/components")}). Each component page includes its install command and usage examples.
-For example, \`bunx --bun @yopem-ui/cli add button\` installs Button source and required dependencies.
+Choose a component from the [Base UI catalog](${url("/components")}) or the [Ark UI catalog](${url(arkCatalogPath)}).
+Use the install command and examples for your provider.
+Both providers use the same consumer import paths, such as \`@/components/ui/button\`.
 
 ## CLI updates and safety
 
@@ -82,9 +83,13 @@ Init and add keep local source changes; update reports modified files as conflic
 Save local changes before using \`--force\` with add or update. Force can remove your changes.
 Dry runs check and preview changes. They do not write files or run package-manager commands.
 The \`ui.json\` manifest tracks installed files, hashes, registry URLs, and item versions.
+Init saves the provider in \`ui.json\`. If the provider is not set, the CLI uses Base UI.
+Later init, add, and update commands use the saved provider.
+The CLI rejects a provider change while the manifest tracks installed files.
 The CLI uses the project's package manager and keeps existing dependency specifications when they are compatible.
 
 Use \`--registry <URL>\` to select another registry for one command.
+Give the CLI the registry root. For Ark UI requests, the CLI appends \`/ark-ui\` to that root.
 Registry URLs require HTTPS, except local HTTP. Do not include credentials, query strings, or fragments.
 The CLI rejects redirects.
 
@@ -124,14 +129,16 @@ Input and Textarea use \`controlXstyle\` for wrappers and \`xstyle\` for native 
 Use \`stylex.props\` on native or framework elements. Use \`className\` for external CSS integration.
 Do not add utility classes, Tailwind, cva, inline style props, or styling aliases.
 
-Use Box for generic containers and its render prop for semantic tags.
+Use Box for generic containers. Use Base UI \`render\` or Ark UI \`asChild\` for semantic tags.
+For an Ark part that supports \`asChild\`, pass one child element. Forward the part's props and ref to the host.
+Use the installed provider's part names and callbacks. Do not pass Base UI \`render\` props to Ark components.
 Choose Flex, Stack, HStack, VStack, Grid, Center, Container, AbsoluteCenter, Bleed, Float, or Wrap for layout.
 Use Heading, Text, Blockquote, Em, Mark, Highlight, and Prose for text content.
 Use Pre for generic preformatted text with native pre attributes and refs.
 Use Codeblock for source code. Compose its header, actions, content, lines, and footer.
 Use useHighlightedCode from the Hooks catalog to highlight source text.
 Keep framework links for application navigation. Native anchors remain valid for navigation and downloads.
-Use existing form and overlay components. Preserve Base UI keyboard behavior, focus management, accessible names, and reduced motion.
+Use existing form and overlay components. Preserve keyboard behavior, focus management, accessible names, and reduced motion.
 
 ## Themes and lint rules
 
@@ -179,7 +186,7 @@ ${componentLinks}
 
 ## Ark UI components
 
-- [Ark UI catalog](${url("/components/ark-ui.md")})
+- [Ark UI catalog](${url(`${arkCatalogPath}.md`)})
 ${arkLinks}
 
 ## Machine-readable resources
@@ -246,7 +253,7 @@ export function createComponentText(
         ? `\n\n\`\`\`tsx\n${data.usage.trim()}\n\`\`\``
         : ""
 
-  return `# ${title}${ark ? " · Ark UI" : ""}\n\n${data.description}\n\n## Installation\n\n${cliRunners(data.provider)}\nAdd the component in the same project.\n\n\`\`\`sh\n${install}\n\`\`\`\n${resources}\n\n## Preview\n\n${preview}\n\n## Usage\n\n${data.notes.join("\n\n")}${usage}\n\n${examplesSection}## API reference\n\n${api}\n`
+  return `# ${title}${ark ? " · Ark UI" : ""}\n\n${data.description}\n\n## Installation\n\nYopem UI supports Bun, npm, pnpm, and Yarn 2 or later.\nSelect a command for your package manager:\n\n${cliRunners(data.provider)}\n\nAdd the component in the same project.\n\n\`\`\`sh\n${install}\n\`\`\`\n${resources}\n\n## Preview\n\n${preview}\n\n## Usage\n\n${data.notes.join("\n\n")}${usage}\n\n${examplesSection}## API reference\n\n${api}\n`
 }
 
 export function createGuideText(page: { content: string; title: string }) {

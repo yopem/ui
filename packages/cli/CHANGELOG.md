@@ -1,5 +1,61 @@
 # @yopem-ui/cli
 
+## 0.7.0
+
+### Minor Changes
+
+- [`57dadc7`](https://github.com/yopem/ui/commit/57dadc7caa348fbb4cb74fefbf761bc656c98427)
+  Thanks [@karyanayandi](https://github.com/karyanayandi)! - Add Ark UI as an
+  optional component provider. Use `yopem-ui init --provider ark-ui` to select
+  it. Base UI remains the default for projects without a saved provider.
+
+  - The CLI saves the provider as `base-ui` or `ark-ui` in `ui.json`. Later
+    `init`, `add`, and `update` commands use the saved provider.
+  - The programmatic CLI accepts a `provider` option. `InstallOptions` defines
+    this option, and `InitOptions` inherits it.
+  - `add` and `update` use the selected provider for registry items and their
+    dependencies. Pass the same registry root for both providers. The CLI adds
+    `/ark-ui` to that root for Ark UI requests, after the version if present.
+  - `init` uses the selected provider in generated agent guidance and
+    copied-component lint settings. The CLI rejects provider changes while
+    `ui.json` tracks installed files.
+
+- [#232](https://github.com/yopem/ui/pull/232)
+  [`5a7a0df`](https://github.com/yopem/ui/commit/5a7a0df948ea4b08928303bdd806faf64acd9855)
+  Thanks [@karyanayandi](https://github.com/karyanayandi)! - feat(cli): select
+  the primitive provider
+
+  Read the provider from setup flags and ui.json. Use the same provider for
+  dependencies and updates. Reject changes to tracked installs.
+
+- [#232](https://github.com/yopem/ui/pull/232)
+  [`5f00b6c`](https://github.com/yopem/ui/commit/5f00b6cc728163b5594cf4734b88970de8cf9451)
+  Thanks [@karyanayandi](https://github.com/karyanayandi)! - feat(sidebar):
+  allow a custom inset landmark
+
+### Patch Changes
+
+- [#232](https://github.com/yopem/ui/pull/232)
+  [`7835db8`](https://github.com/yopem/ui/commit/7835db81cc578e02546903542bc3ab8ec382d589)
+  Thanks [@karyanayandi](https://github.com/karyanayandi)! - fix(cli): keep
+  provider lint sources
+
+  Keep both registry provider paths when init configures a custom UI path.
+
+- [#232](https://github.com/yopem/ui/pull/232)
+  [`e8b04d7`](https://github.com/yopem/ui/commit/e8b04d7a49a18f7e2c61eb76d04bd5f651ddaa26)
+  Thanks [@karyanayandi](https://github.com/karyanayandi)! - fix(cli): use
+  provider Sidebar guidance
+
+  Show the SidebarInset composition prop for the installed provider.
+
+- [#232](https://github.com/yopem/ui/pull/232)
+  [`8e30446`](https://github.com/yopem/ui/commit/8e3044658b48ea236c6b7076832f6d20d985ed59)
+  Thanks [@karyanayandi](https://github.com/karyanayandi)! - fix(cli): match
+  host examples to provider
+
+  Show asChild for Ark semantic hosts and render for Base UI hosts.
+
 ## 0.6.1
 
 ### Patch Changes

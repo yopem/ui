@@ -1,5 +1,34 @@
 # @yopem-ui/oxlint-plugin
 
+## 0.3.0
+
+### Minor Changes
+
+- [`038d49a`](https://github.com/yopem/ui/commit/038d49a098129bd689aae08d230ba77c3f3bcdf5)
+  Thanks [@karyanayandi](https://github.com/karyanayandi)! - feat(oxlint): check
+  theme control styles
+
+  Apply the default styling rules to both theme controls. Test named imports and
+  namespace imports.
+
+- [#232](https://github.com/yopem/ui/pull/232)
+  [`623451b`](https://github.com/yopem/ui/commit/623451bfe8034fbf25d7b5c0e31b74115145b9e4)
+  Thanks [@karyanayandi](https://github.com/karyanayandi)! - feat(oxlint):
+  recognize Ark UI components
+
+  Apply component policies to Ark registry imports. Test provider paths and keep
+  unrelated imports outside the rules.
+
+### Patch Changes
+
+- [#232](https://github.com/yopem/ui/pull/232)
+  [`fe8168f`](https://github.com/yopem/ui/commit/fe8168f0741d795071c0a9542b1603f2ad0e008b)
+  Thanks [@karyanayandi](https://github.com/karyanayandi)! - fix(oxlint): handle
+  Ark child composition
+
+  Check JSX composition without treating unrelated child elements as provider
+  components.
+
 ## 0.2.1
 
 ### Patch Changes
