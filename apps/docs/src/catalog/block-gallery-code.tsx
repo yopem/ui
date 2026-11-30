@@ -2,7 +2,15 @@ import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import { Wrap } from "@registry/components/ui/wrap"
 import { Button } from "@registry/providers/base-ui/components/ui/button"
-import { Await } from "@tanstack/react-router"
+import { tokens } from "@registry/styles/tokens.stylex"
+import * as stylex from "@stylexjs/stylex"
+import { Await, Link } from "@tanstack/react-router"
+import {
+  CodeIcon,
+  MaximizeIcon,
+  ExternalLinkIcon,
+  BookOpenIcon,
+} from "lucide-react"
 import { useState } from "react"
 import { z } from "zod"
 
@@ -51,6 +59,16 @@ function SourceFiles({ url }: { url: string }) {
   )
 }
 
+const styles = stylex.create({
+  toolbar: {
+    gap: "0.5rem",
+    alignItems: "center",
+    paddingBlock: "0.5rem",
+    borderBlockStart: `1px solid ${tokens["--border"]}`,
+  },
+  icon: { inlineSize: "1rem", blockSize: "1rem" },
+})
+
 export function BlockGalleryCode({ name }: { name: string }) {
   const [open, setOpen] = useState(false)
   const [ark, setArk] = useState(false)
@@ -63,22 +81,79 @@ export function BlockGalleryCode({ name }: { name: string }) {
         title="install command"
         language="sh"
       />
-      <details onToggle={(event) => setOpen(event.currentTarget.open)}>
-        <summary>View block code</summary>
-        {open && (
-          <Stack>
-            <Wrap>
-              <Button aria-pressed={!ark} onClick={() => setArk(false)}>
-                Base UI
-              </Button>
-              <Button aria-pressed={ark} onClick={() => setArk(true)}>
-                Ark UI
-              </Button>
-            </Wrap>
-            <SourceFiles key={url} url={url} />
-          </Stack>
-        )}
-      </details>
+      <Wrap aria-label="Block actions" xstyle={styles.toolbar}>
+        <Button
+          size="sm"
+          variant="outline"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          <CodeIcon aria-hidden="true" {...stylex.props(styles.icon)} />
+          View block code
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={async (event) => {
+            const frame = event.currentTarget
+              .closest("section")
+              ?.querySelector("iframe")
+
+            try {
+              if (!frame?.requestFullscreen)
+                throw new Error("Fullscreen unavailable")
+              await frame.requestFullscreen()
+            } catch {
+              window.location.assign(`/blocks/${name}`)
+            }
+          }}
+        >
+          <MaximizeIcon aria-hidden="true" {...stylex.props(styles.icon)} />
+          Fullscreen
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          render={
+            <Link
+              to="/blocks/$name"
+              params={{ name }}
+              aria-label={`Open ${name} preview`}
+            />
+          }
+        >
+          <ExternalLinkIcon aria-hidden="true" {...stylex.props(styles.icon)} />
+          Open preview
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          render={<Link to="/components/$name" params={{ name }} />}
+        >
+          <BookOpenIcon aria-hidden="true" {...stylex.props(styles.icon)} />
+          Base UI docs
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          render={<Link to="/components/ark-ui/$name" params={{ name }} />}
+        >
+          Ark UI docs
+        </Button>
+      </Wrap>
+      {open && (
+        <Stack>
+          <Wrap>
+            <Button aria-pressed={!ark} onClick={() => setArk(false)}>
+              Base UI
+            </Button>
+            <Button aria-pressed={ark} onClick={() => setArk(true)}>
+              Ark UI
+            </Button>
+          </Wrap>
+          <SourceFiles key={url} url={url} />
+        </Stack>
+      )}
     </Stack>
   )
 }

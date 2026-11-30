@@ -1,7 +1,6 @@
 import { Container } from "@registry/components/ui/container"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
-import { Wrap } from "@registry/components/ui/wrap"
 import { blockItems } from "@registry/items/blocks"
 import { Box } from "@registry/providers/base-ui/components/ui/box"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
@@ -13,7 +12,7 @@ import {
 } from "@registry/providers/base-ui/components/ui/tabs"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { createFileRoute, Link } from "@tanstack/react-router"
+import { createFileRoute } from "@tanstack/react-router"
 import { z } from "zod"
 
 import { BlockGalleryCode } from "@/catalog/block-gallery-code"
@@ -48,7 +47,6 @@ const styles = stylex.create({
     borderRadius: tokens["--radius"],
     backgroundColor: tokens["--background"],
   },
-  links: { gap: "1rem" },
 })
 
 function BlocksPage() {
@@ -107,20 +105,6 @@ function BlocksPage() {
                               />
                             )}
                             <BlockGalleryCode name={name} />
-                            <Wrap xstyle={styles.links}>
-                              <Link to="/blocks/$name" params={{ name }}>
-                                Open {name} preview
-                              </Link>
-                              <Link to="/components/$name" params={{ name }}>
-                                Source and installation
-                              </Link>
-                              <Link
-                                to="/components/ark-ui/$name"
-                                params={{ name }}
-                              >
-                                Ark UI source
-                              </Link>
-                            </Wrap>
                           </Stack>
                         </Box>
                       ))}
