@@ -35,13 +35,33 @@ export const sidebarLayoutStyles = stylex.create({
 })
 
 const styles = stylex.create({
+  identity: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: "0.625rem",
+    padding: "0.5rem",
+    overflow: "hidden",
+  },
+  badge: {
+    flexShrink: 0,
+    inlineSize: "2rem",
+    blockSize: "2rem",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: tokens["--sidebar-primary"],
+    color: tokens["--sidebar-primary-foreground"],
+    borderRadius: tokens["--radius-sm"],
+  },
+  identityText: { gap: 0, whiteSpace: "nowrap" },
+  brandName: { fontSize: "0.875rem", fontWeight: 600 },
+  brandDetail: { fontSize: "0.75rem", color: tokens["--muted-foreground"] },
   workspace: {
     display: "flex",
     flexDirection: "column",
     flex: "1 1 0",
     minInlineSize: 0,
     minBlockSize: 0,
-    overflow: "auto",
+    overflow: "hidden",
     gap: 0,
     backgroundColor: tokens["--background"],
   },
@@ -69,7 +89,7 @@ const styles = stylex.create({
     fontSize: "0.875rem",
   },
   actions: { marginInlineStart: "auto" },
-  content: { padding: "1rem", flexGrow: 1 },
+  content: { minBlockSize: 0, overflowY: "auto", padding: "1rem", flexGrow: 1 },
   panels: {
     display: "grid",
     gridTemplateColumns: {
@@ -140,6 +160,7 @@ export function SidebarWorkspace({
         {actions && <Stack xstyle={styles.actions}>{actions}</Stack>}
       </Stack>
       <Stack
+        tabIndex={0}
         xstyle={[styles.content, layout === "document" && styles.document]}
       >
         {children ?? (
@@ -174,5 +195,27 @@ export function SidebarWorkspace({
         )}
       </Stack>
     </section>
+  )
+}
+
+export function SidebarIdentity({
+  icon,
+  name,
+  detail,
+}: {
+  icon: ReactNode
+  name: string
+  detail: string
+}) {
+  return (
+    <Stack xstyle={styles.identity}>
+      <Stack aria-hidden="true" xstyle={styles.badge}>
+        {icon}
+      </Stack>
+      <Stack xstyle={styles.identityText}>
+        <Text xstyle={styles.brandName}>{name}</Text>
+        <Text xstyle={styles.brandDetail}>{detail}</Text>
+      </Stack>
+    </Stack>
   )
 }
