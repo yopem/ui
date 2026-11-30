@@ -18,7 +18,12 @@ for (const prefix of ["", "ark-ui/"]) {
         if (group === "sidebar") {
           if (number === 13) {
             await preview.getByRole("button", { name: "Open settings" }).click()
-            const dialog = page.getByRole("dialog")
+
+            const dialog = page.getByRole("dialog", {
+              name: "Settings",
+              exact: true,
+            })
+
             await expect(dialog).toBeVisible()
             await expect(
               dialog.getByRole("region", { name: "Workspace" }),
@@ -99,6 +104,17 @@ for (const prefix of ["", "ark-ui/"]) {
                 .getByRole("button", { name: "route.ts", exact: true })
                 .click()
             } else if (number === 12) {
+              const header = panel
+                .locator('[data-slot="sidebar-header"]')
+                .filter({ has: page.getByRole("grid") })
+                .first()
+
+              expect(
+                await header.evaluate(
+                  (el) => el.scrollWidth <= el.clientWidth + 1,
+                ),
+              ).toBe(true)
+
               const personal = panel.getByRole("checkbox", {
                 name: "Personal",
                 exact: true,
@@ -130,11 +146,19 @@ for (const prefix of ["", "ark-ui/"]) {
 
           if (
             number === 1 ||
+            number === 2 ||
             number === 4 ||
             number === 5 ||
             (group === "login" && number === 3)
           ) {
-            const providers = number === 1 ? ["Google"] : ["Apple", "Google"]
+            const providers =
+              number === 2
+                ? ["GitHub"]
+                : number === 1
+                  ? ["Google"]
+                  : number === 4
+                    ? ["Apple", "Google", "Facebook"]
+                    : ["Apple", "Google"]
 
             for (const provider of providers) {
               const button = preview.getByRole("button", {
@@ -146,6 +170,22 @@ for (const prefix of ["", "ark-ui/"]) {
                 button.locator('svg[aria-hidden="true"]'),
               ).toBeVisible()
             }
+          }
+
+          if (number === 4) {
+            const buttons = preview.getByRole("button", {
+              name: /^Continue with /,
+            })
+
+            const tops = await buttons.evaluateAll((nodes) =>
+              nodes.map((node) => Math.round(node.getBoundingClientRect().top)),
+            )
+
+            expect(new Set(tops).size).toBe(1)
+            const card = preview.locator('[data-slot="card"]')
+            expect(
+              await card.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+            ).toBe(true)
           }
 
           await expect(preview.locator('input[type="password"]')).toHaveCount(

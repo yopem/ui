@@ -500,3 +500,18 @@ test("copy block installation and source from the gallery", async ({
     }
   }
 })
+
+test("expand a gallery block to fullscreen", async ({ page }) => {
+  await openDocsPage(page, "/blocks?type=signup")
+  const card = page.locator('section[aria-labelledby="block-signup-02"]')
+  await card.getByRole("button", { name: "Fullscreen", exact: true }).click()
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.fullscreenElement?.getAttribute("title")),
+    )
+    .toBe("signup-02 preview")
+  await page.evaluate(() => document.exitFullscreen())
+  await expect(
+    card.getByRole("button", { name: "Fullscreen", exact: true }),
+  ).toBeVisible()
+})
