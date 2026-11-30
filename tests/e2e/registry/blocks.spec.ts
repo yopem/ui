@@ -18,17 +18,72 @@ for (const prefix of ["", "ark-ui/"]) {
         if (group === "sidebar") {
           if (number === 13) {
             await preview.getByRole("button", { name: "Open settings" }).click()
-            await expect(page.getByRole("dialog")).toBeVisible()
+            const dialog = page.getByRole("dialog")
+            await expect(dialog).toBeVisible()
+            await dialog
+              .getByRole("button", { name: "Appearance", exact: true })
+              .click()
+            await expect(
+              dialog.getByRole("heading", { name: "Appearance" }),
+            ).toBeVisible()
+            expect(
+              (
+                await new AxeBuilder({ page })
+                  .include('[role="dialog"]')
+                  .analyze()
+              ).violations,
+            ).toEqual([])
             await page.keyboard.press("Escape")
             await expect(
               preview.getByRole("button", { name: "Open settings" }),
             ).toBeFocused()
           } else {
             await expect(preview.getByRole("heading").first()).toBeVisible()
-            await preview
+
+            const toggle = preview
               .getByRole("button", { name: /toggle sidebar/i })
               .first()
-              .click()
+
+            const mobile = (page.viewportSize()?.width ?? 0) < 800
+
+            if (mobile) await toggle.click()
+            const panel = mobile ? page.getByRole("dialog") : preview
+
+            if (number === 6) {
+              await panel
+                .getByRole("button", { name: "Getting Started", exact: true })
+                .click()
+              await page
+                .getByRole("menuitemradio", { name: "Project Structure" })
+                .click()
+            } else if (number === 11) {
+              await panel
+                .getByRole("button", { name: "api", exact: true })
+                .click()
+              await panel
+                .getByRole("button", { name: "hello", exact: true })
+                .click()
+              await panel
+                .getByRole("button", { name: "route.ts", exact: true })
+                .click()
+            } else if (number === 12) {
+              const personal = panel.getByRole("checkbox", {
+                name: "Personal",
+                exact: true,
+              })
+
+              await expect(personal).toBeChecked()
+              await personal.press("Space")
+              await expect(personal).not.toBeChecked()
+            }
+
+            if (mobile) {
+              await expect(panel).toBeVisible()
+              await page.keyboard.press("Escape")
+              await expect(panel).toBeHidden()
+            } else {
+              await toggle.click()
+            }
           }
         } else {
           const email = preview.getByLabel("Email", { exact: true })
