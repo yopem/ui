@@ -3,18 +3,24 @@ name: yopem-ui-cli
 description: >-
   Install, add, and update Yopem UI source with @yopem-ui/cli using Bun, npm,
   pnpm, or Yarn 2 and later. Use when initializing StyleX in supported React
-  projects, configuring shared UI workspaces, selecting AGENTS.md or DESIGN.md
-  guidance, previewing changes, resolving registry or ui.json conflicts, or
-  protecting local component edits during updates.
+  projects, selecting Base UI or Ark UI React, configuring shared UI workspaces,
+  selecting AGENTS.md or DESIGN.md guidance, previewing changes, resolving
+  registry or ui.json conflicts, or protecting local component edits.
 ---
 
 # Yopem UI CLI
 
 ## Primitive provider
 
-Read `provider` in `ui.json`. A missing value selects `base-ui`. For Ark UI
-React, use `ark-ui`. Check the copied source before using a prop or callback.
-Base UI and Ark UI do not use the same part names or event signatures.
+Read `provider` in the `ui.json` for the package that owns the copied source. A
+missing value selects `base-ui`. Select `ark-ui` during init to use Ark UI
+React. Later init, add, and update commands use the saved provider. Do not pass
+`--provider` to add or update.
+
+The CLI rejects provider changes while `ui.json` tracks installed files. Do not
+edit the manifest to bypass this check. For component examples, use the
+[Base UI catalog](https://ui.yopem.com/components.md) or the
+[Ark UI catalog](https://ui.yopem.com/components/ark-ui.md).
 
 ## Inspect before running commands
 
@@ -108,6 +114,20 @@ yarn dlx @yopem-ui/cli init --framework tanstack-start --dry-run
 
 Valid values are `vite`, `tanstack-router`, `tanstack-start`, `react-router`,
 `next`, and `astro`. The selected framework must exist in the project.
+
+### Select Ark UI React
+
+For a new Ark UI installation, select the command for your package manager:
+
+```sh
+bunx --bun @yopem-ui/cli init --provider ark-ui
+npx @yopem-ui/cli init --provider ark-ui
+pnpm dlx @yopem-ui/cli init --provider ark-ui
+yarn dlx @yopem-ui/cli init --provider ark-ui
+```
+
+Add `--dry-run` to preview the same setup. Use the usual add and update commands
+after init. Ark UI uses the same consumer import paths as Base UI.
 
 ### Optional agent guidance
 
@@ -281,8 +301,11 @@ not assume existing app-local components move into the shared package.
 
 ## Handle registries and manifests
 
-The default registry is `https://ui.yopem.com/r`. Select another trusted
-registry for one command:
+The default registry root is `https://ui.yopem.com/r`. Pass the root for either
+provider. The CLI appends `/ark-ui` to that root for Ark UI requests. If the
+root includes a version, `/ark-ui` goes after the version.
+
+Select another trusted registry for one command:
 
 ```sh
 bunx --bun @yopem-ui/cli add button --registry https://example.com/r --dry-run
@@ -308,7 +331,7 @@ legacy version-1 manifests.
 - Use standalone `--help` or `--version`; do not use `init --help`.
 - Put flags after the command. Separate flag names and values with spaces.
 - Do not use bulk item names, item URLs, unknown flags, or duplicate flags.
-- Use `--framework`, `--ui`, and `--guidance` only with init.
+- Use `--framework`, `--provider`, `--ui`, and `--guidance` only with init.
 - Use `--force` only with add or update, after approval.
 - Fix conflicting package-manager declarations or lockfiles before retrying.
 - Resolve incompatible aliases and dynamic build configuration explicitly.
