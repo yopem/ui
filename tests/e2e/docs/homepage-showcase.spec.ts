@@ -383,3 +383,19 @@ test("chart homepage uses one compact preview", async ({ page }, testInfo) => {
     scale: "css",
   })
 })
+
+test("a block opens from its homepage card without mounting every layout", async ({
+  page,
+}) => {
+  await openDocsPage(page, "/")
+  const card = showcase(page, "login-01")
+  await card.scrollIntoViewIfNeeded()
+  const open = card.getByRole("button", { name: "Open Login 01" })
+  await open.focus()
+  await open.press("Enter")
+  const dialog = page.getByRole("dialog", { name: "Login 01" })
+  await dialog.getByLabel("Email", { exact: true }).fill("reader@example.com")
+  await page.keyboard.press("Escape")
+  await expect(dialog).toBeHidden()
+  await expect(open).toBeFocused()
+})
