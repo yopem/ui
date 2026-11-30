@@ -52,6 +52,15 @@ const styles = stylex.create({
     overflow: "hidden",
     backgroundColor: tokens["--background"],
   },
+  calendar: {
+    "--cell-size": {
+      default: "min(2.25rem,calc((100cqi - 1rem) / 7))",
+      "@media (min-width: 640px)": "min(2.25rem,calc((100cqi - 1rem) / 7))",
+    },
+    maxInlineSize: "100%",
+    alignSelf: "center",
+  },
+  calendarHeader: { containerType: "inline-size" },
   panel: {
     "@media (min-width: 800px)": { position: "absolute", blockSize: "auto" },
   },
@@ -70,9 +79,10 @@ export function Sidebar12() {
   return (
     <SidebarProvider xstyle={styles.frame}>
       <Sidebar ref={sidebarRef} xstyle={styles.panel}>
-        <SidebarHeader>
+        <SidebarHeader xstyle={styles.calendarHeader}>
           <Text>Calendar</Text>
           <Calendar
+            xstyle={styles.calendar}
             mode="single"
             defaultMonth={date}
             selected={date}
