@@ -1,5 +1,6 @@
 "use client"
 
+import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
 import { HStack } from "@registry/components/ui/hstack"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
@@ -122,7 +123,9 @@ const messages = [
 const styles = stylex.create({
   frame: {
     position: "relative",
-    minBlockSize: "32rem",
+    blockSize: "100svh",
+    minBlockSize: 0,
+    overflow: "hidden",
     backgroundColor: tokens["--background"],
   },
   panel: {
@@ -131,10 +134,10 @@ const styles = stylex.create({
   row: { alignItems: "stretch", gap: 0, overflow: "hidden", blockSize: "100%" },
   rail: { inlineSize: "3.5rem", flexShrink: 0 },
   messages: { minInlineSize: 0, flex: 1 },
-  body: {
-    minInlineSize: 0,
-    flexGrow: 1,
-    padding: `calc(${tokens["--spacing"]} * 4)`,
+  pageTitle: {
+    fontSize: "0.875rem",
+    fontWeight: 500,
+    overflowWrap: "anywhere",
   },
 })
 
@@ -228,9 +231,12 @@ export function Sidebar09() {
         </HStack>
         <SidebarRail />
       </Sidebar>
-      <Stack xstyle={styles.body}>
-        <SidebarTrigger />
-        <Heading>{selected}</Heading>
+      <SidebarWorkspace
+        title={<Heading xstyle={styles.pageTitle}>{selected}</Heading>}
+        trigger={<SidebarTrigger />}
+        trail="All Inboxes"
+        layout="feed"
+      >
         {message && (
           <Stack>
             <Text>
@@ -240,7 +246,7 @@ export function Sidebar09() {
             <Text>{message.teaser}</Text>
           </Stack>
         )}
-      </Stack>
+      </SidebarWorkspace>
     </SidebarProvider>
   )
 }

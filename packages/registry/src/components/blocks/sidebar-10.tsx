@@ -1,6 +1,6 @@
 "use client"
 
-import { Stack } from "@registry/components/ui/stack"
+import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
 import { Text } from "@registry/components/ui/text"
 import {
   Collapsible,
@@ -100,21 +100,23 @@ const groups = [
 const styles = stylex.create({
   frame: {
     position: "relative",
-    minBlockSize: "32rem",
+    blockSize: "100svh",
+    minBlockSize: 0,
+    overflow: "hidden",
     backgroundColor: tokens["--background"],
   },
   panel: {
     "@media (min-width: 800px)": { position: "absolute", blockSize: "auto" },
   },
-  body: {
-    minInlineSize: 0,
-    flexGrow: 1,
-    padding: `calc(${tokens["--spacing"]} * 4)`,
+  pageTitle: {
+    fontSize: "0.875rem",
+    fontWeight: 500,
+    overflowWrap: "anywhere",
   },
 })
 
 export function Sidebar10() {
-  const [selected, setSelected] = useState("Home")
+  const [selected, setSelected] = useState("Project Management & Task Tracking")
 
   return (
     <SidebarProvider xstyle={styles.frame}>
@@ -174,42 +176,45 @@ export function Sidebar10() {
         </SidebarContent>
         <SidebarRail />
       </Sidebar>
-      <Stack xstyle={styles.body}>
-        <SidebarTrigger />
-        <Popover>
-          <PopoverTrigger>Page actions</PopoverTrigger>
-          <PopoverPopup>
-            <Sidebar collapsible="none">
-              <SidebarContent>
-                <SidebarMenu>
-                  {[
-                    "Customize Page",
-                    "Turn into wiki",
-                    "Copy Link",
-                    "Duplicate",
-                    "Move to",
-                    "Move to Trash",
-                    "Undo",
-                    "View analytics",
-                    "Version History",
-                    "Show delete pages",
-                    "Notifications",
-                    "Import",
-                    "Export",
-                  ].map((action) => (
-                    <SidebarMenuItem key={action}>
-                      <SidebarMenuButton onClick={() => setSelected(action)}>
-                        {action}
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarContent>
-            </Sidebar>
-          </PopoverPopup>
-        </Popover>
-        <Heading>{selected}</Heading>
-      </Stack>
+      <SidebarWorkspace
+        title={<Heading xstyle={styles.pageTitle}>{selected}</Heading>}
+        trigger={<SidebarTrigger />}
+        layout="document"
+        actions={
+          <Popover>
+            <PopoverTrigger>Page actions</PopoverTrigger>
+            <PopoverPopup>
+              <Sidebar collapsible="none">
+                <SidebarContent>
+                  <SidebarMenu>
+                    {[
+                      "Customize Page",
+                      "Turn into wiki",
+                      "Copy Link",
+                      "Duplicate",
+                      "Move to",
+                      "Move to Trash",
+                      "Undo",
+                      "View analytics",
+                      "Version History",
+                      "Show delete pages",
+                      "Notifications",
+                      "Import",
+                      "Export",
+                    ].map((action) => (
+                      <SidebarMenuItem key={action}>
+                        <SidebarMenuButton onClick={() => setSelected(action)}>
+                          {action}
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    ))}
+                  </SidebarMenu>
+                </SidebarContent>
+              </Sidebar>
+            </PopoverPopup>
+          </Popover>
+        }
+      />
     </SidebarProvider>
   )
 }
