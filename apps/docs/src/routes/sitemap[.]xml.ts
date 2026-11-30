@@ -1,3 +1,4 @@
+import { blockItems } from "@registry/items/blocks"
 import { createFileRoute } from "@tanstack/react-router"
 
 import { catalog } from "@/catalog/components"
@@ -11,6 +12,8 @@ export const Route = createFileRoute("/sitemap.xml")({
       GET: () =>
         new Response(
           createSitemap([
+            "/blocks",
+            ...blockItems.map(({ name }) => `/blocks/${name}`),
             "/components",
             arkCatalogPath,
             ...guidePages.map((page) => page.url),
