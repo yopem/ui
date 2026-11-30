@@ -34,7 +34,7 @@ import {
   SendIcon,
   TrashIcon,
 } from "lucide-react"
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 const messages = [
   {
@@ -139,6 +139,7 @@ const styles = stylex.create({
 })
 
 export function Sidebar09() {
+  const sidebarRef = useRef<HTMLDivElement>(null)
   const [selected, setSelected] = useState("Inbox")
   const [open, setOpen] = useState(true)
   const [subject, setSubject] = useState("")
@@ -149,7 +150,7 @@ export function Sidebar09() {
 
   return (
     <SidebarProvider open={open} onOpenChange={setOpen} xstyle={styles.frame}>
-      <Sidebar collapsible="icon" xstyle={styles.panel}>
+      <Sidebar ref={sidebarRef} collapsible="icon" xstyle={styles.panel}>
         <HStack xstyle={styles.row}>
           <Sidebar collapsible="none" xstyle={styles.rail}>
             <SidebarHeader>
@@ -186,7 +187,7 @@ export function Sidebar09() {
             <SidebarFooter>
               <Menu>
                 <MenuTrigger>Account</MenuTrigger>
-                <MenuPopup>
+                <MenuPopup portalProps={{ container: sidebarRef }}>
                   <MenuRadioGroup value={selected}>
                     <MenuRadioItem
                       value="Profile"

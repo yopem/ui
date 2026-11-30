@@ -36,7 +36,7 @@ import {
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { FolderIcon } from "lucide-react"
-import { useId, useState } from "react"
+import { useRef, useId, useState } from "react"
 
 const sections = [
   { title: "Playground", items: ["History", "Starred", "Settings"] },
@@ -72,12 +72,13 @@ const styles = stylex.create({
 })
 
 export function Sidebar07() {
+  const sidebarRef = useRef<HTMLDivElement>(null)
   const contentId = useId()
   const [selected, setSelected] = useState("Playground")
 
   return (
     <SidebarProvider xstyle={styles.frame}>
-      <Sidebar collapsible="icon" xstyle={styles.panel}>
+      <Sidebar ref={sidebarRef} collapsible="icon" xstyle={styles.panel}>
         <SidebarHeader>
           <Text>Acme Inc.</Text>
           <label>
@@ -143,7 +144,7 @@ export function Sidebar07() {
         <SidebarFooter>
           <Menu>
             <MenuTrigger>Account</MenuTrigger>
-            <MenuPopup>
+            <MenuPopup portalProps={{ container: sidebarRef }}>
               <MenuRadioGroup value={selected}>
                 <MenuRadioItem
                   value="Profile"

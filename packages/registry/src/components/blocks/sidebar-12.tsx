@@ -32,7 +32,7 @@ import {
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 const calendars = [
   { name: "My Calendars", items: ["Personal", "Work", "Family"] },
@@ -57,12 +57,13 @@ const styles = stylex.create({
 })
 
 export function Sidebar12() {
+  const sidebarRef = useRef<HTMLDivElement>(null)
   const [selected, setSelected] = useState("Calendar")
   const [date, setDate] = useState<Date | undefined>()
 
   return (
     <SidebarProvider xstyle={styles.frame}>
-      <Sidebar xstyle={styles.panel}>
+      <Sidebar ref={sidebarRef} xstyle={styles.panel}>
         <SidebarHeader>
           <Text>Calendar</Text>
           <Calendar mode="single" selected={date} onSelect={setDate} />
@@ -91,7 +92,7 @@ export function Sidebar12() {
         <SidebarFooter>
           <Menu>
             <MenuTrigger>Account</MenuTrigger>
-            <MenuPopup>
+            <MenuPopup portalProps={{ container: sidebarRef }}>
               <MenuRadioGroup value={selected}>
                 <MenuRadioItem
                   value="Profile"

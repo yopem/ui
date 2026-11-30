@@ -35,7 +35,7 @@ import {
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { useId, useState } from "react"
+import { useRef, useId, useState } from "react"
 
 const sections = [
   { title: "Playground", items: ["History", "Starred", "Settings"] },
@@ -72,12 +72,13 @@ const styles = stylex.create({
 })
 
 export function Sidebar08() {
+  const sidebarRef = useRef<HTMLDivElement>(null)
   const contentId = useId()
   const [selected, setSelected] = useState("Playground")
 
   return (
     <SidebarProvider xstyle={styles.frame}>
-      <Sidebar variant="inset" xstyle={styles.panel}>
+      <Sidebar ref={sidebarRef} variant="inset" xstyle={styles.panel}>
         <SidebarHeader>
           <Text>Acme Inc.</Text>
         </SidebarHeader>
@@ -133,7 +134,7 @@ export function Sidebar08() {
         <SidebarFooter>
           <Menu>
             <MenuTrigger>Account</MenuTrigger>
-            <MenuPopup>
+            <MenuPopup portalProps={{ container: sidebarRef }}>
               <MenuRadioGroup value={selected}>
                 <MenuRadioItem
                   value="Profile"

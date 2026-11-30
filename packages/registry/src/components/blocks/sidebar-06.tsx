@@ -24,7 +24,7 @@ import {
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 const sections = [
   { title: "Getting Started", items: ["Installation", "Project Structure"] },
@@ -85,11 +85,12 @@ const styles = stylex.create({
 })
 
 export function Sidebar06() {
+  const sidebarRef = useRef<HTMLDivElement>(null)
   const [selected, setSelected] = useState("Installation")
 
   return (
     <SidebarProvider xstyle={styles.frame}>
-      <Sidebar xstyle={styles.panel}>
+      <Sidebar ref={sidebarRef} xstyle={styles.panel}>
         <SidebarHeader>
           <Text>Documentation</Text>
         </SidebarHeader>
@@ -98,7 +99,7 @@ export function Sidebar06() {
             <SidebarGroup key={section.title}>
               <Menu>
                 <MenuTrigger>{section.title}</MenuTrigger>
-                <MenuPopup>
+                <MenuPopup portalProps={{ container: sidebarRef }}>
                   <MenuRadioGroup value={selected}>
                     {section.items.map((label) => (
                       <MenuRadioItem
