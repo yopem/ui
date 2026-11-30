@@ -1,6 +1,6 @@
 "use client"
 
-import type { ReactNode } from "react"
+import type { ComponentProps, ReactNode } from "react"
 
 import {
   sidebarLayoutStyles,
@@ -152,7 +152,11 @@ const styles = stylex.create({
 
 export function Sidebar10({
   defaultOpen = true,
-}: { defaultOpen?: boolean } = {}) {
+  popupProps,
+}: {
+  defaultOpen?: boolean
+  popupProps?: ComponentProps<typeof PopoverPopup>
+} = {}) {
   const [selected, setSelected] = useState("Project Management & Task Tracking")
 
   return (
@@ -239,7 +243,7 @@ export function Sidebar10({
             <PopoverTrigger aria-label="Page actions">
               <EllipsisIcon aria-hidden="true" size={18} />
             </PopoverTrigger>
-            <PopoverPopup>
+            <PopoverPopup {...popupProps}>
               <Sidebar collapsible="none">
                 <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
                   <SidebarMenu>

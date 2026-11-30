@@ -11,13 +11,13 @@ import { getCatalogItem } from "@/catalog/components"
 import { createSeo } from "@/lib/seo"
 
 const ActionsPreview = lazyRouteComponent(
-  () => import("@registry/components/blocks/sidebar-10"),
-  "Sidebar10",
+  () => import("@/catalog/sidebar-overlay-previews"),
+  "ActionsPreview",
 )
 
 const SettingsPreview = lazyRouteComponent(
-  () => import("@registry/components/blocks/sidebar-13"),
-  "Sidebar13",
+  () => import("@/catalog/sidebar-overlay-previews"),
+  "SettingsPreview",
 )
 
 export const Route = createFileRoute("/blocks/$name")({

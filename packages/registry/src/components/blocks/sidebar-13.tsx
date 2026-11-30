@@ -1,6 +1,6 @@
 "use client"
 
-import type { ReactNode } from "react"
+import type { ComponentProps, ReactNode } from "react"
 
 import {
   sidebarLayoutStyles,
@@ -114,14 +114,21 @@ const styles = stylex.create({
 
 export function Sidebar13({
   defaultOpen = true,
-}: { defaultOpen?: boolean } = {}) {
+  popupProps,
+}: {
+  defaultOpen?: boolean
+  popupProps?: ComponentProps<typeof DialogPopup>
+} = {}) {
   const [selected, setSelected] = useState("Notifications")
 
   return (
     <Stack xstyle={styles.launcher}>
       <Dialog defaultOpen={defaultOpen}>
         <DialogTrigger>Open settings</DialogTrigger>
-        <DialogPopup xstyle={styles.dialog}>
+        <DialogPopup
+          {...popupProps}
+          xstyle={[styles.dialog, popupProps?.xstyle]}
+        >
           <DialogTitle>Settings</DialogTitle>
           <SidebarProvider xstyle={styles.frame}>
             <Sidebar collapsible="none" xstyle={styles.settingsNav}>
