@@ -26,6 +26,12 @@ for (const provider of ["", "ark-ui/"]) {
             ({ target }) => target === `@/components/blocks/${name}.tsx`,
           ),
         ).toBe(true)
+        const hasSocialButtons = group !== "sidebar" && name !== "signup-03"
+        expect(
+          item.files.some(
+            ({ target }) => target === "@/components/icons/social.tsx",
+          ),
+        ).toBe(hasSocialButtons)
         expect(item.registryDependencies.length).toBeGreaterThan(0)
 
         for (const source of item.files)
