@@ -477,7 +477,9 @@ test("copy block installation and source from the gallery", async ({
   await openDocsPage(page, "/blocks?type=sidebar")
   const card = page.locator('section[aria-labelledby="block-sidebar-01"]')
 
-  await card.getByText("View block code", { exact: true }).click()
+  await card
+    .getByRole("button", { name: "View block code", exact: true })
+    .click()
 
   for (const [label, provider] of [
     ["Base UI", "base-ui"],
@@ -576,6 +578,16 @@ test("expand a gallery block to fullscreen", async ({ page }) => {
   })
 
   const toolbar = await fullscreen.boundingBox()
+
+  for (const name of ["View block code", "Desktop", "Tablet", "Mobile"]) {
+    const button = card.getByRole("button", { name, exact: true })
+    const bounds = await button.boundingBox()
+    expect(bounds?.y).toBe(toolbar?.y)
+
+    if (name !== "View block code") await expect(button).toHaveText("")
+  }
+
+  await expect(fullscreen).toHaveText("")
   const preview = await card.locator("iframe").boundingBox()
   expect(toolbar && preview && toolbar.y + toolbar.height <= preview.y).toBe(
     true,
