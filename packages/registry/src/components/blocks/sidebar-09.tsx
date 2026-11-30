@@ -25,6 +25,7 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuText,
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
@@ -138,6 +139,30 @@ const styles = stylex.create({
   row: { alignItems: "stretch", gap: 0, overflow: "hidden", blockSize: "100%" },
   rail: { inlineSize: "3.5rem", flexShrink: 0 },
   messages: { minInlineSize: 0, flex: 1 },
+  mail: {
+    height: "auto",
+    minBlockSize: "5rem",
+    alignItems: "stretch",
+    flexDirection: "column",
+    gap: "0.25rem",
+    padding: "0.75rem",
+    whiteSpace: "normal",
+    borderBlockEnd: `1px solid ${tokens["--border"]}`,
+    borderRadius: 0,
+  },
+  mailHeader: {
+    display: "flex",
+    justifyContent: "space-between",
+    gap: "0.25rem",
+  },
+  teaser: {
+    display: "-webkit-box",
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: "vertical",
+    overflow: "hidden",
+    color: tokens["--muted-foreground"],
+    fontSize: "0.75rem",
+  },
   pageTitle: {
     fontSize: "0.875rem",
     fontWeight: 500,
@@ -224,10 +249,18 @@ export function Sidebar09() {
                 {folderMessages.map((item) => (
                   <SidebarMenuItem key={item.subject}>
                     <SidebarMenuButton
+                      xstyle={styles.mail}
                       isActive={message?.subject === item.subject}
                       onClick={() => setSubject(item.subject)}
                     >
-                      {item.subject}
+                      <SidebarMenuText xstyle={styles.mailHeader}>
+                        {item.name}
+                        <SidebarMenuText>{item.date}</SidebarMenuText>
+                      </SidebarMenuText>
+                      <SidebarMenuText>{item.subject}</SidebarMenuText>
+                      <SidebarMenuText xstyle={styles.teaser}>
+                        {item.teaser}
+                      </SidebarMenuText>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
