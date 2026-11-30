@@ -452,3 +452,19 @@ test("gallery keeps desktop sidebar compositions visible and offers a mobile pre
   await embedded.getByRole("button", { name: /toggle sidebar/i }).click()
   await expect(embedded.getByRole("dialog")).toBeVisible()
 })
+
+test("background sidebar overlays do not move gallery focus", async ({
+  page,
+}) => {
+  await openDocsPage(page, "/blocks?type=sidebar")
+  const tab = page.getByRole("tab", { name: "Sidebar", exact: true })
+  await tab.focus()
+
+  for (const name of ["sidebar-10", "sidebar-13"]) {
+    const frame = page.locator(`iframe[title="${name} preview"]`)
+    await frame.evaluate((node) => node.setAttribute("loading", "eager"))
+    await expect(frame.contentFrame().getByRole("dialog").first()).toBeVisible()
+    await expect(tab).toBeFocused()
+    await expect(tab).toBeInViewport()
+  }
+})
