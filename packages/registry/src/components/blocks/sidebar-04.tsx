@@ -1,6 +1,9 @@
 "use client"
 
-import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
+import {
+  sidebarLayoutStyles,
+  SidebarWorkspace,
+} from "@registry/components/blocks/sidebar-workspace"
 import { Text } from "@registry/components/ui/text"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import {
@@ -67,6 +70,7 @@ const sections = [
 
 const styles = stylex.create({
   frame: {
+    "--sidebar-width": "19rem",
     position: "relative",
     blockSize: "100svh",
     minBlockSize: 0,
@@ -93,7 +97,7 @@ export function Sidebar04() {
         <SidebarHeader>
           <Text>Documentation</Text>
         </SidebarHeader>
-        <SidebarContent>
+        <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
           {sections.map((section) => (
             <SidebarGroup key={section.title}>
               <SidebarMenu>
