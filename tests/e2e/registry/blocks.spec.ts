@@ -75,7 +75,18 @@ for (const prefix of ["", "ark-ui/"]) {
             const mobile = (page.viewportSize()?.width ?? 0) < 800
 
             if (mobile) await toggle.click()
+
             const panel = mobile ? page.getByRole("dialog") : preview
+
+            if (number === 1) {
+              const viewport = panel
+                .locator('[data-slot="scroll-area-viewport"]')
+                .first()
+
+              const content = viewport.locator('[data-slot="sidebar-content"]')
+              await expect(content).toHaveCSS("overflow-y", "visible")
+              await expect(viewport).toBeVisible()
+            }
 
             if (number === 6) {
               await panel
