@@ -1,6 +1,9 @@
 "use client"
 
-import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
+import {
+  sidebarLayoutStyles,
+  SidebarWorkspace,
+} from "@registry/components/blocks/sidebar-workspace"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import {
@@ -81,7 +84,7 @@ export function Sidebar13() {
               <SidebarHeader>
                 <Text>Settings</Text>
               </SidebarHeader>
-              <SidebarContent>
+              <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
                 {groups.map((group) => (
                   <SidebarGroup key={group.title}>
                     <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
