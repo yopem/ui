@@ -1,3 +1,4 @@
+import { NativeSelect } from "@registry/components/ui/native-select"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import { Wrap } from "@registry/components/ui/wrap"
@@ -11,7 +12,7 @@ import {
   ExternalLinkIcon,
   BookOpenIcon,
 } from "lucide-react"
-import { useState } from "react"
+import { useId, useState } from "react"
 import { z } from "zod"
 
 import { CopyableCode } from "./code-block"
@@ -32,6 +33,36 @@ async function loadFiles(url: string) {
   }
 }
 
+function FileViewer({ files }: { files: z.infer<typeof blockFiles>["files"] }) {
+  const [target, setTarget] = useState(files[0]?.target)
+  const file = files.find((entry) => entry.target === target)
+
+  if (!file) return <Text role="alert">No source files available.</Text>
+
+  return (
+    <Stack xstyle={styles.files}>
+      <NativeSelect
+        aria-label="Source file"
+        value={file.target}
+        onChange={(event) => setTarget(event.currentTarget.value)}
+      >
+        {files.map((entry) => (
+          <option key={entry.target} value={entry.target}>
+            {entry.target.split("/").pop()}
+          </option>
+        ))}
+      </NativeSelect>
+      <CopyableCode
+        title={file.target}
+        header={file.target}
+        code={file.content}
+        language="tsx"
+        compact
+      />
+    </Stack>
+  )
+}
+
 function SourceFiles({ url }: { url: string }) {
   const [files] = useState(() => loadFiles(url))
 
@@ -39,16 +70,7 @@ function SourceFiles({ url }: { url: string }) {
     <Await promise={files} fallback={<output>Loading block code…</output>}>
       {(result) =>
         result ? (
-          result.map((file) => (
-            <CopyableCode
-              key={file.target}
-              title={file.target}
-              header={file.target}
-              code={file.content}
-              language="tsx"
-              preview
-            />
-          ))
+          <FileViewer files={result} />
         ) : (
           <Text role="alert">
             Could not load block code. Close and reopen to retry.
@@ -60,6 +82,21 @@ function SourceFiles({ url }: { url: string }) {
 }
 
 const styles = stylex.create({
+  panel: {
+    gap: "0.75rem",
+    padding: "0.75rem",
+    backgroundColor: tokens["--muted"],
+    border: `1px solid ${tokens["--card-border"]}`,
+    borderRadius: tokens["--radius"],
+  },
+  panelHeader: {
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "0.5rem",
+  },
+  title: { fontSize: "0.875rem", fontWeight: 600 },
+  switcher: { gap: "0.25rem" },
+  files: { gap: "0.5rem" },
   toolbar: {
     gap: "0.5rem",
     alignItems: "center",
@@ -70,6 +107,7 @@ const styles = stylex.create({
 })
 
 export function BlockGalleryCode({ name }: { name: string }) {
+  const panelId = useId()
   const [open, setOpen] = useState(false)
   const [ark, setArk] = useState(false)
   const url = `/r/${ark ? "ark-ui/" : ""}${name}.json`
@@ -81,10 +119,11 @@ export function BlockGalleryCode({ name }: { name: string }) {
           size="sm"
           variant="outline"
           aria-expanded={open}
+          aria-controls={open ? panelId : undefined}
           onClick={() => setOpen(!open)}
         >
           <CodeIcon aria-hidden="true" {...stylex.props(styles.icon)} />
-          View block code
+          {open ? "Hide block code" : "View block code"}
         </Button>
         <Button
           size="sm"
@@ -137,14 +176,27 @@ export function BlockGalleryCode({ name }: { name: string }) {
         </Button>
       </Wrap>
       {open && (
-        <Stack>
-          <Wrap>
-            <Button aria-pressed={!ark} onClick={() => setArk(false)}>
-              Base UI
-            </Button>
-            <Button aria-pressed={ark} onClick={() => setArk(true)}>
-              Ark UI
-            </Button>
+        <Stack id={panelId} xstyle={styles.panel}>
+          <Wrap xstyle={styles.panelHeader}>
+            <Text xstyle={styles.title}>Block source</Text>
+            <Wrap xstyle={styles.switcher}>
+              <Button
+                size="sm"
+                variant={!ark ? "secondary" : "ghost"}
+                aria-pressed={!ark}
+                onClick={() => setArk(false)}
+              >
+                Base UI
+              </Button>
+              <Button
+                size="sm"
+                variant={ark ? "secondary" : "ghost"}
+                aria-pressed={ark}
+                onClick={() => setArk(true)}
+              >
+                Ark UI
+              </Button>
+            </Wrap>
           </Wrap>
           <SourceFiles key={url} url={url} />
         </Stack>
