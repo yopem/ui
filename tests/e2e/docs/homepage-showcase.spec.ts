@@ -504,7 +504,18 @@ test("copy block installation and source from the gallery", async ({
 test("expand a gallery block to fullscreen", async ({ page }) => {
   await openDocsPage(page, "/blocks?type=signup")
   const card = page.locator('section[aria-labelledby="block-signup-02"]')
-  await card.getByRole("button", { name: "Fullscreen", exact: true }).click()
+
+  const fullscreen = card.getByRole("button", {
+    name: "Fullscreen",
+    exact: true,
+  })
+
+  const toolbar = await fullscreen.boundingBox()
+  const preview = await card.locator("iframe").boundingBox()
+  expect(toolbar && preview && toolbar.y + toolbar.height <= preview.y).toBe(
+    true,
+  )
+  await fullscreen.click()
   await expect
     .poll(() =>
       page.evaluate(() => document.fullscreenElement?.getAttribute("title")),
