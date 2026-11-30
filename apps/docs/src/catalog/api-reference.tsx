@@ -1,10 +1,12 @@
 import type { ApiPart, ApiProp } from "@registry/docs"
 import type { SyntheticEvent } from "react"
 
-import { Box } from "@registry/components/ui/box"
-import { Heading } from "@registry/components/ui/heading"
-import { Link } from "@registry/components/ui/link"
-import { ScrollArea } from "@registry/components/ui/scroll-area"
+import { Text } from "@registry/components/ui/text"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
+import { Box } from "@registry/providers/base-ui/components/ui/box"
+import { Heading } from "@registry/providers/base-ui/components/ui/heading"
+import { Link } from "@registry/providers/base-ui/components/ui/link"
+import { ScrollArea } from "@registry/providers/base-ui/components/ui/scroll-area"
 import {
   Table,
   TableBody,
@@ -12,9 +14,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@registry/components/ui/table"
-import { Text } from "@registry/components/ui/text"
-import { useEventCallback } from "@registry/hooks/use-event-callback"
+} from "@registry/providers/base-ui/components/ui/table"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { useState } from "react"

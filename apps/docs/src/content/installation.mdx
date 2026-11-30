@@ -32,6 +32,50 @@ The command keeps existing project code. If configuration conflicts with
 required settings or is unsupported, it stops with an error instead of
 overwriting that configuration.
 
+### Select a component provider
+
+Base UI is the default. To use Ark UI, select it before you add components:
+
+```sh
+bunx --bun @yopem-ui/cli init --provider ark-ui
+```
+
+Use the [Ark UI catalog](/components/ark-ui) for Ark props and examples. Keep
+the same provider for all components in a project. The picker on a docs page
+changes the example and API reference. It does not change installed files.
+
+Ark UI uses its own React contracts. For example, Checkbox passes a details
+object to `onCheckedChange`. Read `details.checked` instead of treating the
+argument as a boolean. Use `asChild` on parts that support child composition.
+Base UI handle factories are not part of the Ark API.
+
+When you adapt a Base UI example, use these Ark UI contracts:
+
+- [Toast](/components/ark-ui/toast): Mount `ToastProvider`. Call
+  `toastManager.create`. Set `duration` in milliseconds. This component does not
+  export an anchored toast provider or manager.
+- [Form](/components/ark-ui/form): Use native `onSubmit`. Read `FormData` from
+  the form. Manage custom validation in your application. This component does
+  not have Base UI's `errors` or `onFormSubmit` props.
+- [Select](/components/ark-ui/select): Pass a `collection` to `Select`. Pass an
+  `item` to each `SelectItem`. Use an array of values, even for single
+  selection. Read `details.value` in `onValueChange`.
+- [Tooltip](/components/ark-ui/tooltip): Set `openDelay` on `Tooltip`. Set
+  `asChild` on `TooltipTrigger` to make an existing button the trigger. This
+  component does not export `TooltipProvider`.
+- [Autocomplete](/components/ark-ui/autocomplete): Pass a `collection` to
+  `Autocomplete`. Filter the collection with `details.inputValue` in
+  `onInputValueChange`. Pass each result as the `item` of `AutocompleteItem`.
+
+To select Ark in a new project without a CLI flag, create `ui.json` before init:
+
+```json
+{ "version": 1, "provider": "ark-ui", "files": {} }
+```
+
+Do not replace an existing manifest. The CLI rejects a provider change after it
+tracks source files.
+
 ### If your project has multiple frameworks
 
 Select the framework explicitly:

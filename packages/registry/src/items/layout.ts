@@ -222,13 +222,13 @@ const definitions: Definition[] = [
   },
 ]
 
+const baseUiComponents = new Set(["box", "heading", "link", "list"])
+
 export const layoutItems: SourceItem[] = definitions.map(
   ({ api, categories, description, name, registryDependencies, title }) => ({
     categories,
     dependencies: [
-      ...(["box", "heading", "link", "list"].includes(name)
-        ? ["@base-ui/react@^1.7.0"]
-        : []),
+      ...(baseUiComponents.has(name) ? ["@base-ui/react@^1.7.0"] : []),
       ...(name === "codeblock" ? ["lucide-react@^1.33.0"] : []),
     ],
     description,
@@ -240,6 +240,7 @@ export const layoutItems: SourceItem[] = definitions.map(
     files: [
       {
         path: `components/ui/${name}.tsx`,
+        providerSpecific: baseUiComponents.has(name),
         target: `@/components/ui/${name}.tsx`,
         type: "registry:ui" as const,
       },

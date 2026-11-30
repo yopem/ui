@@ -340,7 +340,8 @@ const usageNoteValues = {
   ],
   "scroll-area": [
     "Wrap overflowing content in ScrollArea and give its container a bounded height or width.",
-    "The wrapper includes its viewport and scrollbars. scrollFade adds edge fades. scrollbarGutter reserves scrollbar space. Use ScrollBar for custom composition with ScrollAreaPrimitive.",
+    "The wrapper includes its viewport and scrollbars. The thumb appears when you hover over the scroll area or scroll. Set scrollFade to add edge fades.",
+    "Use scrollbarGutter to reserve space for the scrollbar. Use ScrollBar for custom composition with ScrollAreaPrimitive.",
   ],
   "alert-dialog": [
     "Compose AlertDialogTrigger and AlertDialogPopup inside AlertDialog, with AlertDialogTitle, AlertDialogDescription and confirmation controls in the popup.",
@@ -411,6 +412,7 @@ const usageNoteValues = {
   ],
   sidebar: [
     "Wrap Sidebar and the main content in SidebarProvider. Place SidebarTrigger where users can reach it. Use SidebarInset for inset content.",
+    "SidebarInset renders a main landmark by default. Use render to supply a section when the sidebar is inside an existing main landmark.",
     "Build navigation with SidebarGroup, SidebarMenu, SidebarMenuItem, and SidebarMenuButton. Use render for links. Use isActive for the current location.",
     "collapsible selects offcanvas, icon, or none. Mobile layout uses a sheet. useSidebar provides desktop and mobile state separately. Tooltip text identifies icon-only items in the collapsed state.",
     "Mobile Sidebar uses one flat sidebar-colored surface. Its inner surface inherits the outer background and corner radius.",

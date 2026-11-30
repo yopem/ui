@@ -33,15 +33,15 @@ for (const theme of ["light", "dark"] as const) {
       await expect(popup).toBeHidden()
     }
 
-    for (let index = 0; index < 80; index++) {
-      await page.keyboard.press("Tab")
+    const viewport = page.getByRole("group", {
+      name: "Link preview card live preview",
+    })
 
-      if (
-        await trigger.evaluate((element) => element === document.activeElement)
-      )
-        break
-    }
+    await viewport.focus()
+    await expect(viewport).toBeFocused()
+    await expect(popup).toBeHidden()
 
+    await page.keyboard.press("Tab")
     await expect(trigger).toBeFocused()
     await expect(popup).toBeVisible()
     await expect(

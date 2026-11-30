@@ -86,6 +86,8 @@ interface RestyleOptions extends StylePolicy {
 const DEFAULT_COMPONENT_SOURCES = [
   "@/components/ui/",
   "@registry/components/ui/",
+  "@registry/providers/base-ui/components/ui/",
+  "@registry/providers/ark-ui/components/ui/",
   "@yopem-ui/ui",
 ]
 
@@ -722,6 +724,10 @@ const policySchema = {
   type: "object",
 }
 
+function getHostRecommendation(component: string, tag: string) {
+  return `${component} render={<${tag} />} or <${component} asChild><${tag} /></${component}>`
+}
+
 const nativePrimitiveRecommendations = new Map<string, string>([
   [
     "div",
@@ -729,7 +735,7 @@ const nativePrimitiveRecommendations = new Map<string, string>([
   ],
   ..."span main section article aside header footer nav address figure figcaption search hgroup ul ol li dl dt dd"
     .split(" ")
-    .map((tag): [string, string] => [tag, `Box render={<${tag} />}`]),
+    .map((tag): [string, string] => [tag, getHostRecommendation("Box", tag)]),
   ["pre", "Pre"],
   ["p", "Text"],
   ["blockquote", "Blockquote"],
@@ -737,8 +743,62 @@ const nativePrimitiveRecommendations = new Map<string, string>([
   ["mark", "Mark (or Highlight for matching words)"],
   ..."h1 h2 h3 h4 h5 h6"
     .split(" ")
-    .map((tag): [string, string] => [tag, `Heading render={<${tag} />}`]),
+    .map((tag): [string, string] => [
+      tag,
+      getHostRecommendation("Heading", tag),
+    ]),
 ])
+
+function isAsChildHost(node: JSXOpeningElement) {
+  const element = getProperty(node, "parent")
+  const parent = getProperty(element, "parent")
+
+  if (!isNode(parent, "JSXElement")) return false
+
+  const opening = getProperty(parent, "openingElement")
+  const name = getProperty(opening, "name")
+
+  if (
+    !isNode(name, "JSXMemberExpression") &&
+    !/^[A-Z]/.test(getIdentifier(name) ?? "")
+  )
+    return false
+
+  const attributes = getProperty(opening, "attributes")
+
+  if (!Array.isArray(attributes)) return false
+
+  const asChild = attributes.findLast(
+    (attribute) =>
+      getAttributeName(attribute) === "asChild" ||
+      isNode(attribute, "JSXSpreadAttribute"),
+  )
+
+  if (
+    getAttributeName(asChild) !== "asChild" ||
+    (getProperty(asChild, "value") !== null &&
+      getProperty(getAttributeExpression(asChild), "value") !== true)
+  )
+    return false
+
+  const children = getProperty(parent, "children")
+
+  return (
+    Array.isArray(children) &&
+    children.every((child) => {
+      if (child === element) return true
+
+      if (isNode(child, "JSXExpressionContainer"))
+        return isNode(getProperty(child, "expression"), "JSXEmptyExpression")
+
+      if (!isNode(child, "JSXText")) return false
+
+      const text = getLiteralString(child)
+
+      return text !== null && /^[ \t]*[\r\n][ \t\r\n]*$/.test(text)
+    })
+  )
+}
 
 const preferLayoutPrimitivesRule: Rule = {
   meta: {
@@ -773,6 +833,9 @@ const preferLayoutPrimitivesRule: Rule = {
       JSXOpeningElement(node: JSXOpeningElement) {
         const element = getIdentifier(node.name)
 
+        if (element === null || !elements.has(element) || isAsChildHost(node))
+          return
+
         let ancestor = getProperty(node, "parent")
 
         while (isNode(ancestor)) {
@@ -785,18 +848,16 @@ const preferLayoutPrimitivesRule: Rule = {
           ancestor = getProperty(ancestor, "parent")
         }
 
-        if (element !== null && elements.has(element)) {
-          context.report({
-            data: {
-              element,
-              replacement:
-                nativePrimitiveRecommendations.get(element) ??
-                `Box render={<${element} />}`,
-            },
-            messageId: "nativeElement",
-            node: node.name,
-          })
-        }
+        context.report({
+          data: {
+            element,
+            replacement:
+              nativePrimitiveRecommendations.get(element) ??
+              getHostRecommendation("Box", element),
+          },
+          messageId: "nativeElement",
+          node: node.name,
+        })
       },
     }
   },

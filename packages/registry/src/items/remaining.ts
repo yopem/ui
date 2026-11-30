@@ -102,6 +102,7 @@ const definitions: Definition[] = [
     description:
       "Provides a modal confirmation dialog for destructive or important actions.",
     name: "alert-dialog",
+    registryDependencies: ["button"],
     title: "Alert Dialog",
   },
   {
@@ -495,6 +496,7 @@ const definitions: Definition[] = [
 ]
 
 const lucideComponents = new Set([
+  "alert-dialog",
   "accordion",
   "autocomplete",
   "calendar",
@@ -533,6 +535,7 @@ export const remainingItems: SourceItem[] = definitions.map(
     files: [
       {
         path: `components/ui/${name}.tsx`,
+        providerSpecific: name !== "calendar",
         target: `@/components/ui/${name}.tsx`,
         type: "registry:ui" as const,
       },

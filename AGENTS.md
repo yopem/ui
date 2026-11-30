@@ -33,16 +33,18 @@ accessibility, and production build.
 - `apps/docs/` — TanStack Start catalog and static registry host.
   - `src/catalog/` — catalog data, source loading, API rendering, search,
     navigation, code blocks, page layout, and usage snippets.
-  - Catalog and preview runtime code imports components directly from
-    `@registry/components/ui/*`. Public usage snippets and manual guide examples
-    import copied components from `@/components/ui/*`.
+  - Import shared components from `@registry/components/ui/*`.
+    Import provider implementations from `@registry/providers/<provider>/components/ui/*`.
+    Public examples import copied components from `@/components/ui/*`.
   - `src/catalog/previews/` — curated live previews shown in component docs.
   - `src/routes/` — catalog, guide, API, SEO, and machine-readable
     routes. Run `bun run generate-routes` after route changes; never edit
     `routeTree.gen.ts`.
   - `src/styles.css` — docs application global styles only.
 - `packages/registry/` — canonical copyable source and registry generator.
-  - `src/components/ui/` — canonical component implementations.
+  - `src/components/ui/` — shared component implementations.
+  - `src/providers/base-ui/components/ui/` — Base UI implementations.
+  - `src/providers/ark-ui/components/ui/` — Ark UI React implementations.
   - `src/items/` — registry metadata, dependencies, files, docs, and exports.
   - `src/docs-extract.ts`, `src/docs.ts`, `src/docs-notes.ts` — generated API
     extraction, assembled docs, and reviewed human notes.
@@ -143,6 +145,16 @@ Canonical sources live under `packages/registry/src/`. Never hand-edit
 `apps/docs/public/schema/`, `packages/registry/src/docs.generated.json`, or
 TanStack-generated route files. `bun run registry:build` regenerates registry
 artifacts; docs dev, registry build, and registry typecheck regenerate API data.
+
+## Primitive providers
+
+Use Base UI by default. Keep its public registry URLs and consumer imports intact.
+Use `base-ui` and `ark-ui` as provider directory names. Keep matching component filenames in both provider directories.
+Keep one shared implementation when both providers use the same source. Do not use the Base UI directory as an Ark fallback.
+Keep consumer paths and Yopem component names where applicable. Use Ark props and callbacks in Ark variants.
+Use Ark `asChild` with one element for part composition. Forward native props and refs to that host.
+Do not add Base UI `render` props to Ark components.
+Do not import Base UI from an Ark installation. Check both registries after changes to shared source.
 
 ## Component conventions
 
@@ -281,7 +293,8 @@ panels. Do not alternate card fills or add decorative shadows.
   configures that close control. Drawer hides its close button by default.
   CommandDialogPopup includes the Dialog close button.
   SheetPopup accepts `surfaceXstyle` for its inner surface. Mobile Sidebar uses
-  this slot for one flat surface.
+  this slot for one flat surface. SidebarInset renders `main` by default. Use
+  Base UI `render` or Ark UI `asChild` to supply a section inside an existing main landmark.
   Drawer uses one sidebar-colored surface for its frame, content, and footer.
   Select and Combobox use neutral hover and solid-accent selected rows.
   Steps is a static ordered process, not a navigation control. Center each step

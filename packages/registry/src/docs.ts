@@ -57,7 +57,7 @@ function describePart(name: string, kind: string, description: string) {
   if (description) return description
 
   if (kind === "namespace")
-    return "Provides unstyled Base UI exports for custom composition. The API entries below use dotted names for the exported parts."
+    return "Provides unstyled primitive exports for custom composition. The API entries below use dotted names for the exported parts."
 
   if (kind === "type")
     return "Exported TypeScript type. Its signature and property table describe the accepted values."
@@ -112,12 +112,14 @@ function describeProperty(prop: ApiProp) {
 /** Browser-safe documentation. Generation never runs when this module is imported. */
 export function createComponentDocs(
   data: ReturnType<typeof compactDocs> = generated,
+  catalog = sourceItems,
+  ark = false,
 ) {
   const properties = data.properties.map(describeProperty)
 
-  return sourceItems.map((item) => {
+  return catalog.map((item) => {
     const extracted = data.items.find((entry) => entry.name === item.name)
-    const notes = usageNotes.get(item.name)
+    const notes = ark ? [item.description] : usageNotes.get(item.name)
 
     if (!extracted || !notes)
       throw new Error(`Missing documentation for ${item.name}`)
@@ -161,9 +163,9 @@ export function createComponentDocs(
         props: part.props.map((index) => {
           const prop = properties[index]
 
-          const defaultValue = delegatedDefaults
-            .get(part.aliasOf ?? part.name)
-            ?.get(prop.name)
+          const defaultValue = ark
+            ? undefined
+            : delegatedDefaults.get(part.aliasOf ?? part.name)?.get(prop.name)
 
           return defaultValue === undefined || defaultValue === prop.default
             ? prop

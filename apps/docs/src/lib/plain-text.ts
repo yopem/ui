@@ -1,26 +1,26 @@
 import type { getDocumentation } from "@/catalog/docs.functions"
+import type { ComponentProvider } from "@/catalog/provider"
+
+import { componentPath, initCommand } from "@/catalog/provider"
+import {
+  convertPackageManagerCommand,
+  packageManagers,
+} from "@/catalog/source-code"
 
 const cacheControl = "public, max-age=3600"
 
-const cliRunners = `Yopem UI supports Bun, npm, pnpm, and Yarn 2 or later.
-Use one of these runners with the CLI arguments below:
+function cliRunners(provider: ComponentProvider) {
+  const commands = packageManagers.map(
+    (manager) =>
+      `\`\`\`sh\n${convertPackageManagerCommand(initCommand(provider), manager)}\n\`\`\``,
+  )
 
-\`\`\`sh
-bunx --bun @yopem-ui/cli init
-\`\`\`
+  return `Yopem UI supports Bun, npm, pnpm, and Yarn 2 or later.
+Select a command for your package manager:
 
-\`\`\`sh
-npx @yopem-ui/cli init
-\`\`\`
-
-\`\`\`sh
-pnpm dlx @yopem-ui/cli init
-\`\`\`
-
-\`\`\`sh
-yarn dlx @yopem-ui/cli init
-\`\`\`
+${commands.join("\n\n")}
 `
+}
 
 export function createLlms(
   origin: string,
@@ -41,9 +41,16 @@ export function createLlms(
     .map((item) => `- [${item.title}](${url(`/components/${item.slug}.md`)})`)
     .join("\n")
 
+  const arkLinks = catalog
+    .map(
+      (item) =>
+        `- [${item.title}](${url(`/components/ark-ui/${item.slug}.md`)})`,
+    )
+    .join("\n")
+
   return `# Yopem UI
 
-> Yopem UI provides accessible React 19 components with StyleX and Base UI. Copy source into your project. Edit it there. Your copied components do not depend on a component package.
+> Yopem UI provides accessible React 19 components with StyleX. Base UI is the default provider. Ark UI is also available. Copy source into your project. Edit it there. Your copied components do not depend on a component package.
 
 ## Installation
 
@@ -52,11 +59,17 @@ Supported frameworks are Vite React, client TanStack Router, TanStack Start, Rea
 React Router supports client mode and framework mode, not React Router RSC mode.
 Next.js Pages Router is not supported. Next.js App Router requires Node 24 or later and webpack.
 
-${cliRunners}
+${cliRunners("base-ui")}
 
 Preview setup with \`bunx --bun @yopem-ui/cli init --dry-run\`.
 Run \`bunx --bun @yopem-ui/cli init\` to install tokens, reset CSS, StyleX helpers, dependencies, and the Oxlint plugin.
 Init configures aliases, build plugins, and root styles. Conflicting configuration stops init.
+To select Ark UI, use this command:
+
+\`\`\`sh
+${initCommand("ark-ui")}
+\`\`\`
+
 Choose a component from the [catalog](${url("/components")}). Each component page includes its install command and usage examples.
 For example, \`bunx --bun @yopem-ui/cli add button\` installs Button source and required dependencies.
 
@@ -163,9 +176,16 @@ ${guideLinks}
 
 ${componentLinks}
 
+## Ark UI components
+
+- [Ark UI catalog](${url("/components/ark-ui.md")})
+${arkLinks}
+
 ## Machine-readable resources
 
 - [Registry index](${url("/r/registry.json")}): Component registry metadata
+- [Ark UI registry index](${url("/r/ark-ui/registry.json")}): Ark UI component registry metadata
+- [Ark UI documentation index](${url("/r/ark-ui/docs.json")}): Ark UI API resources
 - [Component documentation JSON](${url("/r/docs/button.json")}): Description, usage, and API data; replace button with the registry item name
 - [Registry schema](${url("/schema/registry.json")}): Registry index JSON schema
 - [Registry item schema](${url("/schema/registry-item.json")}): Registry item JSON schema
@@ -208,7 +228,24 @@ export function createComponentText(
     })
     .join("\n\n")
 
-  return `# ${title}\n\n${data.description}\n\n## Installation\n\n${cliRunners}\nRun \`bunx --bun @yopem-ui/cli init\` in a supported project.\nThen run \`bunx --bun @yopem-ui/cli add <component>\`.\nThe init command configures StyleX.\nThe add command installs required source files and dependencies.\n\n## Preview\n\n${preview}\n\n## Usage\n\n${data.notes.join("\n\n")}\n\n\`\`\`tsx\n${data.usage.trim()}\n\`\`\`\n\n${examplesSection}## API reference\n\n${api}\n`
+  const ark = data.provider === "ark-ui"
+
+  const install = data.installNames
+    .map((name) => `bunx --bun @yopem-ui/cli add ${name}`)
+    .join("\n")
+
+  const resources = ark
+    ? `\n- [Registry item](/r/ark-ui/${data.installNames[0]}.json)\n- [API data](/r/ark-ui/docs/${data.installNames[0]}.json)\n`
+    : ""
+
+  const usage =
+    ark && data.previewSource
+      ? "\n\nCopy the example in Preview."
+      : data.usage
+        ? `\n\n\`\`\`tsx\n${data.usage.trim()}\n\`\`\``
+        : ""
+
+  return `# ${title}${ark ? " · Ark UI" : ""}\n\n${data.description}\n\n## Installation\n\n${cliRunners(data.provider)}\nAdd the component in the same project.\n\n\`\`\`sh\n${install}\n\`\`\`\n${resources}\n\n## Preview\n\n${preview}\n\n## Usage\n\n${data.notes.join("\n\n")}${usage}\n\n${examplesSection}## API reference\n\n${api}\n`
 }
 
 export function createGuideText(page: { content: string; title: string }) {
@@ -229,8 +266,9 @@ export function createGuideText(page: { content: string; title: string }) {
 
 export function createComponentIndexText(
   catalog: { slug: string; title: string }[],
+  provider: ComponentProvider = "base-ui",
 ) {
-  return `# Components\n\n${catalog.map((item) => `- [${item.title}](/components/${item.slug}.md)`).join("\n")}\n`
+  return `# Components${provider === "ark-ui" ? " · Ark UI" : ""}\n\n${catalog.map((item) => `- [${item.title}](${componentPath(`/components/${item.slug}.md`, provider)})`).join("\n")}\n`
 }
 
 export function markdownResponse(content: string, status = 200) {

@@ -1,17 +1,8 @@
 import { expect, test } from "@playwright/test"
-import { readdir } from "node:fs/promises"
-import { resolve } from "node:path"
 
-import { openPreview } from "./helpers"
+import { getBasePreviewSlugs, openPreview } from "./helpers"
 
-const previews = (
-  await readdir(
-    resolve(import.meta.dirname, "../../../apps/docs/src/catalog/previews"),
-  )
-)
-  .filter((file) => file.endsWith(".tsx"))
-  .map((file) => file.slice(0, -4))
-  .toSorted()
+const previews = await getBasePreviewSlugs()
 
 test.describe("server-rendered previews", () => {
   test.use({ javaScriptEnabled: false })

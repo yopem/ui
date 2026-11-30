@@ -1,0 +1,268 @@
+"use client"
+
+import type { StyleXComponentProps } from "@registry/lib/stylex"
+import type { StyleXProps } from "@registry/lib/stylex"
+import type { ComponentProps } from "react"
+
+import { Field } from "@ark-ui/react/field"
+import {
+  isNumber,
+  isString,
+  mergeStylexProps,
+  stylexProps,
+} from "@registry/lib/stylex"
+import { tokens } from "@registry/styles/tokens.stylex"
+import * as stylex from "@stylexjs/stylex"
+
+const InputPrimitive = Field.Input
+
+const styles = stylex.create({
+  control: {
+    backgroundClip: "padding-box",
+    backgroundColor:
+      "var(--input-control-background, var(--control-background))",
+    borderColor: {
+      default: "var(--input-control-border, var(--input))",
+      ":has(:focus-visible)": tokens["--ring"],
+      ':has([aria-invalid="true"])':
+        "color-mix(in oklab, var(--destructive, currentColor) 36%, transparent)",
+      ':has([aria-invalid="true"]):has(:focus-visible)':
+        "color-mix(in oklab, var(--destructive, currentColor) 36%, transparent)",
+    },
+    borderRadius: "var(--radius)",
+    borderStyle: "solid",
+    borderWidth: 1,
+    boxShadow: {
+      default: "var(--input-control-shadow, var(--button-outline-shadow))",
+      ':has([aria-invalid="true"])': "none",
+      ":has(:focus-visible)":
+        "0 0 0 3px color-mix(in oklab, var(--ring, currentColor) 24%, transparent)",
+      ':has([aria-invalid="true"]):has(:focus-visible)':
+        "0 0 0 3px color-mix(in oklab, var(--ring, currentColor) 24%, transparent)",
+      ":has(:disabled)": "none",
+    },
+    display: {
+      default: "inline-flex",
+      ':is([data-slot="input-group"] > [data-slot="input-control"])':
+        "contents",
+    },
+    fontSize: {
+      default: "1rem",
+      "@media (min-width: 640px)": "0.875rem",
+    },
+    inlineSize: "100%",
+    lineHeight: {
+      default: "1.5rem",
+      "@media (min-width: 640px)": "1.25rem",
+    },
+    opacity: {
+      default: 1,
+      ":has(:disabled)": 0.64,
+    },
+    position: "relative",
+    transitionProperty: "box-shadow",
+    "::before": {
+      borderRadius: "calc(var(--radius) - 1px)",
+      boxShadow: {
+        default: "var(--input-control-inset-shadow, none)",
+        ":has(:disabled)": "none",
+        ":has(:focus-visible)": "none",
+        ':has([aria-invalid="true"])': "none",
+      },
+      content: '""',
+      display: "var(--input-control-before-display, block)",
+      inset: 0,
+      pointerEvents: "none",
+      position: "absolute",
+    },
+  },
+  borderless: {
+    borderWidth: 0,
+  },
+  input: {
+    blockSize: {
+      default: "2.375rem",
+      "@media (min-width: 640px)": "2.375rem",
+    },
+    borderRadius: "inherit",
+    color: tokens["--foreground"],
+    inlineSize: "100%",
+    lineHeight: {
+      default: "2.375rem",
+      "@media (min-width: 640px)": "2.375rem",
+    },
+
+    outline: "none",
+    paddingInline: "calc(0.75rem - 1px)",
+    transition: "background-color 5000000s ease-in-out 0s",
+    "::placeholder": {
+      color: tokens["--muted-foreground"],
+    },
+    WebkitTextFillColor: {
+      default: null,
+      ":-webkit-autofill": tokens["--foreground"],
+    },
+    paddingInlineEnd: {
+      default: "calc(0.75rem - 1px)",
+      ':is([data-slot="group"] [data-slot="input-group"]:has(> [data-align="inline-end"]) [data-slot="input"])':
+        "0.5rem",
+    },
+  },
+  small: {
+    blockSize: {
+      default: "1.875rem",
+      "@media (min-width: 640px)": "1.875rem",
+    },
+    lineHeight: {
+      default: "1.875rem",
+      "@media (min-width: 640px)": "1.875rem",
+    },
+    paddingInlineStart: "calc(0.625rem - 1px)",
+    paddingInlineEnd: {
+      default: "calc(0.625rem - 1px)",
+      ':is([data-slot="group"] [data-slot="input-group"]:has(> [data-align="inline-end"]) [data-slot="input"])':
+        "0.5rem",
+    },
+  },
+  large: {
+    blockSize: {
+      default: "2.875rem",
+      "@media (min-width: 640px)": "2.875rem",
+    },
+    lineHeight: {
+      default: "2.875rem",
+      "@media (min-width: 640px)": "2.875rem",
+    },
+  },
+  search: {
+    "::-webkit-search-cancel-button": {
+      appearance: "none",
+    },
+    "::-webkit-search-decoration": {
+      appearance: "none",
+    },
+    "::-webkit-search-results-button": {
+      appearance: "none",
+    },
+    "::-webkit-search-results-decoration": {
+      appearance: "none",
+    },
+  },
+  file: {
+    color: tokens["--muted-foreground"],
+    "::file-selector-button": {
+      borderStyle: "solid",
+      borderWidth: 0,
+      color: tokens["--foreground"],
+      fontFamily: "inherit",
+      fontSize: "0.875rem",
+      fontWeight: 500,
+      letterSpacing: "inherit",
+      lineHeight: "inherit",
+      marginInlineEnd: "0.75rem",
+      padding: 0,
+      background: "transparent",
+    },
+  },
+  groupControl: {
+    display: {
+      default: null,
+      ':is([data-slot="input-group"] > [data-slot="input-control"])':
+        "contents",
+    },
+  },
+})
+
+export type InputProps = StyleXComponentProps<
+  Omit<ComponentProps<typeof InputPrimitive>, "size">,
+  {
+    size?: "sm" | "default" | "lg" | number
+    unstyled?: boolean
+    nativeInput?: boolean
+    bordered?: boolean
+    /** Applies StyleX styles to the decorative wrapper, including its borders and corner radii in a Group. */
+    controlXstyle?: StyleXProps["xstyle"]
+  }
+>
+
+function getInputSizeStyle(size: InputProps["size"]) {
+  if (size === "sm") return styles.small
+
+  if (size === "lg") return styles.large
+
+  return null
+}
+
+export function Input({
+  xstyle: consumerXstyle,
+  controlXstyle,
+  className,
+  size = "default",
+  unstyled = false,
+  nativeInput = false,
+  bordered = true,
+  asChild,
+  ...restProps
+}: InputProps) {
+  const props = restProps
+  const xstyle = consumerXstyle
+
+  const sizeStyle = getInputSizeStyle(size)
+
+  const inputProps = stylexProps(
+    asChild ? className : undefined,
+    styles.input,
+    sizeStyle,
+    props.type === "search" && styles.search,
+    props.type === "file" && styles.file,
+    stylex.defaultMarker(),
+    xstyle,
+  )
+
+  if (asChild) {
+    return (
+      <InputPrimitive
+        asChild
+        data-slot="input"
+        size={isNumber(size) ? size : undefined}
+        {...mergeStylexProps(inputProps, props)}
+      />
+    )
+  }
+
+  const wrapperClassName = isString(className) ? className : undefined
+
+  return (
+    <span
+      {...stylexProps(
+        wrapperClassName,
+        !unstyled && styles.control,
+        !unstyled && !bordered && styles.borderless,
+        unstyled && styles.groupControl,
+        controlXstyle,
+      )}
+      data-size={size}
+      data-slot="input-control"
+    >
+      {nativeInput ? (
+        <input
+          {...inputProps}
+          data-slot="input"
+          size={isNumber(size) ? size : undefined}
+          style={inputProps.style}
+          {...props}
+        />
+      ) : (
+        <InputPrimitive
+          {...inputProps}
+          data-slot="input"
+          size={isNumber(size) ? size : undefined}
+          style={inputProps.style}
+          {...props}
+        />
+      )}
+    </span>
+  )
+}
+
+export { InputPrimitive }

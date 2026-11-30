@@ -2,9 +2,9 @@
 
 import type { ReactNode } from "react"
 
-import { Box } from "@registry/components/ui/box"
-import { Link } from "@registry/components/ui/link"
 import { Text } from "@registry/components/ui/text"
+import { Box } from "@registry/providers/base-ui/components/ui/box"
+import { Link } from "@registry/providers/base-ui/components/ui/link"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { useLayoutEffect, useState } from "react"

@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react"
 
-import { Box } from "@registry/components/ui/box"
+import { Box } from "@registry/providers/base-ui/components/ui/box"
 import { createHighlighterCoreSync } from "@shikijs/core"
 import { createJavaScriptRegexEngine } from "@shikijs/engine-javascript"
 import astro from "@shikijs/langs/astro"

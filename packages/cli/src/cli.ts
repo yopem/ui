@@ -9,10 +9,16 @@ import type { InstallPaths, JsonValue } from "./install.js"
 
 import { isGuidance } from "./guidance.js"
 import { initProject } from "./init.js"
-import { installItem, isRecord, isString, resolveInitPaths } from "./install.js"
+import {
+  installItem,
+  isProvider,
+  isRecord,
+  isString,
+  resolveInitPaths,
+} from "./install.js"
 
 const usage =
-  "Usage: yopem-ui [--help | --version] | init [--framework vite|tanstack-router|tanstack-start|react-router|next|astro] [--ui <path>] [--guidance design|agents|none] [--dry-run] [--cwd <path>] [--registry <URL>] | <add|update> <name> [--force] [--dry-run] [--cwd <path>] [--registry <URL>]"
+  "Usage: yopem-ui [--help | --version] | init [--provider base-ui|ark-ui] [--framework vite|tanstack-router|tanstack-start|react-router|next|astro] [--ui <path>] [--guidance design|agents|none] [--dry-run] [--cwd <path>] [--registry <URL>] | <add|update> <name> [--force] [--dry-run] [--cwd <path>] [--registry <URL>]"
 
 function isFramework(
   value: string | undefined,
@@ -174,9 +180,14 @@ export async function runCli(args: string[], options: InitOptions = {}) {
     }
 
     if (
-      !["--cwd", "--ui", "--framework", "--registry", "--guidance"].includes(
-        argument,
-      )
+      ![
+        "--cwd",
+        "--ui",
+        "--framework",
+        "--registry",
+        "--guidance",
+        "--provider",
+      ].includes(argument)
     )
       throw new Error(usage)
     const value = rest[++index]
@@ -195,11 +206,13 @@ export async function runCli(args: string[], options: InitOptions = {}) {
 
   if (command === "init") {
     const framework = flags.get("--framework")
+    const provider = flags.get("--provider") ?? options.provider
     const selectedGuidance = flags.get("--guidance") ?? options.guidance
 
     if (
       positional.length ||
       flags.has("--force") ||
+      (provider !== undefined && !isProvider(provider)) ||
       (framework !== undefined && !isFramework(framework)) ||
       (selectedGuidance !== undefined && !isGuidance(selectedGuidance))
     )
@@ -216,6 +229,7 @@ export async function runCli(args: string[], options: InitOptions = {}) {
       ...options,
       cwd,
       registryUrl,
+      provider,
       guidance,
       paths,
       dryRun: flags.has("--dry-run") || options.dryRun,
@@ -265,7 +279,8 @@ export async function runCli(args: string[], options: InitOptions = {}) {
     positional.length !== 1 ||
     flags.has("--ui") ||
     flags.has("--framework") ||
-    flags.has("--guidance")
+    flags.has("--guidance") ||
+    flags.has("--provider")
   ) {
     throw new Error(usage)
   }

@@ -1,0 +1,196 @@
+"use client"
+
+import type { StyleXComponentProps } from "@registry/lib/stylex"
+import type { ComponentProps } from "react"
+
+import { PinInput as OTPFieldPrimitive } from "@ark-ui/react/pin-input"
+import { mergeStylexProps, stylexProps } from "@registry/lib/stylex"
+import { Separator } from "@registry/providers/ark-ui/components/ui/separator"
+import { themeMarker, tokens } from "@registry/styles/tokens.stylex"
+import * as stylex from "@stylexjs/stylex"
+
+const styles = stylex.create({
+  root: {
+    alignItems: "center",
+    display: "flex",
+    gap: "0.5rem",
+    opacity: {
+      default: 1,
+      ":has(:disabled)": 0.64,
+    },
+  },
+  defaultSize: {
+    "--otp-field-input-font-size": {
+      default: "1rem",
+      "@media (min-width: 640px)": "0.875rem",
+    },
+    "--otp-field-input-size": {
+      default: "2.5rem",
+      "@media (min-width: 640px)": "2.5rem",
+    },
+  },
+  largeSize: {
+    "--otp-field-input-font-size": {
+      default: "1.125rem",
+      "@media (min-width: 640px)": "1rem",
+    },
+    "--otp-field-input-size": {
+      default: "3rem",
+      "@media (min-width: 640px)": "3rem",
+    },
+  },
+  input: {
+    backgroundClip: {
+      default: "padding-box",
+      [stylex.when.ancestor('[data-theme="dark"]', themeMarker)]: "border-box",
+    },
+    backgroundColor: tokens["--control-background"],
+    blockSize: {
+      default: "var(--otp-field-input-size)",
+      ':is([data-slot="otp-field"][data-size="lg"] [data-slot="otp-field-input"])':
+        "3rem",
+    },
+    borderColor: {
+      default: tokens["--input"],
+      ":focus-visible": tokens["--ring"],
+      '[aria-invalid="true"]':
+        "color-mix(in oklab, var(--destructive, currentColor) 36%, transparent)",
+      ':focus-visible[aria-invalid="true"]':
+        "color-mix(in oklab, var(--destructive, currentColor) 64%, transparent)",
+    },
+    borderRadius: tokens["--radius"],
+    borderStyle: "solid",
+    borderWidth: 1,
+    boxShadow: {
+      default: "var(--button-outline-shadow)",
+      ":disabled": "none",
+      ":focus-visible":
+        "0 0 0 3px color-mix(in oklab, var(--ring, currentColor) 24%, transparent)",
+      '[aria-invalid="true"]': "none",
+      ':focus-visible[aria-invalid="true"]': {
+        default:
+          "0 0 0 3px color-mix(in oklab, var(--destructive, currentColor) 16%, transparent)",
+        [stylex.when.ancestor('[data-theme="dark"]', themeMarker)]:
+          "0 0 0 3px color-mix(in oklab, var(--destructive, currentColor) 24%, transparent)",
+      },
+    },
+    color: tokens["--foreground"],
+    fontSize: "var(--otp-field-input-font-size)",
+    inlineSize: {
+      default: "var(--otp-field-input-size)",
+      ':is([data-slot="otp-field"][data-size="lg"] [data-slot="otp-field-input"])':
+        "3rem",
+    },
+    lineHeight: "var(--otp-field-input-size)",
+
+    outline: "none",
+    position: "relative",
+    textAlign: "center",
+    transitionProperty: "box-shadow",
+    zIndex: {
+      default: "auto",
+      ":focus-visible": 10,
+    },
+    "::before": {
+      borderRadius: "calc(var(--radius) - 1px)",
+      boxShadow: {
+        default: "var(--button-outline-inset-shadow)",
+        [stylex.when.ancestor('[data-theme="dark"]', themeMarker)]:
+          "var(--button-outline-inset-shadow-dark)",
+        ":disabled": "none",
+        ":focus-visible": "none",
+        '[aria-invalid="true"]': "none",
+      },
+      content: '""',
+      inset: 0,
+      pointerEvents: "none",
+      position: "absolute",
+    },
+  },
+  separator: {
+    backgroundColor: tokens["--input"],
+    blockSize: "0.125rem",
+    borderRadius: "9999px",
+    inlineSize: "0.75rem",
+  },
+})
+
+export function OTPField({
+  xstyle: consumerXstyle,
+  className,
+  size = "default",
+  asChild,
+  children,
+  ...restProps
+}: StyleXComponentProps<
+  ComponentProps<typeof OTPFieldPrimitive.Root>,
+  {
+    size?: "default" | "lg"
+  }
+>) {
+  const props = restProps
+  const xstyle = consumerXstyle
+
+  return (
+    <OTPFieldPrimitive.Root
+      asChild={asChild}
+      data-size={size}
+      data-slot="otp-field"
+      {...mergeStylexProps(
+        stylexProps(
+          className,
+          styles.root,
+          size === "lg" ? styles.largeSize : styles.defaultSize,
+          xstyle,
+        ),
+        props,
+      )}
+    >
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {children}
+          <OTPFieldPrimitive.HiddenInput />
+        </>
+      )}
+    </OTPFieldPrimitive.Root>
+  )
+}
+
+export function OTPFieldInput({
+  xstyle: consumerXstyle,
+  className,
+  ...restProps
+}: StyleXComponentProps<ComponentProps<typeof OTPFieldPrimitive.Input>>) {
+  const props = restProps
+  const xstyle = consumerXstyle
+
+  return (
+    <OTPFieldPrimitive.Input
+      data-slot="otp-field-input"
+      spellCheck={false}
+      {...mergeStylexProps(stylexProps(className, styles.input, xstyle), props)}
+    />
+  )
+}
+
+export function OTPFieldSeparator({
+  xstyle: consumerXstyle,
+  className,
+  ...restProps
+}: StyleXComponentProps<ComponentProps<typeof Separator>>) {
+  const props = restProps
+  const xstyle = consumerXstyle
+
+  return (
+    <Separator
+      className={className}
+      xstyle={[styles.separator, xstyle]}
+      orientation="horizontal"
+      {...props}
+    />
+  )
+}
+
+export { OTPFieldPrimitive }

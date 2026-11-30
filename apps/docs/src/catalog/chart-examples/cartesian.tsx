@@ -3,14 +3,6 @@
 import type { ChartTooltipBodyRenderContext } from "@tanstack/charts/react/tooltip"
 import type { ReactNode } from "react"
 
-import { Box } from "@registry/components/ui/box"
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardPanel,
-  CardTitle,
-} from "@registry/components/ui/card"
 import {
   Chart,
   ChartContainer,
@@ -18,15 +10,6 @@ import {
   ChartTooltipContent,
 } from "@registry/components/ui/chart"
 import { Grid } from "@registry/components/ui/grid"
-import { Heading } from "@registry/components/ui/heading"
-import { Label } from "@registry/components/ui/label"
-import {
-  Select,
-  SelectItem,
-  SelectPopup,
-  SelectTrigger,
-  SelectValue,
-} from "@registry/components/ui/select"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import { tokens } from "@registry/styles/tokens.stylex"
@@ -53,6 +36,8 @@ import { useState } from "react"
 
 import { decorativeCartesianMark } from "@/catalog/chart-examples/decorative-mark"
 import { ChartUsage } from "@/catalog/chart-examples/usage"
+
+import { useChartPreviewParts } from "./preview-parts"
 
 const styles = stylex.create({
   grid: {
@@ -192,8 +177,11 @@ function ChartExample({
   variant: string
   children: ReactNode
 }) {
+  const { Section, Card, CardHeader, CardTitle, CardDescription, CardPanel } =
+    useChartPreviewParts()
+
   return (
-    <Box render={<section />} aria-label={`${family} ${variant}`}>
+    <Section aria-label={`${family} ${variant}`}>
       <Card>
         <CardHeader>
           <CardTitle>{variant}</CardTitle>
@@ -201,7 +189,7 @@ function ChartExample({
         </CardHeader>
         <CardPanel xstyle={styles.panel}>{children}</CardPanel>
       </Card>
-    </Box>
+    </Section>
   )
 }
 
@@ -214,25 +202,21 @@ function SeriesControl({
   value: string
   onChange: (value: string) => void
 }) {
+  const { Select } = useChartPreviewParts()
+
   function change(next: string | null) {
     if (next !== null) onChange(next)
   }
 
   return (
     <Stack xstyle={styles.control}>
-      <Label htmlFor={id}>Device</Label>
-      <Select items={seriesItems} value={value} onValueChange={change}>
-        <SelectTrigger id={id}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectPopup>
-          {seriesItems.map((item) => (
-            <SelectItem key={item.value} value={item.value}>
-              {item.label}
-            </SelectItem>
-          ))}
-        </SelectPopup>
-      </Select>
+      <Select
+        id={id}
+        label="Device"
+        items={seriesItems}
+        value={value}
+        onValueChange={change}
+      />
     </Stack>
   )
 }
@@ -553,10 +537,12 @@ function LineExample({ variant }: { variant: LineVariant }) {
 }
 
 export function CartesianExamples() {
+  const { Section, Heading } = useChartPreviewParts()
+
   return (
     <ChartContainer config={config}>
       <Stack>
-        <Box render={<section />} aria-label="Area examples">
+        <Section aria-label="Area examples">
           <Stack>
             <Heading>Area examples</Heading>
             <Grid xstyle={styles.grid}>
@@ -566,8 +552,8 @@ export function CartesianExamples() {
             </Grid>
             <ChartUsage type="area" />
           </Stack>
-        </Box>
-        <Box render={<section />} aria-label="Bar examples">
+        </Section>
+        <Section aria-label="Bar examples">
           <Stack>
             <Heading>Bar examples</Heading>
             <Grid xstyle={styles.grid}>
@@ -577,8 +563,8 @@ export function CartesianExamples() {
             </Grid>
             <ChartUsage type="bar" />
           </Stack>
-        </Box>
-        <Box render={<section />} aria-label="Line examples">
+        </Section>
+        <Section aria-label="Line examples">
           <Stack>
             <Heading>Line examples</Heading>
             <Grid xstyle={styles.grid}>
@@ -588,7 +574,7 @@ export function CartesianExamples() {
             </Grid>
             <ChartUsage type="line" />
           </Stack>
-        </Box>
+        </Section>
       </Stack>
     </ChartContainer>
   )

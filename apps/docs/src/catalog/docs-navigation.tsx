@@ -1,12 +1,12 @@
-import { Box } from "@registry/components/ui/box"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
+import { Box } from "@registry/providers/base-ui/components/ui/box"
 import {
   Collapsible,
   CollapsiblePanel,
   CollapsibleTrigger,
-} from "@registry/components/ui/collapsible"
-import { Link as UiLink } from "@registry/components/ui/link"
-import { ScrollArea } from "@registry/components/ui/scroll-area"
-import { useEventCallback } from "@registry/hooks/use-event-callback"
+} from "@registry/providers/base-ui/components/ui/collapsible"
+import { Link as UiLink } from "@registry/providers/base-ui/components/ui/link"
+import { ScrollArea } from "@registry/providers/base-ui/components/ui/scroll-area"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { Link, useLocation } from "@tanstack/react-router"
@@ -14,6 +14,7 @@ import { ChevronDownIcon } from "lucide-react"
 import { useState } from "react"
 
 import { navigationGroups } from "./navigation"
+import { componentPath, providerFromPath } from "./provider"
 
 const exactActiveOptions = { exact: true }
 
@@ -64,7 +65,12 @@ export function DocsNavigation({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = useLocation({ select: (location) => location.pathname })
 
   const activeGroups = navigationGroups
-    .filter((group) => group.pages.some((page) => page.url === pathname))
+    .filter((group) =>
+      group.pages.some(
+        (page) =>
+          componentPath(page.url, providerFromPath(pathname)) === pathname,
+      ),
+    )
     .map((group) => group.name)
 
   const [state, setState] = useState({ pathname, openGroups: activeGroups })
@@ -157,22 +163,26 @@ export function DocsNavigationGroup({
         </CollapsibleTrigger>
         <CollapsiblePanel>
           <Box render={<ul />} xstyle={primitiveStyles.ul}>
-            {group.pages.map((item) => (
-              <Box render={<li />} key={item.url}>
-                <Link
-                  to={item.url}
-                  activeOptions={exactActiveOptions}
-                  aria-current={pathname === item.url ? "page" : undefined}
-                  onClick={onNavigate}
-                  {...stylex.props(
-                    styles.link,
-                    pathname === item.url && styles.active,
-                  )}
-                >
-                  {item.name}
-                </Link>
-              </Box>
-            ))}
+            {group.pages.map((item) => {
+              const url = componentPath(item.url, providerFromPath(pathname))
+
+              return (
+                <Box render={<li />} key={item.url}>
+                  <Link
+                    to={url}
+                    activeOptions={exactActiveOptions}
+                    aria-current={pathname === url ? "page" : undefined}
+                    onClick={onNavigate}
+                    {...stylex.props(
+                      styles.link,
+                      pathname === url && styles.active,
+                    )}
+                  >
+                    {item.name}
+                  </Link>
+                </Box>
+              )
+            })}
           </Box>
         </CollapsiblePanel>
       </Collapsible>

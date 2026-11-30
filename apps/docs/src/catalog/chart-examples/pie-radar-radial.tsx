@@ -3,14 +3,6 @@
 import type { ChartTooltipBodyRenderContext } from "@tanstack/charts/react/tooltip"
 import type { ReactNode } from "react"
 
-import { Box } from "@registry/components/ui/box"
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardPanel,
-  CardTitle,
-} from "@registry/components/ui/card"
 import {
   Chart,
   ChartContainer,
@@ -18,15 +10,6 @@ import {
   ChartTooltipContent,
 } from "@registry/components/ui/chart"
 import { Grid } from "@registry/components/ui/grid"
-import { Heading } from "@registry/components/ui/heading"
-import { Label } from "@registry/components/ui/label"
-import {
-  Select,
-  SelectItem,
-  SelectPopup,
-  SelectTrigger,
-  SelectValue,
-} from "@registry/components/ui/select"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import { tokens } from "@registry/styles/tokens.stylex"
@@ -58,6 +41,8 @@ import { useState } from "react"
 
 import { decorativeMark } from "@/catalog/chart-examples/decorative-mark"
 import { ChartUsage } from "@/catalog/chart-examples/usage"
+
+import { useChartPreviewParts } from "./preview-parts"
 
 const styles = stylex.create({
   grid: {
@@ -189,8 +174,11 @@ function ExampleCard({
   description: string
   children: ReactNode
 }) {
+  const { Section, Card, CardHeader, CardTitle, CardDescription, CardPanel } =
+    useChartPreviewParts()
+
   return (
-    <Box render={<section />} aria-label={`${family} ${name}`}>
+    <Section aria-label={`${family} ${name}`}>
       <Card>
         <CardHeader>
           <CardTitle>{name}</CardTitle>
@@ -198,11 +186,13 @@ function ExampleCard({
         </CardHeader>
         <CardPanel>{children}</CardPanel>
       </Card>
-    </Box>
+    </Section>
   )
 }
 
 function PieExample({ variant }: { variant: PieVariant }) {
+  const { Select } = useChartPreviewParts()
+
   const [selected, setSelected] = useState(
     variant === "Interactive" ? "Search" : "",
   )
@@ -349,25 +339,15 @@ function PieExample({ variant }: { variant: PieVariant }) {
       <ChartContainer config={config}>
         {variant === "Interactive" && (
           <Stack xstyle={styles.control}>
-            <Label htmlFor="chart-source">Source</Label>
             <Select
+              id="chart-source"
+              label="Source"
               items={sources.map(({ name }) => ({ label: name, value: name }))}
               value={selected}
               onValueChange={(value) => {
                 if (value !== null) setSelected(value)
               }}
-            >
-              <SelectTrigger id="chart-source">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectPopup>
-                {sources.map(({ name }) => (
-                  <SelectItem key={name} value={name}>
-                    {name}
-                  </SelectItem>
-                ))}
-              </SelectPopup>
-            </Select>
+            />
           </Stack>
         )}
         <Chart
@@ -740,9 +720,11 @@ function RadialExample({ variant }: { variant: RadialVariant }) {
 }
 
 export function PieRadarRadialExamples() {
+  const { Section, Heading } = useChartPreviewParts()
+
   return (
     <Stack>
-      <Box render={<section />} aria-label="Pie examples">
+      <Section aria-label="Pie examples">
         <Stack>
           <Heading>Pie examples</Heading>
           <Text>Compare parts of a whole with pie and donut charts.</Text>
@@ -753,8 +735,8 @@ export function PieRadarRadialExamples() {
           </Grid>
           <ChartUsage type="pie" />
         </Stack>
-      </Box>
-      <Box render={<section />} aria-label="Radar examples">
+      </Section>
+      <Section aria-label="Radar examples">
         <Stack>
           <Heading>Radar examples</Heading>
           <Text>Compare measures across a shared radial scale.</Text>
@@ -765,8 +747,8 @@ export function PieRadarRadialExamples() {
           </Grid>
           <ChartUsage type="radar" />
         </Stack>
-      </Box>
-      <Box render={<section />} aria-label="Radial examples">
+      </Section>
+      <Section aria-label="Radial examples">
         <Stack>
           <Heading>Radial examples</Heading>
           <Text>Show progress with angle-encoded arcs.</Text>
@@ -777,7 +759,7 @@ export function PieRadarRadialExamples() {
           </Grid>
           <ChartUsage type="radial" />
         </Stack>
-      </Box>
+      </Section>
     </Stack>
   )
 }

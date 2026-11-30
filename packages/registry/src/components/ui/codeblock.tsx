@@ -1,13 +1,13 @@
 "use client"
 
-import type { ButtonProps } from "@registry/components/ui/button"
 import type { StyleXComponentProps } from "@registry/lib/stylex"
+import type { ButtonProps } from "@registry/providers/base-ui/components/ui/button"
 import type { ComponentProps, MouseEvent, ReactNode } from "react"
 
-import { Button } from "@registry/components/ui/button"
 import { Pre } from "@registry/components/ui/pre"
 import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { isString, mergeStylexProps, stylexProps } from "@registry/lib/stylex"
+import { Button } from "@registry/providers/base-ui/components/ui/button"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { CheckIcon, CopyIcon } from "lucide-react"

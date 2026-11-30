@@ -1,3 +1,5 @@
+import type { Provider } from "./install.js"
+
 export type Guidance = "design" | "agents" | "none"
 
 export function isGuidance(value: string | undefined): value is Guidance {
@@ -17,13 +19,22 @@ export function designGuidance(
     lib: `${importPrefix}lib/stylex`,
     css: `${importPrefix}styles/styles.css`,
   },
+  provider: Provider = "base-ui",
 ) {
+  function hostExample(component: string, tag: string) {
+    return provider === "ark-ui"
+      ? `<${component} asChild><${tag} /></${component}>`
+      : `<${component} render={<${tag} />} />`
+  }
+
+  const providerName = provider === "ark-ui" ? "Ark UI" : "Base UI"
+
   const block = `${begin}
 ## Yopem UI design system
 
 ### Source and imports
 
-Yopem UI provides source-owned React components with TypeScript, Base UI, and StyleX.
+Yopem UI provides source-owned React components with TypeScript, ${providerName}, and StyleX.
 Init installs only base files. Install each component before you use it.
 Use the installed source and component documentation as the API reference.
 
@@ -246,9 +257,10 @@ A fluid Container uses full width without a maximum width.
 
 Prefer design system primitives in application JSX, including unstyled wrappers and conditional branches.
 Preserve semantic elements, native attributes, events, and ref types.
+${provider === "ark-ui" ? "Use asChild on Ark parts that accept it. Pass one element. Forward props and refs to its host. Do not use the Base-style render prop." : "Use the render prop on Base UI parts that accept it."}
 
 - Start with Box. Its default element is div.
-- Use the Box render prop for semantic elements, such as \`render={<section />}\`.
+- Use a semantic host, such as \`${hostExample("Box", "section")}\`.
 - Use Flex for custom direction and alignment.
 - Use Stack or VStack for columns. Use HStack for centered rows.
 - Use Grid for columns and rows. Use Center for centering on both axes.
@@ -258,15 +270,15 @@ Preserve semantic elements, native attributes, events, and ref types.
 - Use Wrap for wrapping rows. Customize layout with \`xstyle\`.
 - Use AspectRatio for a div with CSS \`aspectRatio\`. Its optional numeric \`ratio\` defaults to \`16 / 9\`.
 - Nonpositive and nonfinite ratios use the default. AspectRatio does not clip or automatically size children.
-- Use List for unordered lists. Use \`List render={<ol />}\` for ordered lists through Base UI \`useRender\`.
+- Use List for unordered lists. Use \`${hostExample("List", "ol")}\` for ordered lists.
 - Put native \`start\` and \`reversed\` attributes on the rendered ol.
 - Use ListItem for li elements. Import List and ListItem from the same \`list\` module.
 - AspectRatio, List, ListItem, Strong, and Figcaption accept \`xstyle\`, \`className\`, native attributes, events, and refs.
 - Use Text for paragraphs. Use Heading for semantic headings.
-- Heading defaults to h2. Use \`render={<h1 />}\` through h6 for other levels.
+- Heading defaults to h2. Use \`${hostExample("Heading", "h1")}\` or another heading level for other levels.
 - Use Blockquote for quotations, Em for emphasis, Strong for importance, and Mark for marked text.
 - Strong renders strong with weight 600 and inherits surrounding typography.
-- Use Figcaption inside \`Box render={<figure />}\` for figure captions. There is no Figure primitive.
+- Use Figcaption inside \`${hostExample("Box", "figure")}\` for figure captions. There is no Figure primitive.
 - Figcaption renders figcaption with muted text, \`0.875rem\` font size, and \`1.5\` line height.
 - Use Highlight for matching words. Use Prose for readable long-form content.
 - Use Pre for generic preformatted text. It renders a native pre with mono text, preserved whitespace, and horizontal scrolling. It adds no toolbar or copy button.
@@ -335,6 +347,8 @@ configures that close control. Drawer hides its close button by default.
 CommandDialogPopup includes the Dialog close button.
 SheetPopup accepts \`surfaceXstyle\` for its inner surface. Mobile Sidebar uses
 this slot for one flat surface.
+SidebarInset renders \`main\` by default. Use \`${provider === "ark-ui" ? "asChild" : "render"}\`
+to supply a section inside an existing main landmark.
 Drawer uses one sidebar-colored surface for its frame, content, and footer.
 Select and Combobox use neutral hover and solid-accent selected rows.
 Steps is a static ordered process, not a navigation control. Center each step
@@ -354,7 +368,7 @@ Use \`ThemeSwitcher\` for Light, Dark, and System options. Render either control
 inside ThemeProvider.
 Keep ThemeScript synchronous. Keep its \`data-cfasync="false"\` attribute to prevent Rocket Loader deferral.
 
-Preserve Base UI keyboard behavior, focus management, dismissal, and disabled states.
+Preserve ${providerName} keyboard behavior, focus management, dismissal, and disabled states.
 Provide accessible names for controls. Keep visible focus styles and form labels.
 Preserve reduced motion and coarse-pointer targets. Do not communicate status through color alone.
 Test pointer and keyboard workflows, focus changes, and rendered accessibility states.

@@ -4,10 +4,13 @@ import { format } from "oxfmt"
 import ts from "typescript-api"
 
 import { sourceItems } from "./items/index"
+import { getSourcePath } from "./source-files"
 
 const root = dirname(fileURLToPath(import.meta.url))
 
-export function extractDocs() {
+export function extractDocs(ark = false) {
+  const provider = ark ? "ark-ui" : "base-ui"
+
   const configPath = resolve(root, "../tsconfig.json")
   const config = ts.readConfigFile(configPath, (path) => ts.sys.readFile(path))
 
@@ -35,8 +38,16 @@ export function extractDocs() {
   const files = sourceItems.flatMap((item) =>
     item.files
       .filter((file) => /\.tsx?$/.test(file.path))
-      .map((file) => resolve(root, file.path)),
+      .map((file) => resolve(root, getSourcePath(file, provider))),
   )
+
+  if (ark)
+    parsed.options.paths = {
+      ...parsed.options.paths,
+      "@registry/providers/base-ui/components/ui/*": [
+        resolve(root, "providers/ark-ui/components/ui/*"),
+      ],
+    }
 
   const program = ts.createProgram([...new Set(files)], parsed.options)
   const diagnostics = ts.getPreEmitDiagnostics(program)
@@ -86,7 +97,9 @@ export function extractDocs() {
     const path = node.getSourceFile().fileName.replaceAll("\\", "/")
     const dependency = path.lastIndexOf("node_modules/")
 
-    return dependency >= 0 ? path.slice(dependency + 13) : relative(root, path)
+    return dependency >= 0
+      ? path.slice(dependency + 13)
+      : relative(root, path).replace(/^providers\/(base-ui|ark-ui)\//, "")
   }
 
   function defaults(node: ts.Node, seen = new Set<ts.Node>()) {
@@ -461,7 +474,10 @@ export function extractDocs() {
     parts: item.files
       .filter((file) => /\.tsx?$/.test(file.path))
       .flatMap((file) => {
-        const source = program.getSourceFile(resolve(root, file.path))
+        const source = program.getSourceFile(
+          resolve(root, getSourcePath(file, provider)),
+        )
+
         const symbol = source && checker.getSymbolAtLocation(source)
 
         if (!symbol) throw new Error(`Cannot extract ${file.path}`)
@@ -563,4 +579,17 @@ export async function writeDocsData(data: ReturnType<typeof compactDocs>) {
 
 if (import.meta.main) {
   await writeDocsData(compactDocs(extractDocs()))
+  await Promise.all(
+    ["codeblock", "file-upload", "input-group"].map(async (name) => {
+      const file = `${name}.tsx`
+      const source = await Bun.file(resolve(root, "components/ui", file)).text()
+      await Bun.write(
+        resolve(root, "ark-preview-generated", file),
+        source.replaceAll(
+          "@registry/providers/base-ui/components/ui/",
+          "@registry/providers/ark-ui/components/ui/",
+        ),
+      )
+    }),
+  )
 }

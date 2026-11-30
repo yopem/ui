@@ -526,6 +526,8 @@ export const displayFormItems: SourceItem[] = definitions.map(
     files: [
       {
         path: `components/ui/${name}.tsx`,
+        providerSpecific:
+          baseUiComponents.has(name) || name === "theme-switcher",
         target: `@/components/ui/${name}.tsx`,
         type: "registry:ui" as const,
       },

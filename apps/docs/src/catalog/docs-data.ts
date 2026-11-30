@@ -80,7 +80,7 @@ export const guidePages = [
     title: "Introduction",
     url: "/",
     content:
-      "Copy React component source into your project. Edit it there. Components use StyleX and Base UI. Initialize your project with the CLI. Then install component source.",
+      "Copy React component source into your project. Edit it there. Components use StyleX with Base UI or Ark UI. Initialize your project with the CLI. Then install component source.",
   },
   {
     title: "Getting started",

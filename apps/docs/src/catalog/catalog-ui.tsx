@@ -1,10 +1,10 @@
 "use client"
 
-import { Box } from "@registry/components/ui/box"
 import { Flex } from "@registry/components/ui/flex"
-import { Heading } from "@registry/components/ui/heading"
-import { ScrollArea } from "@registry/components/ui/scroll-area"
 import { Text } from "@registry/components/ui/text"
+import { Box } from "@registry/providers/base-ui/components/ui/box"
+import { Heading } from "@registry/providers/base-ui/components/ui/heading"
+import { ScrollArea } from "@registry/providers/base-ui/components/ui/scroll-area"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { Suspense } from "react"

@@ -4,6 +4,8 @@ import type { FunctionComponent } from "react"
 import { lazyRouteComponent } from "@tanstack/react-router"
 import { lazy } from "react"
 
+import type { ComponentProvider } from "./provider"
+
 export interface CatalogPreview {
   component: RouteComponent
   title: string
@@ -16,8 +18,13 @@ export interface CatalogItem {
   title: string
 }
 
-const modules = import.meta.glob<{ Preview: FunctionComponent }>(
+const modules = import.meta.glob<{ Preview: FunctionComponent }>([
   "./previews/*.tsx",
+  "./previews/base-ui/*.tsx",
+])
+
+const arkModules = import.meta.glob<{ Preview: FunctionComponent }>(
+  "./previews/ark-ui/*.tsx",
 )
 
 const compositionOverrides = new Map<
@@ -97,6 +104,7 @@ const previewDescriptionValues = {
   input: "Single-line text entry",
   "input-group": "Search field with icon addon",
   kbd: "Keyboard shortcut keycaps",
+  label: "Email field label",
   link: "Link to component catalog",
   marquee: "Pauseable scrolling content",
   menu: "Field recording actions menu",
@@ -117,6 +125,7 @@ const previewDescriptionValues = {
   select: "Dropdown selection",
   separator: "Section heading and divider",
   sheet: "Edit field visit sheet",
+  sidebar: "Collapsible station workspace",
   skeleton: "Loading profile cards",
   slider: "Adjustable range",
   spinner: "Indeterminate loading spinner",
@@ -183,14 +192,31 @@ export const catalog: CatalogItem[] = Object.entries(modules)
       title,
     }
   })
-  .concat(
-    { name: "Label", slug: "label", title: "Label" },
-    { name: "Sidebar", slug: "sidebar", title: "Sidebar" },
-  )
   .toSorted((left, right) => left.title.localeCompare(right.title))
 
-export function getCatalogItem(slug: string) {
-  return catalog.find((item) => item.slug === slug)
+const arkCatalog = catalog.map((item) => {
+  const load = arkModules[`./previews/ark-ui/${item.slug}.tsx`]
+
+  return {
+    ...item,
+    preview: load
+      ? createCatalogPreview(
+          load,
+          item.preview?.title ?? `${item.title} in use`,
+        )
+      : item.preview,
+  }
+})
+
+export function getCatalog(provider: ComponentProvider) {
+  return provider === "ark-ui" ? arkCatalog : catalog
+}
+
+export function getCatalogItem(
+  slug: string,
+  provider: ComponentProvider = "base-ui",
+) {
+  return getCatalog(provider).find((item) => item.slug === slug)
 }
 
 function titleCase(value: string) {

@@ -341,6 +341,36 @@ test("layout primitives allow native elements used for render composition", () =
   expect(result.status).toBe(0)
 })
 
+test("layout primitives allow semantic hosts passed to an enabled asChild slot", () => {
+  const result = lint(
+    `import { Box } from "@/components/ui/box";
+import { Heading } from "@/components/ui/heading";
+import { Dialog } from "@ark-ui/react/dialog";
+const view = <><Box asChild>
+  {/* Host */}
+  <section />
+</Box><Heading asChild={true}><h1 /></Heading><Dialog.Content asChild><aside /></Dialog.Content></>;`,
+    { "yopem-ui/prefer-layout-primitives": "error" },
+  )
+
+  expect(result.status).toBe(0)
+})
+
+test("layout primitives still check content within asChild hosts and inactive slots", () => {
+  const result = lint(
+    `import { Box } from "@/components/ui/box";
+const view = <><Box asChild><section><span /></section></Box><Box asChild={false}><article /></Box><Box asChild><nav /><main /></Box><button asChild><figure /></button><Box asChild {...props}><address /></Box></>;`,
+    { "yopem-ui/prefer-layout-primitives": "error" },
+  )
+
+  expect(result.status).toBe(1)
+  expect(result.output.match(/instead of </g)).toHaveLength(6)
+
+  for (const tag of ["span", "article", "nav", "main", "figure", "address"])
+    expect(result.output).toContain(`instead of <${tag}>`)
+  expect(result.output).not.toContain("instead of <section>")
+})
+
 test("layout primitives replace presentational div and span by default", () => {
   const result = lint(
     `import { Box as Container, Stack } from "@/components/ui/layout";
@@ -353,6 +383,7 @@ const view = <><div><span>Text</span></div><Container /><Stack /><section /><svg
   expect(result.output).toContain("div")
   expect(result.output).toContain("span")
   expect(result.output).toContain("Box render={<section />}")
+  expect(result.output).toContain("<Box asChild><section /></Box>")
 })
 
 test("design-system-first covers semantic wrappers and typography without guessing layout", () => {
@@ -411,6 +442,7 @@ test("design-system-first covers semantic wrappers and typography without guessi
     "Mark",
     "Heading render={<h1 />}",
     "Heading render={<h6 />}",
+    "<Heading asChild><h1 /></Heading>",
     "Use Pre instead of <pre>",
   ])
     expect(typography.output).toContain(component)
@@ -574,6 +606,49 @@ const view = <><AspectRatio style={{}} xstyle={styles.root} /><Items style={{}} 
   expect(result.status).toBe(1)
   expect(result.output.match(/color cannot restyle/g)).toHaveLength(7)
   expect(result.output.match(/reactStyle styling is disabled/g)).toHaveLength(7)
+})
+
+test.each([
+  ["@registry/providers/base-ui/components/ui/toggle-group", "ToggleGroup"],
+  ["@registry/providers/ark-ui/components/ui/toggle-group", "ToggleGroup"],
+  ["@registry/components/ui/box", "Box"],
+  ["@/components/ui/toggle-group", "ToggleGroup"],
+])("styling rules recognize Yopem components from %s", (source, component) => {
+  const result = lint(
+    `import * as sx from "@stylexjs/stylex";
+import { ${component} as Part } from "${source}";
+import * as UI from "${source}";
+const styles = sx.create({ root: { color: "red" } });
+const view = <><Part style={{}} xstyle={styles.root} /><UI.${component} style={{}} xstyle={styles.root} /></>;`,
+    {
+      "yopem-ui/no-restyle": "error",
+      "yopem-ui/enforce-styling-methods": "error",
+    },
+  )
+
+  expect(result.status).toBe(1)
+  expect(result.output.match(/yopem-ui\(no-restyle\)/g)).toHaveLength(2)
+  expect(
+    result.output.match(/yopem-ui\(enforce-styling-methods\)/g),
+  ).toHaveLength(2)
+})
+
+test("direct primitive imports do not use Yopem styling policies", () => {
+  const result = lint(
+    `import * as sx from "@stylexjs/stylex";
+import { ark, ToggleGroup } from "@ark-ui/react";
+import * as Ark from "@ark-ui/react/toggle-group";
+import { Button } from "@base-ui/react/button";
+const styles = sx.create({ root: { color: "red" } });
+const view = <><ark.div {...sx.props(styles.root)} /><ToggleGroup.Root {...sx.props(styles.root)} /><Ark.ToggleGroupRoot {...sx.props(styles.root)} /><Button {...sx.props(styles.root)} /></>;`,
+    {
+      "yopem-ui/no-restyle": "error",
+      "yopem-ui/enforce-styling-methods": "error",
+      "yopem-ui/prefer-layout-primitives": "error",
+    },
+  )
+
+  expect(result.status).toBe(0)
 })
 
 test("Message, Chart, and theme controls use the default styling contracts", () => {
