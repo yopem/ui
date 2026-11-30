@@ -259,6 +259,15 @@ export const blockItems: SourceItem[] = definitions.map(
         target: `@/components/blocks/${name}.tsx`,
         type: "registry:ui",
       },
+      ...(name.startsWith("sidebar-")
+        ? [
+            {
+              path: "components/blocks/sidebar-workspace.tsx",
+              target: "@/components/blocks/sidebar-workspace.tsx",
+              type: "registry:ui" as const,
+            },
+          ]
+        : []),
     ],
   }),
 )
