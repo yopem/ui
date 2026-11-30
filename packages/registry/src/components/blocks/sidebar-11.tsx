@@ -1,6 +1,6 @@
 "use client"
 
-import { Stack } from "@registry/components/ui/stack"
+import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
 import { Text } from "@registry/components/ui/text"
 import {
   Collapsible,
@@ -29,16 +29,18 @@ import { useState } from "react"
 const styles = stylex.create({
   frame: {
     position: "relative",
-    minBlockSize: "32rem",
+    blockSize: "100svh",
+    minBlockSize: 0,
+    overflow: "hidden",
     backgroundColor: tokens["--background"],
   },
   panel: {
     "@media (min-width: 800px)": { position: "absolute", blockSize: "auto" },
   },
-  body: {
-    minInlineSize: 0,
-    flexGrow: 1,
-    padding: `calc(${tokens["--spacing"]} * 4)`,
+  pageTitle: {
+    fontSize: "0.875rem",
+    fontWeight: 500,
+    overflowWrap: "anywhere",
   },
 })
 
@@ -133,7 +135,7 @@ function Files({
 }
 
 export function Sidebar11() {
-  const [selected, setSelected] = useState("page.tsx")
+  const [selected, setSelected] = useState("button.tsx")
 
   return (
     <SidebarProvider xstyle={styles.frame}>
@@ -167,10 +169,11 @@ export function Sidebar11() {
         </SidebarContent>
         <SidebarRail />
       </Sidebar>
-      <Stack xstyle={styles.body}>
-        <SidebarTrigger />
-        <Heading>{selected}</Heading>
-      </Stack>
+      <SidebarWorkspace
+        title={<Heading xstyle={styles.pageTitle}>{selected}</Heading>}
+        trigger={<SidebarTrigger />}
+        trail="components / ui"
+      />
     </SidebarProvider>
   )
 }

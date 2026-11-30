@@ -1,8 +1,8 @@
 "use client"
 
+import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
 import { Calendar } from "@registry/components/ui/calendar"
 import { HStack } from "@registry/components/ui/hstack"
-import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import { Checkbox } from "@registry/providers/base-ui/components/ui/checkbox"
 import {
@@ -43,22 +43,24 @@ const calendars = [
 const styles = stylex.create({
   frame: {
     position: "relative",
-    minBlockSize: "32rem",
+    blockSize: "100svh",
+    minBlockSize: 0,
+    overflow: "hidden",
     backgroundColor: tokens["--background"],
   },
   panel: {
     "@media (min-width: 800px)": { position: "absolute", blockSize: "auto" },
   },
-  body: {
-    minInlineSize: 0,
-    flexGrow: 1,
-    padding: `calc(${tokens["--spacing"]} * 4)`,
+  pageTitle: {
+    fontSize: "0.875rem",
+    fontWeight: 500,
+    overflowWrap: "anywhere",
   },
 })
 
 export function Sidebar12() {
   const sidebarRef = useRef<HTMLDivElement>(null)
-  const [selected, setSelected] = useState("Calendar")
+  const [selected, setSelected] = useState("October 2024")
   const [date, setDate] = useState<Date | undefined>()
 
   return (
@@ -112,11 +114,11 @@ export function Sidebar12() {
         </SidebarFooter>
         <SidebarRail />
       </Sidebar>
-      <Stack xstyle={styles.body}>
-        <SidebarTrigger />
-        <Heading>{selected}</Heading>
-        <Text>{date?.toLocaleDateString()}</Text>
-      </Stack>
+      <SidebarWorkspace
+        title={<Heading xstyle={styles.pageTitle}>{selected}</Heading>}
+        trigger={<SidebarTrigger />}
+        layout="calendar"
+      />
     </SidebarProvider>
   )
 }
