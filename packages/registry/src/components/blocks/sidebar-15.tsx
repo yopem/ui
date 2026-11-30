@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 
 import {
   sidebarLayoutStyles,
+  SidebarIdentity,
   SidebarWorkspace,
 } from "@registry/components/blocks/sidebar-workspace"
 import { Calendar } from "@registry/components/ui/calendar"
@@ -41,6 +42,7 @@ import {
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
+import { GalleryVerticalEndIcon } from "lucide-react"
 import {
   ChevronRightIcon,
   BlocksIcon,
@@ -172,12 +174,20 @@ export function Sidebar15() {
     <SidebarProvider xstyle={styles.frame}>
       <Sidebar ref={sidebarRef} xstyle={styles.panel}>
         <SidebarHeader>
-          <Text>Workspace</Text>
-          <NativeSelect aria-label="Workspace">
-            {["Acme Inc", "Acme Corp.", "Evil Corp."].map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </NativeSelect>
+          <SidebarIdentity
+            name="Workspace"
+            icon={<GalleryVerticalEndIcon size={16} />}
+            detail={
+              <NativeSelect
+                xstyle={sidebarLayoutStyles.picker}
+                aria-label="Workspace"
+              >
+                {["Acme Inc", "Acme Corp.", "Evil Corp."].map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </NativeSelect>
+            }
+          />
         </SidebarHeader>
         <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
           <SidebarGroup>
@@ -267,9 +277,9 @@ export function Sidebar15() {
         </SidebarHeader>
         <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
           <Calendar mode="single" selected={date} onSelect={setDate} />
-          {calendars.map((calendar) => (
+          {calendars.map((calendar, index) => (
             <SidebarGroup key={calendar.name}>
-              <Collapsible defaultOpen>
+              <Collapsible defaultOpen={index === 0}>
                 <CollapsibleTrigger xstyle={sidebarLayoutStyles.row}>
                   {calendar.name}
                   <ChevronRightIcon

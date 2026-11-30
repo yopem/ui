@@ -88,9 +88,9 @@ export function Sidebar12() {
           />
         </SidebarHeader>
         <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
-          {calendars.map((calendar) => (
+          {calendars.map((calendar, index) => (
             <SidebarGroup key={calendar.name}>
-              <Collapsible defaultOpen>
+              <Collapsible defaultOpen={index === 0}>
                 <CollapsibleTrigger xstyle={sidebarLayoutStyles.row}>
                   {calendar.name}
                   <ChevronRightIcon
