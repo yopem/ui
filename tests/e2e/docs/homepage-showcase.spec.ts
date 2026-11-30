@@ -477,30 +477,43 @@ test("copy block installation and source from the gallery", async ({
   await openDocsPage(page, "/blocks?type=sidebar")
   const card = page.locator('section[aria-labelledby="block-sidebar-01"]')
 
+  await card.getByText("View block code", { exact: true }).click()
+
   for (const [label, provider] of [
     ["Base UI", "base-ui"],
     ["Ark UI", "ark-ui"],
   ]) {
+    await page
+      .getByRole("navigation", { name: "Block provider" })
+      .getByRole("link", { name: label })
+      .click()
+    await expect(
+      card.getByRole("link", { name: "Documentation" }),
+    ).toHaveAttribute(
+      "href",
+      provider === "ark-ui"
+        ? "/components/ark-ui/sidebar-01"
+        : "/components/sidebar-01",
+    )
+    await expect(card.locator("iframe")).toHaveAttribute(
+      "src",
+      provider === "ark-ui"
+        ? "/blocks/sidebar-01?provider=ark-ui"
+        : "/blocks/sidebar-01",
+    )
     await card
       .getByRole("button", { name: /Copy CLI command|Command copied/ })
       .click()
-    await page.getByRole("menuitem", { name: label, exact: true }).click()
     await expect
       .poll(() => page.evaluate(() => navigator.clipboard.readText()))
       .toMatch(
         new RegExp(
-          `init --provider ${provider} && .+@yopem-ui/cli add sidebar-01$`,
+          `init --provider ${provider} &&\\s+.+@yopem-ui/cli add sidebar-01$`,
         ),
       )
-  }
-
-  await card.getByText("View block code", { exact: true }).click()
-
-  for (const provider of ["Base UI", "Ark UI"]) {
-    await card.getByRole("button", { name: provider, exact: true }).click()
 
     const url =
-      provider === "Ark UI" ? "/r/ark-ui/sidebar-01.json" : "/r/sidebar-01.json"
+      provider === "ark-ui" ? "/r/ark-ui/sidebar-01.json" : "/r/sidebar-01.json"
 
     const item = await (await page.request.get(url)).json()
 
