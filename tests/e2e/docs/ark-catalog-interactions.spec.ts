@@ -27,7 +27,11 @@ test("@a11y Ark Dialog has no accessibility violations when open", async ({
   const trigger = page.getByRole("button", { name: "Open Dialog", exact: true })
   await trigger.click()
   const dialog = page.getByRole("dialog", { name: "Edit reservation" })
+  const backdrop = page.locator('[data-slot="dialog-backdrop"]')
+
   await expect(dialog).toBeVisible()
+  await expect(dialog).toHaveCSS("opacity", "1")
+  await expect(backdrop).toHaveCSS("opacity", "1")
 
   const results = await new AxeBuilder({ page })
     .include('[role="dialog"]')
