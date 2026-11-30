@@ -1,5 +1,6 @@
 "use client"
 
+import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import {
@@ -47,15 +48,22 @@ const groups = [
 ]
 
 const styles = stylex.create({
+  launcher: {
+    minBlockSize: "100svh",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  dialog: { inlineSize: "min(48rem,96vw)", maxInlineSize: "96vw" },
   frame: {
     position: "relative",
-    minBlockSize: "32rem",
+    blockSize: "min(34rem, 75svh)",
+    minBlockSize: 0,
     backgroundColor: tokens["--background"],
   },
-  body: {
-    minInlineSize: 0,
-    flexGrow: 1,
-    padding: `calc(${tokens["--spacing"]} * 4)`,
+  pageTitle: {
+    fontSize: "0.875rem",
+    fontWeight: 500,
+    overflowWrap: "anywhere",
   },
 })
 
@@ -63,41 +71,45 @@ export function Sidebar13() {
   const [selected, setSelected] = useState("Notifications")
 
   return (
-    <Dialog>
-      <DialogTrigger>Open settings</DialogTrigger>
-      <DialogPopup>
-        <DialogTitle>Settings</DialogTitle>
-        <SidebarProvider xstyle={styles.frame}>
-          <Sidebar collapsible="none">
-            <SidebarHeader>
-              <Text>Settings</Text>
-            </SidebarHeader>
-            <SidebarContent>
-              {groups.map((group) => (
-                <SidebarGroup key={group.title}>
-                  <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
-                  <SidebarMenu>
-                    {group.items.map((label) => (
-                      <SidebarMenuItem key={label}>
-                        <SidebarMenuButton
-                          isActive={label === selected}
-                          onClick={() => setSelected(label)}
-                        >
-                          <SidebarMenuText>{label}</SidebarMenuText>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    ))}
-                  </SidebarMenu>
-                </SidebarGroup>
-              ))}
-            </SidebarContent>
-            <SidebarRail />
-          </Sidebar>
-          <Stack xstyle={styles.body}>
-            <Heading>{selected}</Heading>
-          </Stack>
-        </SidebarProvider>
-      </DialogPopup>
-    </Dialog>
+    <Stack xstyle={styles.launcher}>
+      <Dialog>
+        <DialogTrigger>Open settings</DialogTrigger>
+        <DialogPopup xstyle={styles.dialog}>
+          <DialogTitle>Settings</DialogTitle>
+          <SidebarProvider xstyle={styles.frame}>
+            <Sidebar collapsible="none">
+              <SidebarHeader>
+                <Text>Settings</Text>
+              </SidebarHeader>
+              <SidebarContent>
+                {groups.map((group) => (
+                  <SidebarGroup key={group.title}>
+                    <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
+                    <SidebarMenu>
+                      {group.items.map((label) => (
+                        <SidebarMenuItem key={label}>
+                          <SidebarMenuButton
+                            isActive={label === selected}
+                            onClick={() => setSelected(label)}
+                          >
+                            <SidebarMenuText>{label}</SidebarMenuText>
+                          </SidebarMenuButton>
+                        </SidebarMenuItem>
+                      ))}
+                    </SidebarMenu>
+                  </SidebarGroup>
+                ))}
+              </SidebarContent>
+              <SidebarRail />
+            </Sidebar>
+            <SidebarWorkspace
+              title={<Heading xstyle={styles.pageTitle}>{selected}</Heading>}
+              trail="Settings"
+              layout="settings"
+            />
+          </SidebarProvider>
+        </DialogPopup>
+      </Dialog>
+    </Stack>
   )
 }
