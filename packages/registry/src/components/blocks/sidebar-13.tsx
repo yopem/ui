@@ -26,6 +26,26 @@ import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { useState } from "react"
 
+const groups = [
+  {
+    title: "Settings",
+    items: [
+      "Notifications",
+      "Navigation",
+      "Home",
+      "Appearance",
+      "Messages & media",
+      "Language & region",
+      "Accessibility",
+      "Mark as read",
+      "Audio & video",
+      "Connected accounts",
+      "Privacy & visibility",
+      "Advanced",
+    ],
+  },
+]
+
 const styles = stylex.create({
   frame: {
     position: "relative",
@@ -53,28 +73,23 @@ export function Sidebar13() {
               <Text>Settings</Text>
             </SidebarHeader>
             <SidebarContent>
-              <SidebarGroup>
-                <SidebarGroupLabel>Settings</SidebarGroupLabel>
-                <SidebarMenu>
-                  {[
-                    "Notifications",
-                    "Navigation",
-                    "Appearance",
-                    "Language",
-                    "Privacy",
-                    "Advanced",
-                  ].map((label) => (
-                    <SidebarMenuItem key={label}>
-                      <SidebarMenuButton
-                        isActive={selected === label}
-                        onClick={() => setSelected(label)}
-                      >
-                        <SidebarMenuText>{label}</SidebarMenuText>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroup>
+              {groups.map((group) => (
+                <SidebarGroup key={group.title}>
+                  <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
+                  <SidebarMenu>
+                    {group.items.map((label) => (
+                      <SidebarMenuItem key={label}>
+                        <SidebarMenuButton
+                          isActive={label === selected}
+                          onClick={() => setSelected(label)}
+                        >
+                          <SidebarMenuText>{label}</SidebarMenuText>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    ))}
+                  </SidebarMenu>
+                </SidebarGroup>
+              ))}
             </SidebarContent>
             <SidebarRail />
           </Sidebar>

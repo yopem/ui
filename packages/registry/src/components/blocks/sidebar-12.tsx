@@ -34,6 +34,12 @@ import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { useState } from "react"
 
+const calendars = [
+  { name: "My Calendars", items: ["Personal", "Work", "Family"] },
+  { name: "Favorites", items: ["Holidays", "Birthdays"] },
+  { name: "Other", items: ["Travel", "Reminders", "Deadlines"] },
+]
+
 const styles = stylex.create({
   frame: {
     position: "relative",
@@ -62,40 +68,25 @@ export function Sidebar12() {
           <Calendar mode="single" selected={date} onSelect={setDate} />
         </SidebarHeader>
         <SidebarContent>
-          <SidebarGroup>
-            <Collapsible defaultOpen>
-              <CollapsibleTrigger>My calendars</CollapsibleTrigger>
-              <CollapsiblePanel>
-                <SidebarMenu>
-                  {["Personal", "Work"].map((label) => (
-                    <SidebarMenuItem key={label}>
-                      <HStack>
-                        <Checkbox aria-label={label} defaultChecked />
-                        <Text>{label}</Text>
-                      </HStack>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </CollapsiblePanel>
-            </Collapsible>
-          </SidebarGroup>
-          <SidebarGroup>
-            <Collapsible defaultOpen>
-              <CollapsibleTrigger>Other calendars</CollapsibleTrigger>
-              <CollapsiblePanel>
-                <SidebarMenu>
-                  {["Holidays", "Birthdays"].map((label) => (
-                    <SidebarMenuItem key={label}>
-                      <HStack>
-                        <Checkbox aria-label={label} defaultChecked />
-                        <Text>{label}</Text>
-                      </HStack>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </CollapsiblePanel>
-            </Collapsible>
-          </SidebarGroup>
+          {calendars.map((calendar) => (
+            <SidebarGroup key={calendar.name}>
+              <Collapsible defaultOpen>
+                <CollapsibleTrigger>{calendar.name}</CollapsibleTrigger>
+                <CollapsiblePanel>
+                  <SidebarMenu>
+                    {calendar.items.map((label) => (
+                      <SidebarMenuItem key={label}>
+                        <HStack>
+                          <Checkbox aria-label={label} defaultChecked />
+                          <Text>{label}</Text>
+                        </HStack>
+                      </SidebarMenuItem>
+                    ))}
+                  </SidebarMenu>
+                </CollapsiblePanel>
+              </Collapsible>
+            </SidebarGroup>
+          ))}
         </SidebarContent>
         <SidebarFooter>
           <Menu>
