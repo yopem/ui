@@ -220,7 +220,9 @@ test("public registry inventory ships source, dependencies, and documentation", 
       const target =
         item.type === "registry:hook"
           ? `@/hooks/${item.name}.ts`
-          : `@/components/ui/${item.name}.tsx`
+          : item.categories.includes("blocks")
+            ? `@/components/blocks/${item.name}.tsx`
+            : `@/components/ui/${item.name}.tsx`
 
       expect(item.files).toEqual(
         expect.arrayContaining([expect.objectContaining({ target })]),
