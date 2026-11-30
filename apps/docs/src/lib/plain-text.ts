@@ -177,6 +177,7 @@ See the lint guide for rule defaults, options, and file overrides.
 ## Documentation
 
 ${guideLinks}
+- [Blocks](${url("/blocks")}): Browse live block previews
 - [Components](${url("/components.md")}): Browse all components
 
 ## Components

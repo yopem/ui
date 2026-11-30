@@ -1,0 +1,225 @@
+import AxeBuilder from "@axe-core/playwright"
+import { expect, test } from "@playwright/test"
+
+import { openPreview } from "./helpers"
+
+for (const prefix of ["", "ark-ui/"]) {
+  for (const [group, count] of [
+    ["login", 5],
+    ["signup", 5],
+    ["sidebar", 16],
+  ] as const) {
+    for (let number = 1; number <= count; number++) {
+      const slug = `${prefix}${group}-${String(number).padStart(2, "0")}`
+      test(`${slug} provides an accessible block @a11y`, async ({ page }) => {
+        await openPreview(page, slug)
+        const preview = page.getByLabel(/live preview$/).first()
+
+        if (group === "sidebar") {
+          if (number === 13) {
+            await preview.getByRole("button", { name: "Open settings" }).click()
+
+            const dialog = page.getByRole("dialog", {
+              name: "Settings",
+              exact: true,
+            })
+
+            await expect(dialog).toBeVisible()
+            await expect(
+              dialog.getByRole("region", { name: "Workspace" }),
+            ).toBeVisible()
+
+            if ((page.viewportSize()?.width ?? 0) < 800)
+              await dialog
+                .getByRole("combobox", { name: "Settings section" })
+                .selectOption("Appearance")
+            else
+              await dialog
+                .getByRole("button", { name: "Appearance", exact: true })
+                .click()
+            await expect(
+              dialog.getByRole("heading", { name: "Appearance" }),
+            ).toBeVisible()
+            expect(
+              (
+                await new AxeBuilder({ page })
+                  .include('[role="dialog"]')
+                  .analyze()
+              ).violations,
+            ).toEqual([])
+            await page.keyboard.press("Escape")
+            await expect(
+              preview.getByRole("button", { name: "Open settings" }),
+            ).toBeFocused()
+          } else {
+            const workspace = preview.getByRole("region", { name: "Workspace" })
+
+            const titleArea =
+              number === 16
+                ? preview.getByRole("region", { name: "Site header" })
+                : workspace
+
+            await expect(titleArea.getByRole("heading").first()).toBeVisible()
+            const bounds = await workspace.boundingBox()
+            expect(bounds?.width).toBeGreaterThan(0)
+            expect(
+              await workspace.evaluate(
+                (element) => element.scrollWidth <= element.clientWidth + 1,
+              ),
+            ).toBe(true)
+
+            const toggle = preview
+              .getByRole("button", { name: /toggle sidebar/i })
+              .first()
+
+            const mobile = (page.viewportSize()?.width ?? 0) < 800
+
+            if (mobile) await toggle.click()
+
+            const panel = mobile ? page.getByRole("dialog") : preview
+
+            if (number === 1) {
+              const viewport = panel
+                .locator('[data-slot="scroll-area-viewport"]')
+                .first()
+
+              const content = viewport.locator('[data-slot="sidebar-content"]')
+              await expect(content).toHaveCSS("overflow-y", "visible")
+              await expect(viewport).toBeVisible()
+            }
+
+            if (number === 6) {
+              await panel
+                .getByRole("button", { name: "Getting Started", exact: true })
+                .click()
+
+              const choice = page.getByRole("menuitemradio", {
+                name: "Project Structure",
+              })
+
+              await choice.click()
+
+              if (await choice.isVisible()) await page.keyboard.press("Escape")
+              await expect(choice).toBeHidden()
+            } else if (number === 11) {
+              await panel
+                .getByRole("button", { name: "src", exact: true })
+                .click()
+              await panel
+                .getByRole("button", { name: "routes", exact: true })
+                .click()
+              await panel
+                .getByRole("button", { name: "api", exact: true })
+                .click()
+              await panel
+                .getByRole("button", { name: "hello.ts", exact: true })
+                .click()
+            } else if (number === 12) {
+              const header = panel
+                .locator('[data-slot="sidebar-header"]')
+                .filter({ has: page.getByRole("grid") })
+                .first()
+
+              expect(
+                await header.evaluate(
+                  (el) => el.scrollWidth <= el.clientWidth + 1,
+                ),
+              ).toBe(true)
+
+              const personal = panel.getByRole("checkbox", {
+                name: "Personal",
+                exact: true,
+              })
+
+              await expect(personal).toBeChecked()
+              await personal.press("Space")
+              await expect(personal).not.toBeChecked()
+            }
+
+            if (mobile) {
+              await expect(panel).toBeVisible()
+              await page.keyboard.press("Escape")
+              await expect(panel).toBeHidden()
+            } else {
+              const projects = preview
+                .getByText("Projects", { exact: true })
+                .first()
+
+              if (number === 7) await expect(projects).toBeVisible()
+
+              const before = await workspace.boundingBox()
+              await toggle.click()
+
+              if (number === 7) await expect(projects).toBeHidden()
+
+              if (number === 7 || number === 9)
+                await expect
+                  .poll(async () => (await workspace.boundingBox())?.width ?? 0)
+                  .toBeGreaterThan(before?.width ?? 0)
+            }
+          }
+        } else {
+          const email = preview.getByLabel("Email", { exact: true })
+          await email.fill("reader@example.com")
+          await expect(email).toHaveValue("reader@example.com")
+
+          if (
+            number === 1 ||
+            number === 2 ||
+            number === 4 ||
+            number === 5 ||
+            (group === "login" && number === 3)
+          ) {
+            const providers =
+              number === 2
+                ? ["GitHub"]
+                : number === 1
+                  ? ["Google"]
+                  : number === 4
+                    ? ["Apple", "Google", "Facebook"]
+                    : ["Apple", "Google"]
+
+            for (const provider of providers) {
+              const button = preview.getByRole("button", {
+                name: `Continue with ${provider}`,
+                exact: true,
+              })
+
+              await expect(
+                button.locator('svg[aria-hidden="true"]'),
+              ).toBeVisible()
+            }
+          }
+
+          if (number === 4) {
+            const buttons = preview.getByRole("button", {
+              name: /^Continue with /,
+            })
+
+            const tops = await buttons.evaluateAll((nodes) =>
+              nodes.map((node) => Math.round(node.getBoundingClientRect().top)),
+            )
+
+            expect(new Set(tops).size).toBe(1)
+            const card = preview.locator('[data-slot="card"]')
+            expect(
+              await card.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+            ).toBe(true)
+          }
+
+          await expect(preview.locator('input[type="password"]')).toHaveCount(
+            number === 5 ? 0 : group === "signup" ? 2 : 1,
+          )
+        }
+
+        expect(
+          (
+            await new AxeBuilder({ page })
+              .include('[aria-label$="live preview"]')
+              .analyze()
+          ).violations,
+        ).toEqual([])
+      })
+    }
+  }
+}

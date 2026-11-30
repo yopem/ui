@@ -91,6 +91,7 @@ const primitiveStyles = stylex.create({
     borderStartEndRadius: 0,
     marginBlockStart: "calc(var(--spacing) * -1)",
   },
+  compact: { marginBlock: 0 },
   box3: {
     backgroundColor: tokens["--code"],
     color: tokens["--code-foreground"],
@@ -189,11 +190,13 @@ export function CopyableCode({
   header,
   language,
   preview = false,
+  compact = false,
   title = "Code",
 }: {
   code: string
   header?: string
   language?: string
+  compact?: boolean
   preview?: boolean
   title?: string
 }) {
@@ -294,7 +297,10 @@ export function CopyableCode({
   }
 
   return (
-    <Box data-testid="copyable-code" xstyle={primitiveStyles.box3}>
+    <Box
+      data-testid="copyable-code"
+      xstyle={[primitiveStyles.box3, compact && primitiveStyles.compact]}
+    >
       {contents}
     </Box>
   )

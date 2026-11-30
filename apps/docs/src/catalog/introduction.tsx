@@ -314,6 +314,9 @@ export function Introduction() {
         </Box>
         <Box render={<nav aria-label="Homepage sections" />}>
           <Wrap xstyle={styles.sectionLinks}>
+            <Link to="/blocks" {...stylex.props(styles.sectionLink)}>
+              Blocks
+            </Link>
             {showcaseGroups.map((group) => (
               <a
                 key={group.id}

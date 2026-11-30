@@ -10,6 +10,18 @@ description: >-
 
 # Yopem UI
 
+## Blocks
+
+Install login, signup, and sidebar blocks by their numbered registry names. The
+CLI puts blocks in the `blocks` directory under the configured components
+directory. Connect authentication forms to your authentication service before
+use. Authentication blocks with social buttons install
+components/icons/social.tsx. Reuse AppleIcon, FacebookIcon, GitHubIcon, and
+GoogleIcon from this file. Give icon-only buttons an accessible name. Sidebar
+blocks share the installed sidebar-workspace.tsx file. Sidebar10 and Sidebar13
+open their panels by default. Set defaultOpen to false to start with the panel
+closed.
+
 ## Primitive provider
 
 Read `provider` in the `ui.json` for the package that owns the copied source. A
@@ -40,7 +52,7 @@ its host.
 4. Check the Oxlint configuration before choosing style overrides.
 
 Yopem UI copies source into the project. It does not provide a component npm
-package. Do not install `@yopem-ui/ui` or substitute shadcn/Radix APIs.
+package. Do not install `@yopem-ui/ui` or substitute other component APIs.
 
 The examples use the default `@/` alias. Shared workspaces use their UI package
 name instead. Follow the project's installed import paths.

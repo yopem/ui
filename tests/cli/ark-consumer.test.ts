@@ -87,7 +87,7 @@ for (const {
   composition,
   unsupported,
 } of consumers) {
-  test(`packed CLI builds the ${provider} Checkbox consumer`, async () => {
+  test(`packed CLI builds the ${provider} Checkbox and block consumer`, async () => {
     const project = join(directory, provider)
     writeViteApp(
       project,
@@ -118,7 +118,7 @@ createRoot(container).render(<App />)
           module: "esnext",
           moduleResolution: "bundler",
           target: "esnext",
-          types: ["vite/client"],
+          types: ["vite/client", "node"],
         },
         include: ["src"],
       }),
@@ -131,6 +131,7 @@ createRoot(container).render(<App />)
       "--prefer-offline",
       "-d",
       ...archives,
+      "@types/node",
       "@types/react@19",
       "@types/react-dom@19",
     )
@@ -167,6 +168,32 @@ createRoot(container).render(<App />)
       "checkbox",
       ...registry,
     )
+
+    for (const [group, count] of [
+      ["login", 5],
+      ["signup", 5],
+      ["sidebar", 16],
+    ] as const) {
+      for (let index = 1; index <= count; index++) {
+        const block = `${group}-${String(index).padStart(2, "0")}`
+        await run(
+          logs,
+          project,
+          "bunx",
+          "--no-install",
+          "yopem-ui",
+          "add",
+          block,
+          ...registry,
+        )
+        expect(
+          await Bun.file(
+            join(project, `src/components/blocks/${block}.tsx`),
+          ).exists(),
+        ).toBe(true)
+      }
+    }
+
     const tree = await run(logs, project, "bun", "pm", "ls", "--all")
     expect(tree).toContain(`${dependency}@`)
     expect(tree).not.toContain(`${excluded}@`)

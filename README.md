@@ -73,6 +73,32 @@ except for local HTTP. It must not contain credentials, query strings, or
 fragments. The CLI rejects redirects. See
 [installation](https://ui.yopem.com/docs/installation).
 
+## Install a block
+
+[Browse blocks](https://ui.yopem.com/blocks). Select Base UI or Ark UI for the
+gallery. Each preview starts in Desktop mode. Select Tablet or Mobile to try a
+narrower layout.
+
+Choose `login-01` through `login-05`, `signup-01` through `signup-05`, or
+`sidebar-01` through `sidebar-16`. Install one layout by name:
+
+```sh
+bunx --bun @yopem-ui/cli add sidebar-09
+```
+
+Both providers install blocks under `components/blocks`. The CLI installs their
+UI primitives separately. Import the layout from the block file:
+
+```tsx
+import { Sidebar09 } from "@/components/blocks/sidebar-09"
+
+export function MailPage() {
+  return <Sidebar09 />
+}
+```
+
+Authentication blocks provide forms, not an authentication service.
+
 ## Styling
 
 Use `Box` for generic containers. Use its `render` prop to select a semantic
