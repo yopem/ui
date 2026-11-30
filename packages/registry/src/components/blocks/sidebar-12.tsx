@@ -65,14 +65,27 @@ const styles = stylex.create({
 export function Sidebar12() {
   const sidebarRef = useRef<HTMLDivElement>(null)
   const [selected, setSelected] = useState("October 2024")
-  const [date, setDate] = useState<Date | undefined>()
+  const [date, setDate] = useState<Date | undefined>(() => new Date(2024, 9, 1))
 
   return (
     <SidebarProvider xstyle={styles.frame}>
       <Sidebar ref={sidebarRef} xstyle={styles.panel}>
         <SidebarHeader>
           <Text>Calendar</Text>
-          <Calendar mode="single" selected={date} onSelect={setDate} />
+          <Calendar
+            mode="single"
+            defaultMonth={date}
+            selected={date}
+            onSelect={setDate}
+            onMonthChange={(month) =>
+              setSelected(
+                month.toLocaleDateString("en-US", {
+                  month: "long",
+                  year: "numeric",
+                }),
+              )
+            }
+          />
         </SidebarHeader>
         <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
           {calendars.map((calendar) => (
