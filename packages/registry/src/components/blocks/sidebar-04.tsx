@@ -20,7 +20,7 @@ import {
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { useState } from "react"
+import { useId, useState } from "react"
 
 const styles = stylex.create({
   frame: {
@@ -39,6 +39,7 @@ const styles = stylex.create({
 })
 
 export function Sidebar04() {
+  const contentId = useId()
   const [selected, setSelected] = useState("Installation")
 
   return (
@@ -60,6 +61,7 @@ export function Sidebar04() {
                 <SidebarMenuSub>
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
+                      href={`#${contentId}`}
                       onClick={() => setSelected("Installation")}
                     >
                       Installation
@@ -67,6 +69,7 @@ export function Sidebar04() {
                   </SidebarMenuSubItem>
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
+                      href={`#${contentId}`}
                       onClick={() => setSelected("Project Structure")}
                     >
                       Project Structure
@@ -88,6 +91,7 @@ export function Sidebar04() {
                 <SidebarMenuSub>
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
+                      href={`#${contentId}`}
                       onClick={() => setSelected("Routing")}
                     >
                       Routing
@@ -95,6 +99,7 @@ export function Sidebar04() {
                   </SidebarMenuSubItem>
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
+                      href={`#${contentId}`}
                       onClick={() => setSelected("Data Fetching")}
                     >
                       Data Fetching
@@ -102,6 +107,7 @@ export function Sidebar04() {
                   </SidebarMenuSubItem>
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
+                      href={`#${contentId}`}
                       onClick={() => setSelected("Rendering")}
                     >
                       Rendering
@@ -109,6 +115,7 @@ export function Sidebar04() {
                   </SidebarMenuSubItem>
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
+                      href={`#${contentId}`}
                       onClick={() => setSelected("Caching")}
                     >
                       Caching
@@ -128,6 +135,7 @@ export function Sidebar04() {
                 <SidebarMenuSub>
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
+                      href={`#${contentId}`}
                       onClick={() => setSelected("Accessibility")}
                     >
                       Accessibility
@@ -135,6 +143,7 @@ export function Sidebar04() {
                   </SidebarMenuSubItem>
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
+                      href={`#${contentId}`}
                       onClick={() => setSelected("Fast Refresh")}
                     >
                       Fast Refresh
@@ -142,6 +151,7 @@ export function Sidebar04() {
                   </SidebarMenuSubItem>
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
+                      href={`#${contentId}`}
                       onClick={() => setSelected("Supported Browsers")}
                     >
                       Supported Browsers
@@ -161,6 +171,7 @@ export function Sidebar04() {
                 <SidebarMenuSub>
                   <SidebarMenuSubItem>
                     <SidebarMenuSubButton
+                      href={`#${contentId}`}
                       onClick={() => setSelected("Contribution Guide")}
                     >
                       Contribution Guide
@@ -175,7 +186,7 @@ export function Sidebar04() {
       </Sidebar>
       <Stack xstyle={styles.body}>
         <SidebarTrigger />
-        <Heading>{selected}</Heading>
+        <Heading id={contentId}>{selected}</Heading>
       </Stack>
     </SidebarProvider>
   )

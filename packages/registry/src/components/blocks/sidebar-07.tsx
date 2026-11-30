@@ -72,6 +72,7 @@ export function Sidebar07() {
                 (label) => (
                   <SidebarMenuItem key={label}>
                     <SidebarMenuButton
+                      aria-label={label}
                       isActive={selected === label}
                       onClick={() => setSelected(label)}
                     >
@@ -90,6 +91,7 @@ export function Sidebar07() {
                 (label) => (
                   <SidebarMenuItem key={label}>
                     <SidebarMenuButton
+                      aria-label={label}
                       isActive={selected === label}
                       onClick={() => setSelected(label)}
                     >
@@ -107,6 +109,7 @@ export function Sidebar07() {
               {["Get help", "Feedback"].map((label) => (
                 <SidebarMenuItem key={label}>
                   <SidebarMenuButton
+                    aria-label={label}
                     isActive={selected === label}
                     onClick={() => setSelected(label)}
                   >
