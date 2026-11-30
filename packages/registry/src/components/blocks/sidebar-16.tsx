@@ -148,6 +148,7 @@ export function Sidebar16() {
           controlXstyle={styles.search}
           type="search"
           aria-label="Search navigation"
+          placeholder="Type to search…"
           value={search}
           onChange={(event) => setSearch(event.currentTarget.value)}
         />
@@ -260,6 +261,7 @@ export function Sidebar16() {
             </Heading>
           }
           inset
+          hideHeader
         />
       </HStack>
     </SidebarProvider>
