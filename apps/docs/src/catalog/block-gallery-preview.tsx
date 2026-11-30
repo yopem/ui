@@ -26,8 +26,9 @@ const styles = stylex.create({
     borderRadius: tokens["--radius"],
     backgroundColor: tokens["--background"],
   },
+  tablet: { maxInlineSize: "768px", aspectRatio: "4 / 3" },
   mobile: {
-    maxInlineSize: "24rem",
+    maxInlineSize: "390px",
     aspectRatio: "9 / 16",
     maxBlockSize: "42rem",
   },
@@ -44,16 +45,19 @@ const styles = stylex.create({
   }),
 })
 
-export function SidebarGalleryPreview({
+export function BlockGalleryPreview({
   name,
   src,
 }: {
   name: string
   src: string
 }) {
-  const [mobile, setMobile] = useState(false)
+  const [size, setSize] = useState<"Desktop" | "Tablet" | "Mobile">("Desktop")
   const [width, setWidth] = useState(0)
-  const virtualWidth = mobile ? width : Math.max(width, 1024)
+
+  const virtualWidth =
+    size === "Mobile" ? 390 : size === "Tablet" ? 768 : Math.max(width, 1024)
+
   const scale = width && virtualWidth ? width / virtualWidth : 1
 
   return (
@@ -62,26 +66,25 @@ export function SidebarGalleryPreview({
         render={<fieldset aria-label={`${name} preview size`} />}
         xstyle={styles.tools}
       >
-        <Button
-          size="sm"
-          variant={mobile ? "ghost" : "secondary"}
-          aria-pressed={!mobile}
-          onClick={() => setMobile(false)}
-        >
-          Desktop
-        </Button>
-        <Button
-          size="sm"
-          variant={mobile ? "secondary" : "ghost"}
-          aria-pressed={mobile}
-          onClick={() => setMobile(true)}
-        >
-          Mobile
-        </Button>
+        {(["Desktop", "Tablet", "Mobile"] as const).map((option) => (
+          <Button
+            key={option}
+            size="sm"
+            variant={option === size ? "secondary" : "ghost"}
+            aria-pressed={option === size}
+            onClick={() => setSize(option)}
+          >
+            {option}
+          </Button>
+        ))}
       </Box>
       <Box
         ref={observeWidth}
-        xstyle={[styles.viewport, mobile && styles.mobile]}
+        xstyle={[
+          styles.viewport,
+          size === "Mobile" && styles.mobile,
+          size === "Tablet" && styles.tablet,
+        ]}
       >
         <iframe
           loading="lazy"

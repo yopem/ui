@@ -13,18 +13,17 @@ import {
 } from "@registry/providers/base-ui/components/ui/tabs"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { createFileRoute } from "@tanstack/react-router"
-import { Link } from "@tanstack/react-router"
+import { createFileRoute, Link } from "@tanstack/react-router"
 import { z } from "zod"
 
 import {
   BlockGalleryCode,
   blockInstallCommand,
 } from "@/catalog/block-gallery-code"
+import { BlockGalleryPreview } from "@/catalog/block-gallery-preview"
 import { CopyableCode } from "@/catalog/code-block"
 import { DocumentationLayout } from "@/catalog/docs-layout"
 import { docsStyles } from "@/catalog/docs-styles"
-import { SidebarGalleryPreview } from "@/catalog/sidebar-gallery-preview"
 import { createSeo } from "@/lib/seo"
 
 const category = z.enum(["login", "signup", "sidebar"])
@@ -48,16 +47,6 @@ const styles = stylex.create({
   page: { paddingBlock: "3rem" },
   current: { fontWeight: 600, color: tokens["--foreground"] },
   gallery: { gap: "3rem" },
-  preview: {
-    display: "block",
-    inlineSize: "100%",
-    blockSize: "min(44rem, 78svh)",
-    borderWidth: 1,
-    borderStyle: "solid",
-    borderColor: tokens["--card-border"],
-    borderRadius: tokens["--radius"],
-    backgroundColor: tokens["--background"],
-  },
 })
 
 function BlocksPage() {
@@ -143,19 +132,10 @@ function BlocksPage() {
                                 provider={provider}
                                 previewUrl={previewUrl}
                               />
-                              {name.startsWith("sidebar-") ? (
-                                <SidebarGalleryPreview
-                                  name={name}
-                                  src={previewUrl}
-                                />
-                              ) : (
-                                <iframe
-                                  title={`${name} preview`}
-                                  src={previewUrl}
-                                  loading="lazy"
-                                  {...stylex.props(styles.preview)}
-                                />
-                              )}
+                              <BlockGalleryPreview
+                                name={name}
+                                src={previewUrl}
+                              />
                               <CopyableCode
                                 code={blockInstallCommand(name, provider)}
                                 title="install command"
