@@ -12,6 +12,7 @@ import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -41,6 +42,96 @@ const styles = stylex.create({
   },
 })
 
+interface Entry {
+  name: string
+  children?: Entry[]
+}
+
+const tree: Entry[] = [
+  {
+    name: "app",
+    children: [
+      {
+        name: "api",
+        children: [
+          { name: "hello", children: [{ name: "route.ts" }] },
+          { name: "page.tsx" },
+          { name: "layout.tsx" },
+          { name: "blog", children: [{ name: "page.tsx" }] },
+        ],
+      },
+    ],
+  },
+  {
+    name: "components",
+    children: [
+      { name: "ui", children: [{ name: "button.tsx" }, { name: "card.tsx" }] },
+      { name: "header.tsx" },
+      { name: "footer.tsx" },
+    ],
+  },
+  { name: "lib", children: [{ name: "util.ts" }] },
+  {
+    name: "public",
+    children: [{ name: "favicon.ico" }, { name: "vercel.svg" }],
+  },
+  { name: ".gitignore" },
+  { name: "next.config.js" },
+  { name: "package.json" },
+  { name: "README.md" },
+]
+
+function Files({
+  entries,
+  path,
+  selected,
+  select,
+}: {
+  entries: readonly Entry[]
+  path: string
+  selected: string
+  select: (path: string) => void
+}) {
+  return (
+    <SidebarMenu>
+      {entries.map((entry) => {
+        if (!entry.children) {
+          const file = path + entry.name
+
+          return (
+            <SidebarMenuItem key={file}>
+              <SidebarMenuButton
+                isActive={selected === file}
+                onClick={() => select(file)}
+              >
+                <SidebarMenuText>{entry.name}</SidebarMenuText>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )
+        }
+
+        const { name: folder, children } = entry
+
+        return (
+          <SidebarMenuItem key={folder}>
+            <Collapsible defaultOpen={folder === "app"}>
+              <CollapsibleTrigger>{folder}</CollapsibleTrigger>
+              <CollapsiblePanel>
+                <Files
+                  entries={children}
+                  path={`${path}${folder}/`}
+                  selected={selected}
+                  select={select}
+                />
+              </CollapsiblePanel>
+            </Collapsible>
+          </SidebarMenuItem>
+        )
+      })}
+    </SidebarMenu>
+  )
+}
+
 export function Sidebar11() {
   const [selected, setSelected] = useState("page.tsx")
 
@@ -52,61 +143,26 @@ export function Sidebar11() {
         </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
-            <Collapsible defaultOpen>
-              <CollapsibleTrigger>app</CollapsibleTrigger>
-              <CollapsiblePanel>
-                <SidebarMenu>
-                  {["layout.tsx", "page.tsx"].map((label) => (
-                    <SidebarMenuItem key={label}>
-                      <SidebarMenuButton
-                        isActive={selected === label}
-                        onClick={() => setSelected(label)}
-                      >
-                        <SidebarMenuText>{label}</SidebarMenuText>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </CollapsiblePanel>
-            </Collapsible>
+            <SidebarGroupLabel>Changes</SidebarGroupLabel>
+            <Files
+              entries={[
+                { name: "README.md" },
+                { name: "api/hello/route.ts" },
+                { name: "app/layout.tsx" },
+              ]}
+              path=""
+              selected={selected}
+              select={setSelected}
+            />
           </SidebarGroup>
           <SidebarGroup>
-            <Collapsible defaultOpen>
-              <CollapsibleTrigger>components</CollapsibleTrigger>
-              <CollapsiblePanel>
-                <SidebarMenu>
-                  {["button.tsx", "dialog.tsx"].map((label) => (
-                    <SidebarMenuItem key={label}>
-                      <SidebarMenuButton
-                        isActive={selected === label}
-                        onClick={() => setSelected(label)}
-                      >
-                        <SidebarMenuText>{label}</SidebarMenuText>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </CollapsiblePanel>
-            </Collapsible>
-          </SidebarGroup>
-          <SidebarGroup>
-            <Collapsible defaultOpen>
-              <CollapsibleTrigger>lib</CollapsibleTrigger>
-              <CollapsiblePanel>
-                <SidebarMenu>
-                  {["utils.ts"].map((label) => (
-                    <SidebarMenuItem key={label}>
-                      <SidebarMenuButton
-                        isActive={selected === label}
-                        onClick={() => setSelected(label)}
-                      >
-                        <SidebarMenuText>{label}</SidebarMenuText>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </CollapsiblePanel>
-            </Collapsible>
+            <SidebarGroupLabel>Files</SidebarGroupLabel>
+            <Files
+              entries={tree}
+              path=""
+              selected={selected}
+              select={setSelected}
+            />
           </SidebarGroup>
         </SidebarContent>
         <SidebarRail />
