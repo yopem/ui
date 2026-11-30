@@ -112,12 +112,14 @@ const styles = stylex.create({
   },
 })
 
-export function Sidebar13() {
+export function Sidebar13({
+  defaultOpen = true,
+}: { defaultOpen?: boolean } = {}) {
   const [selected, setSelected] = useState("Notifications")
 
   return (
     <Stack xstyle={styles.launcher}>
-      <Dialog>
+      <Dialog defaultOpen={defaultOpen}>
         <DialogTrigger>Open settings</DialogTrigger>
         <DialogPopup xstyle={styles.dialog}>
           <DialogTitle>Settings</DialogTitle>

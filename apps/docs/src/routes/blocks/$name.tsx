@@ -1,10 +1,19 @@
 import { blockItems } from "@registry/items/blocks"
 import { Box } from "@registry/providers/base-ui/components/ui/box"
-import { createFileRoute, notFound } from "@tanstack/react-router"
+import {
+  createFileRoute,
+  lazyRouteComponent,
+  notFound,
+} from "@tanstack/react-router"
 import { Suspense } from "react"
 
 import { getCatalogItem } from "@/catalog/components"
 import { createSeo } from "@/lib/seo"
+
+const SettingsPreview = lazyRouteComponent(
+  () => import("@registry/components/blocks/sidebar-13"),
+  "Sidebar13",
+)
 
 export const Route = createFileRoute("/blocks/$name")({
   loader: ({ params }) => {
@@ -34,7 +43,7 @@ function BlockPreview() {
   return (
     <Box render={<main aria-label={`${name} preview`} />}>
       <Suspense fallback={null}>
-        <Preview />
+        {name === "sidebar-13" ? <SettingsPreview /> : <Preview />}
       </Suspense>
     </Box>
   )
