@@ -1,7 +1,7 @@
 "use client"
 
+import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
 import { HStack } from "@registry/components/ui/hstack"
-import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import {
   Collapsible,
@@ -58,22 +58,34 @@ const groups = [
 ]
 
 const styles = stylex.create({
-  row: { position: "relative", alignItems: "stretch", flexGrow: 1, gap: 0 },
+  row: {
+    minBlockSize: 0,
+    position: "relative",
+    alignItems: "stretch",
+    flexGrow: 1,
+    gap: 0,
+  },
   frame: {
     flexDirection: "column",
     position: "relative",
-    minBlockSize: "32rem",
+    blockSize: "100svh",
+    minBlockSize: 0,
+    overflow: "hidden",
     backgroundColor: tokens["--background"],
   },
   panel: {
     "@media (min-width: 800px)": { position: "absolute", blockSize: "auto" },
   },
-  body: {
-    minInlineSize: 0,
-    flexGrow: 1,
-    padding: `calc(${tokens["--spacing"]} * 4)`,
+  pageTitle: {
+    fontSize: "0.875rem",
+    fontWeight: 500,
+    overflowWrap: "anywhere",
   },
   header: {
+    minBlockSize: "3.5rem",
+    paddingInline: "1rem",
+    borderBlockEnd: `1px solid ${tokens["--border"]}`,
+    flexShrink: 0,
     position: "sticky",
     top: 0,
     zIndex: 1,
@@ -180,9 +192,14 @@ export function Sidebar16() {
           </SidebarFooter>
           <SidebarRail />
         </Sidebar>
-        <Stack xstyle={styles.body}>
-          <Heading id={contentId}>{selected}</Heading>
-        </Stack>
+        <SidebarWorkspace
+          title={
+            <Heading xstyle={styles.pageTitle} id={contentId}>
+              {selected}
+            </Heading>
+          }
+          inset
+        />
       </HStack>
     </SidebarProvider>
   )
