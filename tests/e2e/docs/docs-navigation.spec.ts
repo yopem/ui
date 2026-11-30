@@ -209,7 +209,12 @@ for (const [path, previous, next] of [
   ["/components/tooltip", "/components/toolbar", "/components/absolute-center"],
   ["/components/wrap", "/components/vstack", "/components/blockquote"],
   ["/components/text", "/components/strong", "/components/use-event-callback"],
-  ["/components/use-media-query", "/components/use-highlighted-code", null],
+  [
+    "/components/use-media-query",
+    "/components/use-highlighted-code",
+    "/components/login-01",
+  ],
+  ["/components/signup-05", "/components/signup-04", null],
 ] as const) {
   test(`global page sequence at ${path}`, async ({ page }) => {
     await openDocsPage(page, path)
