@@ -77,6 +77,7 @@ const styles = stylex.create({
   thumb: {
     backgroundColor: tokens["--input"],
     borderRadius: "9999px",
+    flexGrow: 1,
     flexShrink: 0,
     position: "relative",
   },

@@ -340,7 +340,8 @@ const usageNoteValues = {
   ],
   "scroll-area": [
     "Wrap overflowing content in ScrollArea and give its container a bounded height or width.",
-    "The wrapper includes its viewport and scrollbars. scrollFade adds edge fades. scrollbarGutter reserves scrollbar space. Use ScrollBar for custom composition with ScrollAreaPrimitive.",
+    "The wrapper includes its viewport and scrollbars. The thumb appears when you hover over the scroll area or scroll. Set scrollFade to add edge fades.",
+    "Use scrollbarGutter to reserve space for the scrollbar. Use ScrollBar for custom composition with ScrollAreaPrimitive.",
   ],
   "alert-dialog": [
     "Compose AlertDialogTrigger and AlertDialogPopup inside AlertDialog, with AlertDialogTitle, AlertDialogDescription and confirmation controls in the popup.",

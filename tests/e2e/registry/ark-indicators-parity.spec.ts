@@ -118,12 +118,17 @@ for (const component of ["meter", "progress"] as const) {
   })
 }
 
-test("Ark scroll area shows only the overflowing axis and moves its thumb", async ({
+test("Ark Scroll Area paints and moves its thumb on hover or touch scroll", async ({
   page,
+  isMobile,
 }) => {
   await openPreview(page, "ark-ui/scroll-area")
   const preview = page.locator(livePreview).first()
-  const viewport = preview.getByRole("group", { name: "Scrollable content" })
+
+  const viewport = preview.getByRole("group", {
+    name: "Scrollable content",
+    exact: true,
+  })
 
   const vertical = preview.locator(
     '[data-slot="scroll-area-scrollbar"][data-orientation="vertical"]',
@@ -135,22 +140,69 @@ test("Ark scroll area shows only the overflowing axis and moves its thumb", asyn
 
   const thumb = vertical.locator('[data-slot="scroll-area-thumb"]')
 
-  await viewport.hover()
-  await expect(vertical).toHaveCSS("opacity", "1")
   await expect(horizontal).toBeHidden()
   await expect(viewport).toHaveCSS("scrollbar-width", "none")
-  const viewportBox = await viewport.boundingBox()
-  const initial = await thumb.boundingBox()
-  expect(initial?.height ?? 0).toBeGreaterThan(0)
-  expect(initial?.height ?? 0).toBeLessThan(viewportBox?.height ?? 0)
+  await viewport.evaluate((element) =>
+    element.scrollIntoView({ block: "center" }),
+  )
+  await expect(vertical).toHaveCSS("opacity", "0")
 
-  await viewport.press("End")
+  const viewportBox = await viewport.boundingBox()
+
+  const initial = await thumb.evaluate((element) => {
+    const { height, y } = element.getBoundingClientRect()
+
+    return { height, y }
+  })
+
+  if (!viewportBox) throw new Error("Scroll Area viewport is not visible")
+
+  expect(initial.height).toBeGreaterThan(0)
+  expect(initial.height).toBeLessThan(viewportBox.height)
+
+  if (isMobile) {
+    const x = Math.floor(viewportBox.x + viewportBox.width / 2)
+    const y = Math.floor(viewportBox.y + viewportBox.height * 0.75)
+    const session = await page.context().newCDPSession(page)
+
+    try {
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x, y }],
+      })
+
+      for (const offset of [25, 50, 75, 100, 125]) {
+        await session.send("Input.dispatchTouchEvent", {
+          type: "touchMove",
+          touchPoints: [{ x, y: y - offset }],
+        })
+      }
+
+      await session.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      })
+    } finally {
+      await session.detach()
+    }
+  } else {
+    await viewport.hover()
+  }
+
+  await expect(vertical).toHaveCSS("opacity", "1")
+  await expect(thumb).toBeVisible()
+  expect((await thumb.boundingBox())?.width ?? 0).toBeGreaterThan(0)
+
+  if (!isMobile) await viewport.press("End")
   await expect
     .poll(() => viewport.evaluate((element) => element.scrollTop))
     .toBeGreaterThan(0)
   await expect
     .poll(async () => (await thumb.boundingBox())?.y ?? 0)
-    .toBeGreaterThan(initial?.y ?? 0)
+    .toBeGreaterThan(initial.y)
+
+  if (!isMobile) await page.mouse.move(0, 0)
+  await expect(vertical).toHaveCSS("opacity", "0")
 })
 
 test("Ark slider paints its range as the keyboard changes its value", async ({
