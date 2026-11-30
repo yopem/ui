@@ -116,6 +116,8 @@ const styles = stylex.create({
     inlineSize: {
       default: "var(--sidebar-width)",
       ':is([data-slot="sidebar"][data-collapsible="offcanvas"] *)': 0,
+      ':is([data-slot="sidebar"][data-collapsible="icon"] *)':
+        "var(--sidebar-width-icon)",
     },
     rotate: {
       default: null,
