@@ -10,16 +10,60 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuText,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { useState } from "react"
+import { useId, useState } from "react"
+
+const sections = [
+  { title: "Getting Started", items: ["Installation", "Project Structure"] },
+  {
+    title: "Build Your Application",
+    items: [
+      "Routing",
+      "Data Fetching",
+      "Rendering",
+      "Caching",
+      "Styling",
+      "Optimizing",
+      "Configuring",
+      "Testing",
+      "Authentication",
+      "Deploying",
+      "Upgrading",
+      "Examples",
+    ],
+  },
+  {
+    title: "API Reference",
+    items: [
+      "Components",
+      "File Conventions",
+      "Functions",
+      "next.config.js Options",
+      "CLI",
+      "Edge Runtime",
+    ],
+  },
+  {
+    title: "Architecture",
+    items: [
+      "Accessibility",
+      "Fast Refresh",
+      "Next.js Compiler",
+      "Supported Browsers",
+      "Turbopack",
+    ],
+  },
+  { title: "Community", items: ["Contribution Guide"] },
+]
 
 const styles = stylex.create({
   frame: {
@@ -38,6 +82,7 @@ const styles = stylex.create({
 })
 
 export function Sidebar14() {
+  const contentId = useId()
   const [selected, setSelected] = useState("Installation")
 
   return (
@@ -51,70 +96,28 @@ export function Sidebar14() {
           <Text>Documentation</Text>
         </SidebarHeader>
         <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>Getting Started</SidebarGroupLabel>
-            <SidebarMenu>
-              {["Installation", "Project Structure"].map((label) => (
-                <SidebarMenuItem key={label}>
-                  <SidebarMenuButton
-                    isActive={selected === label}
-                    onClick={() => setSelected(label)}
-                  >
-                    <SidebarMenuText>{label}</SidebarMenuText>
-                  </SidebarMenuButton>
+          {sections.map((section) => (
+            <SidebarGroup key={section.title}>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarGroupLabel>{section.title}</SidebarGroupLabel>
+                  <SidebarMenuSub>
+                    {section.items.map((label) => (
+                      <SidebarMenuSubItem key={label}>
+                        <SidebarMenuSubButton
+                          href={`#${contentId}`}
+                          isActive={selected === label}
+                          onClick={() => setSelected(label)}
+                        >
+                          {label}
+                        </SidebarMenuSubButton>
+                      </SidebarMenuSubItem>
+                    ))}
+                  </SidebarMenuSub>
                 </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroup>
-          <SidebarGroup>
-            <SidebarGroupLabel>Build Your Application</SidebarGroupLabel>
-            <SidebarMenu>
-              {["Routing", "Data Fetching", "Rendering", "Caching"].map(
-                (label) => (
-                  <SidebarMenuItem key={label}>
-                    <SidebarMenuButton
-                      isActive={selected === label}
-                      onClick={() => setSelected(label)}
-                    >
-                      <SidebarMenuText>{label}</SidebarMenuText>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ),
-              )}
-            </SidebarMenu>
-          </SidebarGroup>
-          <SidebarGroup>
-            <SidebarGroupLabel>Architecture</SidebarGroupLabel>
-            <SidebarMenu>
-              {["Accessibility", "Fast Refresh", "Supported Browsers"].map(
-                (label) => (
-                  <SidebarMenuItem key={label}>
-                    <SidebarMenuButton
-                      isActive={selected === label}
-                      onClick={() => setSelected(label)}
-                    >
-                      <SidebarMenuText>{label}</SidebarMenuText>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ),
-              )}
-            </SidebarMenu>
-          </SidebarGroup>
-          <SidebarGroup>
-            <SidebarGroupLabel>Community</SidebarGroupLabel>
-            <SidebarMenu>
-              {["Contribution Guide"].map((label) => (
-                <SidebarMenuItem key={label}>
-                  <SidebarMenuButton
-                    isActive={selected === label}
-                    onClick={() => setSelected(label)}
-                  >
-                    <SidebarMenuText>{label}</SidebarMenuText>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroup>
+              </SidebarMenu>
+            </SidebarGroup>
+          ))}
         </SidebarContent>
         <SidebarRail />
       </Sidebar>

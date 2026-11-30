@@ -15,16 +15,60 @@ import {
   SidebarHeader,
   SidebarInput,
   SidebarMenu,
-  SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuText,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { useState } from "react"
+import { useId, useState } from "react"
+
+const sections = [
+  { title: "Getting Started", items: ["Installation", "Project Structure"] },
+  {
+    title: "Build Your Application",
+    items: [
+      "Routing",
+      "Data Fetching",
+      "Rendering",
+      "Caching",
+      "Styling",
+      "Optimizing",
+      "Configuring",
+      "Testing",
+      "Authentication",
+      "Deploying",
+      "Upgrading",
+      "Examples",
+    ],
+  },
+  {
+    title: "API Reference",
+    items: [
+      "Components",
+      "File Conventions",
+      "Functions",
+      "next.config.js Options",
+      "CLI",
+      "Edge Runtime",
+    ],
+  },
+  {
+    title: "Architecture",
+    items: [
+      "Accessibility",
+      "Fast Refresh",
+      "Next.js Compiler",
+      "Supported Browsers",
+      "Turbopack",
+    ],
+  },
+  { title: "Community", items: ["Contribution Guide"] },
+]
 
 const styles = stylex.create({
   frame: {
@@ -43,6 +87,7 @@ const styles = stylex.create({
 })
 
 export function Sidebar05() {
+  const contentId = useId()
   const [selected, setSelected] = useState("Installation")
   const [search, setSearch] = useState("")
 
@@ -59,106 +104,46 @@ export function Sidebar05() {
           />
         </SidebarHeader>
         <SidebarContent>
-          <SidebarGroup>
-            <Collapsible defaultOpen>
-              <CollapsibleTrigger>Getting Started</CollapsibleTrigger>
-              <CollapsiblePanel>
-                <SidebarMenu>
-                  {["Installation", "Project Structure"].map((label) =>
-                    !label
-                      .toLowerCase()
-                      .includes(search.toLowerCase()) ? null : (
-                      <SidebarMenuItem key={label}>
-                        <SidebarMenuButton
-                          isActive={selected === label}
-                          onClick={() => setSelected(label)}
-                        >
-                          <SidebarMenuText>{label}</SidebarMenuText>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    ),
-                  )}
-                </SidebarMenu>
-              </CollapsiblePanel>
-            </Collapsible>
-          </SidebarGroup>
-          <SidebarGroup>
-            <Collapsible defaultOpen>
-              <CollapsibleTrigger>Build Your Application</CollapsibleTrigger>
-              <CollapsiblePanel>
-                <SidebarMenu>
-                  {["Routing", "Data Fetching", "Rendering", "Caching"].map(
-                    (label) =>
-                      !label
-                        .toLowerCase()
-                        .includes(search.toLowerCase()) ? null : (
-                        <SidebarMenuItem key={label}>
-                          <SidebarMenuButton
-                            isActive={selected === label}
-                            onClick={() => setSelected(label)}
-                          >
-                            <SidebarMenuText>{label}</SidebarMenuText>
-                          </SidebarMenuButton>
-                        </SidebarMenuItem>
-                      ),
-                  )}
-                </SidebarMenu>
-              </CollapsiblePanel>
-            </Collapsible>
-          </SidebarGroup>
-          <SidebarGroup>
-            <Collapsible defaultOpen>
-              <CollapsibleTrigger>Architecture</CollapsibleTrigger>
-              <CollapsiblePanel>
-                <SidebarMenu>
-                  {["Accessibility", "Fast Refresh", "Supported Browsers"].map(
-                    (label) =>
-                      !label
-                        .toLowerCase()
-                        .includes(search.toLowerCase()) ? null : (
-                        <SidebarMenuItem key={label}>
-                          <SidebarMenuButton
-                            isActive={selected === label}
-                            onClick={() => setSelected(label)}
-                          >
-                            <SidebarMenuText>{label}</SidebarMenuText>
-                          </SidebarMenuButton>
-                        </SidebarMenuItem>
-                      ),
-                  )}
-                </SidebarMenu>
-              </CollapsiblePanel>
-            </Collapsible>
-          </SidebarGroup>
-          <SidebarGroup>
-            <Collapsible defaultOpen>
-              <CollapsibleTrigger>Community</CollapsibleTrigger>
-              <CollapsiblePanel>
-                <SidebarMenu>
-                  {["Contribution Guide"].map((label) =>
-                    !label
-                      .toLowerCase()
-                      .includes(search.toLowerCase()) ? null : (
-                      <SidebarMenuItem key={label}>
-                        <SidebarMenuButton
-                          isActive={selected === label}
-                          onClick={() => setSelected(label)}
-                        >
-                          <SidebarMenuText>{label}</SidebarMenuText>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    ),
-                  )}
-                </SidebarMenu>
-              </CollapsiblePanel>
-            </Collapsible>
-          </SidebarGroup>
+          {sections.map((section) => (
+            <SidebarGroup key={section.title}>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <Collapsible
+                    defaultOpen={section.title === sections[0]?.title}
+                  >
+                    <CollapsibleTrigger aria-label={section.title}>
+                      {section.title}
+                    </CollapsibleTrigger>
+                    <CollapsiblePanel>
+                      <SidebarMenuSub>
+                        {section.items.map((label) =>
+                          !label
+                            .toLowerCase()
+                            .includes(search.toLowerCase()) ? null : (
+                            <SidebarMenuSubItem key={label}>
+                              <SidebarMenuSubButton
+                                href={`#${contentId}`}
+                                isActive={selected === label}
+                                onClick={() => setSelected(label)}
+                              >
+                                {label}
+                              </SidebarMenuSubButton>
+                            </SidebarMenuSubItem>
+                          ),
+                        )}
+                      </SidebarMenuSub>
+                    </CollapsiblePanel>
+                  </Collapsible>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroup>
+          ))}
         </SidebarContent>
         <SidebarRail />
       </Sidebar>
       <Stack xstyle={styles.body}>
         <SidebarTrigger />
-        <Heading>{selected}</Heading>
+        <Heading id={contentId}>{selected}</Heading>
       </Stack>
     </SidebarProvider>
   )

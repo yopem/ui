@@ -26,6 +26,48 @@ import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { useState } from "react"
 
+const sections = [
+  { title: "Getting Started", items: ["Installation", "Project Structure"] },
+  {
+    title: "Build Your Application",
+    items: [
+      "Routing",
+      "Data Fetching",
+      "Rendering",
+      "Caching",
+      "Styling",
+      "Optimizing",
+      "Configuring",
+      "Testing",
+      "Authentication",
+      "Deploying",
+      "Upgrading",
+      "Examples",
+    ],
+  },
+  {
+    title: "API Reference",
+    items: [
+      "Components",
+      "File Conventions",
+      "Functions",
+      "next.config.js Options",
+      "CLI",
+      "Edge Runtime",
+    ],
+  },
+  {
+    title: "Architecture",
+    items: [
+      "Accessibility",
+      "Fast Refresh",
+      "Next.js Compiler",
+      "Supported Browsers",
+      "Turbopack",
+    ],
+  },
+]
+
 const styles = stylex.create({
   frame: {
     position: "relative",
@@ -52,102 +94,26 @@ export function Sidebar06() {
           <Text>Documentation</Text>
         </SidebarHeader>
         <SidebarContent>
-          <SidebarGroup>
-            <Menu>
-              <MenuTrigger>Getting Started</MenuTrigger>
-              <MenuPopup>
-                <MenuRadioGroup value={selected}>
-                  <MenuRadioItem
-                    value="Installation"
-                    onClick={() => setSelected("Installation")}
-                  >
-                    Installation
-                  </MenuRadioItem>
-                  <MenuRadioItem
-                    value="Project Structure"
-                    onClick={() => setSelected("Project Structure")}
-                  >
-                    Project Structure
-                  </MenuRadioItem>
-                </MenuRadioGroup>
-              </MenuPopup>
-            </Menu>
-          </SidebarGroup>
-          <SidebarGroup>
-            <Menu>
-              <MenuTrigger>Build Your Application</MenuTrigger>
-              <MenuPopup>
-                <MenuRadioGroup value={selected}>
-                  <MenuRadioItem
-                    value="Routing"
-                    onClick={() => setSelected("Routing")}
-                  >
-                    Routing
-                  </MenuRadioItem>
-                  <MenuRadioItem
-                    value="Data Fetching"
-                    onClick={() => setSelected("Data Fetching")}
-                  >
-                    Data Fetching
-                  </MenuRadioItem>
-                  <MenuRadioItem
-                    value="Rendering"
-                    onClick={() => setSelected("Rendering")}
-                  >
-                    Rendering
-                  </MenuRadioItem>
-                  <MenuRadioItem
-                    value="Caching"
-                    onClick={() => setSelected("Caching")}
-                  >
-                    Caching
-                  </MenuRadioItem>
-                </MenuRadioGroup>
-              </MenuPopup>
-            </Menu>
-          </SidebarGroup>
-          <SidebarGroup>
-            <Menu>
-              <MenuTrigger>Architecture</MenuTrigger>
-              <MenuPopup>
-                <MenuRadioGroup value={selected}>
-                  <MenuRadioItem
-                    value="Accessibility"
-                    onClick={() => setSelected("Accessibility")}
-                  >
-                    Accessibility
-                  </MenuRadioItem>
-                  <MenuRadioItem
-                    value="Fast Refresh"
-                    onClick={() => setSelected("Fast Refresh")}
-                  >
-                    Fast Refresh
-                  </MenuRadioItem>
-                  <MenuRadioItem
-                    value="Supported Browsers"
-                    onClick={() => setSelected("Supported Browsers")}
-                  >
-                    Supported Browsers
-                  </MenuRadioItem>
-                </MenuRadioGroup>
-              </MenuPopup>
-            </Menu>
-          </SidebarGroup>
-          <SidebarGroup>
-            <Menu>
-              <MenuTrigger>Community</MenuTrigger>
-              <MenuPopup>
-                <MenuRadioGroup value={selected}>
-                  <MenuRadioItem
-                    value="Contribution Guide"
-                    onClick={() => setSelected("Contribution Guide")}
-                  >
-                    Contribution Guide
-                  </MenuRadioItem>
-                </MenuRadioGroup>
-              </MenuPopup>
-            </Menu>
-          </SidebarGroup>
+          {sections.map((section) => (
+            <SidebarGroup key={section.title}>
+              <Menu>
+                <MenuTrigger>{section.title}</MenuTrigger>
+                <MenuPopup>
+                  <MenuRadioGroup value={selected}>
+                    {section.items.map((label) => (
+                      <MenuRadioItem
+                        key={label}
+                        value={label}
+                        onClick={() => setSelected(label)}
+                      >
+                        {label}
+                      </MenuRadioItem>
+                    ))}
+                  </MenuRadioGroup>
+                </MenuPopup>
+              </Menu>
+            </SidebarGroup>
+          ))}
         </SidebarContent>
         <SidebarFooter>
           <form onSubmit={(event) => event.preventDefault()}>
