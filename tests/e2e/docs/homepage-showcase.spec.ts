@@ -491,9 +491,13 @@ test("copy block installation and source from the gallery", async ({
     const item = await (await page.request.get(url)).json()
 
     for (const file of item.files) {
-      await card
-        .getByRole("combobox", { name: "Source file" })
-        .selectOption(file.target)
+      await card.getByRole("combobox", { name: "Source file" }).click()
+      await page
+        .getByRole("option", {
+          name: file.target.split("/").pop(),
+          exact: true,
+        })
+        .click()
       await expect(
         card.getByRole("button", { name: /^Copy @\/components/ }),
       ).toHaveCount(1)
