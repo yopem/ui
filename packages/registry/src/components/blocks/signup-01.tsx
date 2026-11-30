@@ -27,7 +27,15 @@ const styles = stylex.create({
   panel: { inlineSize: "100%", maxInlineSize: "25rem" },
 })
 
-export function Signup01() {
+export function Signup01({
+  loginHref = "#",
+  onSubmit,
+  onProvider,
+}: {
+  loginHref?: string
+  onSubmit?: (data: FormData) => void
+  onProvider?: (provider: string) => void
+} = {}) {
   const id = useId()
 
   return (
@@ -38,7 +46,12 @@ export function Signup01() {
             <Stack>
               <Heading>Create your account</Heading>
               <Text>Enter your account details below.</Text>
-              <Form onSubmit={(event) => event.preventDefault()}>
+              <Form
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  onSubmit?.(new FormData(event.currentTarget))
+                }}
+              >
                 <Stack>
                   <Field>
                     <FieldLabel htmlFor={id + "-name"}>Full name</FieldLabel>
@@ -87,10 +100,14 @@ export function Signup01() {
                   <Button type="submit">Create account</Button>
                 </Stack>
               </Form>
-              <Button type="button" variant="outline">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onProvider?.("Google")}
+              >
                 Continue with Google
               </Button>
-              <a href="/login">Sign in</a>
+              <a href={loginHref}>Sign in</a>
             </Stack>
           </CardPanel>
         </Card>

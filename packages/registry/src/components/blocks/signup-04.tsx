@@ -42,7 +42,19 @@ const styles = stylex.create({
   },
 })
 
-export function Signup04() {
+export function Signup04({
+  loginHref = "#",
+  termsHref = "#",
+  privacyHref = "#",
+  onSubmit,
+  onProvider,
+}: {
+  loginHref?: string
+  termsHref?: string
+  privacyHref?: string
+  onSubmit?: (data: FormData) => void
+  onProvider?: (provider: string) => void
+} = {}) {
   const id = useId()
 
   return (
@@ -53,7 +65,12 @@ export function Signup04() {
             <Stack>
               <Heading>Create your account</Heading>
               <Text>Enter your account details below.</Text>
-              <Form onSubmit={(event) => event.preventDefault()}>
+              <Form
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  onSubmit?.(new FormData(event.currentTarget))
+                }}
+              >
                 <Stack>
                   <Field>
                     <FieldLabel htmlFor={id + "-email"}>Email</FieldLabel>
@@ -92,24 +109,36 @@ export function Signup04() {
                   <Button type="submit">Create account</Button>
                 </Stack>
               </Form>
-              <Button type="button" variant="outline">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onProvider?.("Apple")}
+              >
                 Continue with Apple
               </Button>
-              <Button type="button" variant="outline">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onProvider?.("Google")}
+              >
                 Continue with Google
               </Button>
-              <Button type="button" variant="outline">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onProvider?.("Meta")}
+              >
                 Continue with Meta
               </Button>
-              <a href="/login">Sign in</a>
+              <a href={loginHref}>Sign in</a>
             </Stack>
             <Stack aria-hidden="true" xstyle={styles.cover} />
           </Stack>
         </CardPanel>
       </Card>
       <Text>
-        By continuing, you agree to our <a href="/terms">Terms of Service</a>{" "}
-        and <a href="/privacy">Privacy Policy</a>.
+        By continuing, you agree to our <a href={termsHref}>Terms of Service</a>{" "}
+        and <a href={privacyHref}>Privacy Policy</a>.
       </Text>
     </Stack>
   )

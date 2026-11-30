@@ -42,7 +42,21 @@ const styles = stylex.create({
   },
 })
 
-export function Login04() {
+export function Login04({
+  signupHref = "#",
+  termsHref = "#",
+  privacyHref = "#",
+  resetHref = "#",
+  onSubmit,
+  onProvider,
+}: {
+  signupHref?: string
+  termsHref?: string
+  privacyHref?: string
+  resetHref?: string
+  onSubmit?: (data: FormData) => void
+  onProvider?: (provider: string) => void
+} = {}) {
   const id = useId()
 
   return (
@@ -53,7 +67,12 @@ export function Login04() {
             <Stack>
               <Heading>Welcome back</Heading>
               <Text>Enter your account details below.</Text>
-              <Form onSubmit={(event) => event.preventDefault()}>
+              <Form
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  onSubmit?.(new FormData(event.currentTarget))
+                }}
+              >
                 <Stack>
                   <Field>
                     <FieldLabel htmlFor={id + "-email"}>Email</FieldLabel>
@@ -75,28 +94,40 @@ export function Login04() {
                       required
                     />
                   </Field>
-                  <a href="/forgot-password">Forgot your password?</a>
+                  <a href={resetHref}>Forgot your password?</a>
                   <Button type="submit">Login</Button>
                 </Stack>
               </Form>
-              <Button type="button" variant="outline">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onProvider?.("Apple")}
+              >
                 Continue with Apple
               </Button>
-              <Button type="button" variant="outline">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onProvider?.("Google")}
+              >
                 Continue with Google
               </Button>
-              <Button type="button" variant="outline">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onProvider?.("Meta")}
+              >
                 Continue with Meta
               </Button>
-              <a href="/signup">Sign up</a>
+              <a href={signupHref}>Sign up</a>
             </Stack>
             <Stack aria-hidden="true" xstyle={styles.cover} />
           </Stack>
         </CardPanel>
       </Card>
       <Text>
-        By continuing, you agree to our <a href="/terms">Terms of Service</a>{" "}
-        and <a href="/privacy">Privacy Policy</a>.
+        By continuing, you agree to our <a href={termsHref}>Terms of Service</a>{" "}
+        and <a href={privacyHref}>Privacy Policy</a>.
       </Text>
     </Stack>
   )

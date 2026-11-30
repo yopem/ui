@@ -41,7 +41,17 @@ const styles = stylex.create({
   },
 })
 
-export function Login02() {
+export function Login02({
+  signupHref = "#",
+  resetHref = "#",
+  onSubmit,
+  onProvider,
+}: {
+  signupHref?: string
+  resetHref?: string
+  onSubmit?: (data: FormData) => void
+  onProvider?: (provider: string) => void
+} = {}) {
   const id = useId()
 
   return (
@@ -52,7 +62,12 @@ export function Login02() {
           <Stack>
             <Heading>Login to your account</Heading>
             <Text>Enter your account details below.</Text>
-            <Form onSubmit={(event) => event.preventDefault()}>
+            <Form
+              onSubmit={(event) => {
+                event.preventDefault()
+                onSubmit?.(new FormData(event.currentTarget))
+              }}
+            >
               <Stack>
                 <Field>
                   <FieldLabel htmlFor={id + "-email"}>Email</FieldLabel>
@@ -74,14 +89,18 @@ export function Login02() {
                     required
                   />
                 </Field>
-                <a href="/forgot-password">Forgot your password?</a>
+                <a href={resetHref}>Forgot your password?</a>
                 <Button type="submit">Login</Button>
               </Stack>
             </Form>
-            <Button type="button" variant="outline">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onProvider?.("GitHub")}
+            >
               Continue with GitHub
             </Button>
-            <a href="/signup">Sign up</a>
+            <a href={signupHref}>Sign up</a>
           </Stack>
         </Stack>
         <Stack aria-hidden="true" xstyle={styles.cover} />

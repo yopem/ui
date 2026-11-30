@@ -27,7 +27,17 @@ const styles = stylex.create({
   panel: { inlineSize: "100%", maxInlineSize: "25rem" },
 })
 
-export function Signup03() {
+export function Signup03({
+  loginHref = "#",
+  termsHref = "#",
+  privacyHref = "#",
+  onSubmit,
+}: {
+  loginHref?: string
+  termsHref?: string
+  privacyHref?: string
+  onSubmit?: (data: FormData) => void
+} = {}) {
   const id = useId()
 
   return (
@@ -39,7 +49,12 @@ export function Signup03() {
             <Stack>
               <Heading>Create your account</Heading>
               <Text>Enter your account details below.</Text>
-              <Form onSubmit={(event) => event.preventDefault()}>
+              <Form
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  onSubmit?.(new FormData(event.currentTarget))
+                }}
+              >
                 <Stack>
                   <Field>
                     <FieldLabel htmlFor={id + "-name"}>Full name</FieldLabel>
@@ -88,13 +103,14 @@ export function Signup03() {
                   <Button type="submit">Create account</Button>
                 </Stack>
               </Form>
-              <a href="/login">Sign in</a>
+              <a href={loginHref}>Sign in</a>
             </Stack>
           </CardPanel>
         </Card>
         <Text>
-          By continuing, you agree to our <a href="/terms">Terms of Service</a>{" "}
-          and <a href="/privacy">Privacy Policy</a>.
+          By continuing, you agree to our{" "}
+          <a href={termsHref}>Terms of Service</a> and{" "}
+          <a href={privacyHref}>Privacy Policy</a>.
         </Text>
       </Stack>
     </Stack>

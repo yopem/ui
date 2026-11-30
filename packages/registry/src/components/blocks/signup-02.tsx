@@ -41,7 +41,15 @@ const styles = stylex.create({
   },
 })
 
-export function Signup02() {
+export function Signup02({
+  loginHref = "#",
+  onSubmit,
+  onProvider,
+}: {
+  loginHref?: string
+  onSubmit?: (data: FormData) => void
+  onProvider?: (provider: string) => void
+} = {}) {
   const id = useId()
 
   return (
@@ -52,7 +60,12 @@ export function Signup02() {
           <Stack>
             <Heading>Create your account</Heading>
             <Text>Enter your account details below.</Text>
-            <Form onSubmit={(event) => event.preventDefault()}>
+            <Form
+              onSubmit={(event) => {
+                event.preventDefault()
+                onSubmit?.(new FormData(event.currentTarget))
+              }}
+            >
               <Stack>
                 <Field>
                   <FieldLabel htmlFor={id + "-name"}>Full name</FieldLabel>
@@ -101,10 +114,14 @@ export function Signup02() {
                 <Button type="submit">Create account</Button>
               </Stack>
             </Form>
-            <Button type="button" variant="outline">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onProvider?.("GitHub")}
+            >
               Continue with GitHub
             </Button>
-            <a href="/login">Sign in</a>
+            <a href={loginHref}>Sign in</a>
           </Stack>
         </Stack>
         <Stack aria-hidden="true" xstyle={styles.cover} />
