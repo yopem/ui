@@ -24,6 +24,7 @@ const styles = stylex.create({
   page: {
     backgroundColor: tokens["--muted"],
     display: "grid",
+    alignContent: "center",
     alignItems: "center",
     justifyItems: "center",
     padding: `calc(${tokens["--spacing"]} * 6)`,
