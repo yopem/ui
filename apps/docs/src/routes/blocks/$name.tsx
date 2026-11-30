@@ -7,6 +7,7 @@ import {
   notFound,
 } from "@tanstack/react-router"
 import { Suspense } from "react"
+import { z } from "zod"
 
 import { getCatalogItem } from "@/catalog/components"
 import { createSeo } from "@/lib/seo"
@@ -22,6 +23,9 @@ const SettingsPreview = lazyRouteComponent(
 )
 
 export const Route = createFileRoute("/blocks/$name")({
+  validateSearch: z.object({
+    provider: z.literal("ark-ui").optional().catch(undefined),
+  }),
   loader: ({ params }) => {
     const item = blockItems.find(({ name }) => name === params.name)
 
@@ -50,12 +54,14 @@ const styles = stylex.create({
 function BlockPreview() {
   const { name } = Route.useLoaderData()
 
+  const { provider } = Route.useSearch()
+
   const Preview =
-    name === "sidebar-13"
+    !provider && name === "sidebar-13"
       ? SettingsPreview
-      : name === "sidebar-10"
+      : !provider && name === "sidebar-10"
         ? ActionsPreview
-        : getCatalogItem(name)?.preview?.component
+        : getCatalogItem(name, provider)?.preview?.component
 
   if (!Preview) throw notFound()
 

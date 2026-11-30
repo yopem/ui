@@ -44,7 +44,13 @@ const styles = stylex.create({
   }),
 })
 
-export function SidebarGalleryPreview({ name }: { name: string }) {
+export function SidebarGalleryPreview({
+  name,
+  src,
+}: {
+  name: string
+  src: string
+}) {
   const [mobile, setMobile] = useState(false)
   const [width, setWidth] = useState(0)
   const virtualWidth = mobile ? width : Math.max(width, 1024)
@@ -80,7 +86,7 @@ export function SidebarGalleryPreview({ name }: { name: string }) {
         <iframe
           loading="lazy"
           title={`${name} preview`}
-          src={`/blocks/${name}`}
+          src={src}
           {...stylex.props(styles.frame(virtualWidth || 1024, scale))}
         />
       </Box>

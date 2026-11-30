@@ -3,14 +3,6 @@ import { Text } from "@registry/components/ui/text"
 import { Wrap } from "@registry/components/ui/wrap"
 import { Button } from "@registry/providers/base-ui/components/ui/button"
 import {
-  Menu,
-  MenuTrigger,
-  MenuPopup,
-  MenuGroup,
-  MenuGroupLabel,
-  MenuItem,
-} from "@registry/providers/base-ui/components/ui/menu"
-import {
   Select,
   SelectItem,
   SelectPopup,
@@ -32,6 +24,8 @@ import { useId, useState } from "react"
 import { z } from "zod"
 
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
+
+import type { ComponentProvider } from "./provider"
 
 import { CopyableCode } from "./code-block"
 import { usePackageManagerCommand } from "./package-manager"
@@ -127,7 +121,7 @@ const styles = stylex.create({
     gap: "0.5rem",
   },
   title: { fontSize: "0.875rem", fontWeight: 600 },
-  switcher: { gap: "0.25rem" },
+
   files: { gap: "0.5rem" },
   toolbar: {
     gap: "0.5rem",
@@ -138,18 +132,25 @@ const styles = stylex.create({
   icon: { inlineSize: "1rem", blockSize: "1rem" },
 })
 
-export function blockInstallCommand(name: string) {
-  return `bunx --bun @yopem-ui/cli add ${name}`
+export function blockInstallCommand(name: string, provider: ComponentProvider) {
+  return `bunx --bun @yopem-ui/cli init --provider ${provider} &&\nbunx --bun @yopem-ui/cli add ${name}`
 }
 
-export function BlockGalleryCode({ name }: { name: string }) {
-  const add = usePackageManagerCommand(blockInstallCommand(name))
-  const init = usePackageManagerCommand("bunx --bun @yopem-ui/cli init")
+export function BlockGalleryCode({
+  name,
+  provider,
+  previewUrl,
+}: {
+  name: string
+  provider: ComponentProvider
+  previewUrl: string
+}) {
+  const command = usePackageManagerCommand(blockInstallCommand(name, provider))
   const { copyToClipboard, isCopied, copyError } = useCopyToClipboard()
   const ClipboardIcon = isCopied ? CheckIcon : CopyIcon
   const panelId = useId()
   const [open, setOpen] = useState(false)
-  const [ark, setArk] = useState(false)
+  const ark = provider === "ark-ui"
   const url = `/r/${ark ? "ark-ui/" : ""}${name}.json`
 
   return (
@@ -165,34 +166,14 @@ export function BlockGalleryCode({ name }: { name: string }) {
           <CodeIcon aria-hidden="true" {...stylex.props(styles.icon)} />
           {open ? "Hide block code" : "View block code"}
         </Button>
-        <Menu>
-          <MenuTrigger render={<Button size="sm" variant="outline" />}>
-            <ClipboardIcon aria-hidden="true" {...stylex.props(styles.icon)} />
-            {isCopied ? "Command copied" : "Copy CLI command"}
-          </MenuTrigger>
-          <MenuPopup>
-            <MenuGroup>
-              <MenuGroupLabel>Copy setup and install command</MenuGroupLabel>
-              {(
-                [
-                  ["Base UI", "base-ui"],
-                  ["Ark UI", "ark-ui"],
-                ] as const
-              ).map(([label, provider]) => (
-                <MenuItem
-                  key={provider}
-                  onClick={() =>
-                    void copyToClipboard(
-                      `${init} --provider ${provider} && ${add}`,
-                    )
-                  }
-                >
-                  {label}
-                </MenuItem>
-              ))}
-            </MenuGroup>
-          </MenuPopup>
-        </Menu>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => void copyToClipboard(command)}
+        >
+          <ClipboardIcon aria-hidden="true" {...stylex.props(styles.icon)} />
+          {isCopied ? "Command copied" : "Copy CLI command"}
+        </Button>
         <Button
           size="sm"
           variant="outline"
@@ -206,7 +187,7 @@ export function BlockGalleryCode({ name }: { name: string }) {
                 throw new Error("Fullscreen unavailable")
               await frame.requestFullscreen()
             } catch {
-              window.location.assign(`/blocks/${name}`)
+              window.location.assign(previewUrl)
             }
           }}
         >
@@ -218,6 +199,7 @@ export function BlockGalleryCode({ name }: { name: string }) {
           variant="ghost"
           render={
             <Link
+              search={{ provider: ark ? "ark-ui" : undefined }}
               to="/blocks/$name"
               params={{ name }}
               aria-label={`Open ${name} preview`}
@@ -230,17 +212,15 @@ export function BlockGalleryCode({ name }: { name: string }) {
         <Button
           size="sm"
           variant="ghost"
-          render={<Link to="/components/$name" params={{ name }} />}
+          render={
+            <Link
+              to={ark ? "/components/ark-ui/$name" : "/components/$name"}
+              params={{ name }}
+            />
+          }
         >
           <BookOpenIcon aria-hidden="true" {...stylex.props(styles.icon)} />
-          Base UI docs
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          render={<Link to="/components/ark-ui/$name" params={{ name }} />}
-        >
-          Ark UI docs
+          Documentation
         </Button>
       </Wrap>
       {copyError && <Text role="alert">{copyError}</Text>}
@@ -248,24 +228,6 @@ export function BlockGalleryCode({ name }: { name: string }) {
         <Stack id={panelId} xstyle={styles.panel}>
           <Wrap xstyle={styles.panelHeader}>
             <Text xstyle={styles.title}>Block source</Text>
-            <Wrap xstyle={styles.switcher}>
-              <Button
-                size="sm"
-                variant={!ark ? "secondary" : "ghost"}
-                aria-pressed={!ark}
-                onClick={() => setArk(false)}
-              >
-                Base UI
-              </Button>
-              <Button
-                size="sm"
-                variant={ark ? "secondary" : "ghost"}
-                aria-pressed={ark}
-                onClick={() => setArk(true)}
-              >
-                Ark UI
-              </Button>
-            </Wrap>
           </Wrap>
           <SourceFiles key={url} url={url} />
         </Stack>
