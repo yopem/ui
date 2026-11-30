@@ -1,6 +1,5 @@
 import { blockItems } from "@registry/items/blocks"
 import { Box } from "@registry/providers/base-ui/components/ui/box"
-import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import {
   createFileRoute,
@@ -44,9 +43,7 @@ export const Route = createFileRoute("/blocks/$name")({
 const styles = stylex.create({
   authPage: {
     display: "grid",
-    alignContent: "center",
     minBlockSize: "100dvh",
-    backgroundColor: tokens["--muted"],
   },
 })
 
