@@ -155,13 +155,13 @@ const definitions = [
     name: "sidebar-07",
     title: "Sidebar07",
     description: "A sidebar that collapses to icons.",
-    parts: ["sidebar", "stack", "heading", "text", "menu"],
+    parts: ["collapsible", "sidebar", "stack", "heading", "text", "menu"],
   },
   {
     name: "sidebar-08",
     title: "Sidebar08",
     description: "An inset sidebar with secondary navigation.",
-    parts: ["sidebar", "stack", "heading", "text", "menu"],
+    parts: ["collapsible", "sidebar", "stack", "heading", "text", "menu"],
   },
   {
     name: "sidebar-09",
@@ -173,7 +173,7 @@ const definitions = [
     name: "sidebar-10",
     title: "Sidebar10",
     description: "A sidebar in a popover.",
-    parts: ["sidebar", "stack", "heading", "text", "popover"],
+    parts: ["collapsible", "sidebar", "stack", "heading", "text", "popover"],
   },
   {
     name: "sidebar-11",
@@ -213,13 +213,31 @@ const definitions = [
     name: "sidebar-15",
     title: "Sidebar15",
     description: "A left and right sidebar.",
-    parts: ["sidebar", "stack", "heading", "text", "menu", "calendar"],
+    parts: [
+      "checkbox",
+      "collapsible",
+      "hstack",
+      "sidebar",
+      "stack",
+      "heading",
+      "text",
+      "menu",
+      "calendar",
+    ],
   },
   {
     name: "sidebar-16",
     title: "Sidebar16",
     description: "A sidebar with a sticky site header.",
-    parts: ["hstack", "sidebar", "stack", "heading", "text", "menu"],
+    parts: [
+      "collapsible",
+      "hstack",
+      "sidebar",
+      "stack",
+      "heading",
+      "text",
+      "menu",
+    ],
   },
 ]
 
