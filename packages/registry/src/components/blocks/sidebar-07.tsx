@@ -2,6 +2,11 @@
 
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from "@registry/providers/base-ui/components/ui/collapsible"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import {
   Menu,
@@ -20,6 +25,9 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarMenuText,
   SidebarProvider,
   SidebarRail,
@@ -28,7 +36,24 @@ import {
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { FolderIcon } from "lucide-react"
-import { useState } from "react"
+import { useId, useState } from "react"
+
+const sections = [
+  { title: "Playground", items: ["History", "Starred", "Settings"] },
+  { title: "Models", items: ["Genesis", "Explorer", "Quantum"] },
+  {
+    title: "Documentation",
+    items: ["Introduction", "Get Started", "Tutorials", "Changelog"],
+  },
+  { title: "Settings", items: ["General", "Team", "Billing", "Limits"] },
+]
+
+const groups = [
+  {
+    title: "Projects",
+    items: ["Design Engineering", "Sales & Marketing", "Travel"],
+  },
+]
 
 const styles = stylex.create({
   frame: {
@@ -47,6 +72,7 @@ const styles = stylex.create({
 })
 
 export function Sidebar07() {
+  const contentId = useId()
   const [selected, setSelected] = useState("Playground")
 
   return (
@@ -58,68 +84,61 @@ export function Sidebar07() {
             {" "}
             Workspace{" "}
             <select>
-              <option>Acme Inc.</option>
-              <option>Studio</option>
-              <option>Sandbox</option>
+              {["Acme Inc", "Acme Corp.", "Evil Corp."].map((name) => (
+                <option key={name}>{name}</option>
+              ))}
             </select>
           </label>
         </SidebarHeader>
         <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>Platform</SidebarGroupLabel>
-            <SidebarMenu>
-              {["Playground", "Models", "Documentation", "Settings"].map(
-                (label) => (
-                  <SidebarMenuItem key={label}>
-                    <SidebarMenuButton
-                      aria-label={label}
-                      isActive={selected === label}
-                      onClick={() => setSelected(label)}
-                    >
-                      <FolderIcon aria-hidden="true" size={16} />
-                      <SidebarMenuText>{label}</SidebarMenuText>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ),
-              )}
-            </SidebarMenu>
-          </SidebarGroup>
-          <SidebarGroup>
-            <SidebarGroupLabel>Projects</SidebarGroupLabel>
-            <SidebarMenu>
-              {["Design Engineering", "Sales & Marketing", "Travel"].map(
-                (label) => (
-                  <SidebarMenuItem key={label}>
-                    <SidebarMenuButton
-                      aria-label={label}
-                      isActive={selected === label}
-                      onClick={() => setSelected(label)}
-                    >
-                      <FolderIcon aria-hidden="true" size={16} />
-                      <SidebarMenuText>{label}</SidebarMenuText>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ),
-              )}
-            </SidebarMenu>
-          </SidebarGroup>
-          <SidebarGroup>
-            <SidebarGroupLabel>Support</SidebarGroupLabel>
-            <SidebarMenu>
-              {["Get help", "Feedback"].map((label) => (
-                <SidebarMenuItem key={label}>
-                  <SidebarMenuButton
-                    aria-label={label}
-                    isActive={selected === label}
-                    onClick={() => setSelected(label)}
+          {sections.map((section) => (
+            <SidebarGroup key={section.title}>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <Collapsible
+                    defaultOpen={section.title === sections[0]?.title}
                   >
-                    <FolderIcon aria-hidden="true" size={16} />
-                    <SidebarMenuText>{label}</SidebarMenuText>
-                  </SidebarMenuButton>
+                    <CollapsibleTrigger aria-label={section.title}>
+                      <FolderIcon aria-hidden="true" size={16} />
+                      {section.title}
+                    </CollapsibleTrigger>
+                    <CollapsiblePanel>
+                      <SidebarMenuSub>
+                        {section.items.map((label) => (
+                          <SidebarMenuSubItem key={label}>
+                            <SidebarMenuSubButton
+                              href={`#${contentId}`}
+                              isActive={selected === label}
+                              onClick={() => setSelected(label)}
+                            >
+                              {label}
+                            </SidebarMenuSubButton>
+                          </SidebarMenuSubItem>
+                        ))}
+                      </SidebarMenuSub>
+                    </CollapsiblePanel>
+                  </Collapsible>
                 </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroup>
+              </SidebarMenu>
+            </SidebarGroup>
+          ))}
+          {groups.map((group) => (
+            <SidebarGroup key={group.title}>
+              <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
+              <SidebarMenu>
+                {group.items.map((label) => (
+                  <SidebarMenuItem key={label}>
+                    <SidebarMenuButton
+                      isActive={label === selected}
+                      onClick={() => setSelected(label)}
+                    >
+                      <SidebarMenuText>{label}</SidebarMenuText>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroup>
+          ))}
         </SidebarContent>
         <SidebarFooter>
           <Menu>
@@ -146,7 +165,7 @@ export function Sidebar07() {
       </Sidebar>
       <Stack xstyle={styles.body}>
         <SidebarTrigger />
-        <Heading>{selected}</Heading>
+        <Heading id={contentId}>{selected}</Heading>
       </Stack>
     </SidebarProvider>
   )

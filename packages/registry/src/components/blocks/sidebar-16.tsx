@@ -3,6 +3,11 @@
 import { HStack } from "@registry/components/ui/hstack"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from "@registry/providers/base-ui/components/ui/collapsible"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import {
   Menu,
@@ -22,6 +27,9 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarMenuText,
   SidebarProvider,
   SidebarRail,
@@ -29,7 +37,25 @@ import {
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { useState } from "react"
+import { useId, useState } from "react"
+
+const sections = [
+  { title: "Playground", items: ["History", "Starred", "Settings"] },
+  { title: "Models", items: ["Genesis", "Explorer", "Quantum"] },
+  {
+    title: "Documentation",
+    items: ["Introduction", "Get Started", "Tutorials", "Changelog"],
+  },
+  { title: "Settings", items: ["General", "Team", "Billing", "Limits"] },
+]
+
+const groups = [
+  {
+    title: "Projects",
+    items: ["Design Engineering", "Sales & Marketing", "Travel"],
+  },
+  { title: "Support", items: ["Support", "Feedback"] },
+]
 
 const styles = stylex.create({
   row: { position: "relative", alignItems: "stretch", flexGrow: 1, gap: 0 },
@@ -56,6 +82,7 @@ const styles = stylex.create({
 })
 
 export function Sidebar16() {
+  const contentId = useId()
   const [selected, setSelected] = useState("Playground")
   const [search, setSearch] = useState("")
 
@@ -77,63 +104,57 @@ export function Sidebar16() {
             <Text>Acme Inc.</Text>
           </SidebarHeader>
           <SidebarContent>
-            <SidebarGroup>
-              <SidebarGroupLabel>Platform</SidebarGroupLabel>
-              <SidebarMenu>
-                {["Playground", "Models", "Documentation", "Settings"].map(
-                  (label) =>
-                    !label
-                      .toLowerCase()
-                      .includes(search.toLowerCase()) ? null : (
-                      <SidebarMenuItem key={label}>
-                        <SidebarMenuButton
-                          isActive={selected === label}
-                          onClick={() => setSelected(label)}
-                        >
-                          <SidebarMenuText>{label}</SidebarMenuText>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    ),
-                )}
-              </SidebarMenu>
-            </SidebarGroup>
-            <SidebarGroup>
-              <SidebarGroupLabel>Projects</SidebarGroupLabel>
-              <SidebarMenu>
-                {["Design Engineering", "Sales & Marketing", "Travel"].map(
-                  (label) =>
-                    !label
-                      .toLowerCase()
-                      .includes(search.toLowerCase()) ? null : (
-                      <SidebarMenuItem key={label}>
-                        <SidebarMenuButton
-                          isActive={selected === label}
-                          onClick={() => setSelected(label)}
-                        >
-                          <SidebarMenuText>{label}</SidebarMenuText>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    ),
-                )}
-              </SidebarMenu>
-            </SidebarGroup>
-            <SidebarGroup>
-              <SidebarGroupLabel>Support</SidebarGroupLabel>
-              <SidebarMenu>
-                {["Get help", "Feedback"].map((label) =>
-                  !label.toLowerCase().includes(search.toLowerCase()) ? null : (
+            {sections.map((section) => (
+              <SidebarGroup key={section.title}>
+                <SidebarMenu>
+                  <SidebarMenuItem>
+                    <Collapsible
+                      defaultOpen={section.title === sections[0]?.title}
+                    >
+                      <CollapsibleTrigger aria-label={section.title}>
+                        {section.title}
+                      </CollapsibleTrigger>
+                      <CollapsiblePanel>
+                        <SidebarMenuSub>
+                          {section.items.map((label) =>
+                            !label
+                              .toLowerCase()
+                              .includes(search.toLowerCase()) ? null : (
+                              <SidebarMenuSubItem key={label}>
+                                <SidebarMenuSubButton
+                                  href={`#${contentId}`}
+                                  isActive={selected === label}
+                                  onClick={() => setSelected(label)}
+                                >
+                                  {label}
+                                </SidebarMenuSubButton>
+                              </SidebarMenuSubItem>
+                            ),
+                          )}
+                        </SidebarMenuSub>
+                      </CollapsiblePanel>
+                    </Collapsible>
+                  </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroup>
+            ))}
+            {groups.map((group) => (
+              <SidebarGroup key={group.title}>
+                <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
+                <SidebarMenu>
+                  {group.items.map((label) => (
                     <SidebarMenuItem key={label}>
                       <SidebarMenuButton
-                        isActive={selected === label}
+                        isActive={label === selected}
                         onClick={() => setSelected(label)}
                       >
                         <SidebarMenuText>{label}</SidebarMenuText>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
-                  ),
-                )}
-              </SidebarMenu>
-            </SidebarGroup>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroup>
+            ))}
           </SidebarContent>
           <SidebarFooter>
             <Menu>
@@ -159,7 +180,7 @@ export function Sidebar16() {
           <SidebarRail />
         </Sidebar>
         <Stack xstyle={styles.body}>
-          <Heading>{selected}</Heading>
+          <Heading id={contentId}>{selected}</Heading>
         </Stack>
       </HStack>
     </SidebarProvider>
