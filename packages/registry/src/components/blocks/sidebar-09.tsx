@@ -152,8 +152,7 @@ export function Sidebar09() {
   const [subject, setSubject] = useState("")
   const folderMessages = messages.filter((item) => item.folder === selected)
 
-  const message =
-    folderMessages.find((item) => item.subject === subject) ?? folderMessages[0]
+  const message = folderMessages.find((item) => item.subject === subject)
 
   return (
     <SidebarProvider open={open} onOpenChange={setOpen} xstyle={styles.frame}>
@@ -180,6 +179,7 @@ export function Sidebar09() {
                         title={label}
                         isActive={selected === label}
                         onClick={() => {
+                          setSubject("")
                           setSelected(label)
                           setOpen(true)
                         }}
