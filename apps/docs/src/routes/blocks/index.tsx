@@ -20,7 +20,6 @@ import {
   BlockGalleryCode,
   blockInstallCommand,
 } from "@/catalog/block-gallery-code"
-import { BlockGalleryPreview } from "@/catalog/block-gallery-preview"
 import { CopyableCode } from "@/catalog/code-block"
 import { DocumentationLayout } from "@/catalog/docs-layout"
 import { docsStyles } from "@/catalog/docs-styles"
@@ -132,10 +131,7 @@ function BlocksPage() {
                                 provider={provider}
                                 previewUrl={previewUrl}
                               />
-                              <BlockGalleryPreview
-                                name={name}
-                                src={previewUrl}
-                              />
+
                               <CopyableCode
                                 code={blockInstallCommand(name, provider)}
                                 title="install command"

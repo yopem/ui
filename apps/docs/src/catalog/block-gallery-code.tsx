@@ -1,6 +1,7 @@
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import { Wrap } from "@registry/components/ui/wrap"
+import { Box } from "@registry/providers/base-ui/components/ui/box"
 import { Button } from "@registry/providers/base-ui/components/ui/button"
 import {
   Select,
@@ -17,6 +18,9 @@ import {
   CheckIcon,
   CopyIcon,
   MaximizeIcon,
+  MonitorIcon,
+  TabletIcon,
+  SmartphoneIcon,
   ExternalLinkIcon,
   BookOpenIcon,
 } from "lucide-react"
@@ -27,6 +31,7 @@ import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
 
 import type { ComponentProvider } from "./provider"
 
+import { BlockGalleryPreview } from "./block-gallery-preview"
 import { CopyableCode } from "./code-block"
 import { usePackageManagerCommand } from "./package-manager"
 
@@ -123,8 +128,25 @@ const styles = stylex.create({
   title: { fontSize: "0.875rem", fontWeight: 600 },
 
   files: { gap: "0.5rem" },
+  label: {
+    display: { default: "none", "@media (min-width: 54rem)": "inline" },
+  },
+  devices: {
+    display: "flex",
+    alignItems: "center",
+    marginInlineStart: "auto",
+    gap: "0.125rem",
+    flexShrink: 0,
+  },
+  action: {
+    paddingInline: { default: 0, "@media (min-width: 54rem)": "0.75rem" },
+    minInlineSize: "2rem",
+    flexShrink: 0,
+  },
   toolbar: {
-    gap: "0.5rem",
+    flexWrap: "nowrap",
+    overflowX: "auto",
+    gap: { default: "0.125rem", "@media (min-width: 54rem)": "0.5rem" },
     alignItems: "center",
     paddingBlock: "0.5rem",
     borderBlockStart: `1px solid ${tokens["--border"]}`,
@@ -149,6 +171,7 @@ export function BlockGalleryCode({
   const { copyToClipboard, isCopied, copyError } = useCopyToClipboard()
   const ClipboardIcon = isCopied ? CheckIcon : CopyIcon
   const panelId = useId()
+  const [size, setSize] = useState<"Desktop" | "Tablet" | "Mobile">("Desktop")
   const [open, setOpen] = useState(false)
   const ark = provider === "ark-ui"
   const url = `/r/${ark ? "ark-ui/" : ""}${name}.json`
@@ -158,44 +181,34 @@ export function BlockGalleryCode({
       <Wrap aria-label="Block actions" xstyle={styles.toolbar}>
         <Button
           size="sm"
+          xstyle={styles.action}
           variant="outline"
+          aria-label={open ? "Hide block code" : "View block code"}
           aria-expanded={open}
           aria-controls={open ? panelId : undefined}
           onClick={() => setOpen(!open)}
         >
           <CodeIcon aria-hidden="true" {...stylex.props(styles.icon)} />
-          {open ? "Hide block code" : "View block code"}
+          <Box render={<span />} xstyle={styles.label}>
+            {open ? "Hide block code" : "View block code"}
+          </Box>
         </Button>
         <Button
           size="sm"
+          xstyle={styles.action}
           variant="outline"
+          aria-label={isCopied ? "Command copied" : "Copy CLI command"}
           onClick={() => void copyToClipboard(command)}
         >
           <ClipboardIcon aria-hidden="true" {...stylex.props(styles.icon)} />
-          {isCopied ? "Command copied" : "Copy CLI command"}
+          <Box render={<span />} xstyle={styles.label}>
+            {isCopied ? "Command copied" : "Copy CLI command"}
+          </Box>
         </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={async (event) => {
-            const frame = event.currentTarget
-              .closest("section")
-              ?.querySelector("iframe")
 
-            try {
-              if (!frame?.requestFullscreen)
-                throw new Error("Fullscreen unavailable")
-              await frame.requestFullscreen()
-            } catch {
-              window.location.assign(previewUrl)
-            }
-          }}
-        >
-          <MaximizeIcon aria-hidden="true" {...stylex.props(styles.icon)} />
-          Fullscreen
-        </Button>
         <Button
           size="sm"
+          xstyle={styles.action}
           variant="ghost"
           render={
             <Link
@@ -207,21 +220,69 @@ export function BlockGalleryCode({
           }
         >
           <ExternalLinkIcon aria-hidden="true" {...stylex.props(styles.icon)} />
-          Open preview
+          <Box render={<span />} xstyle={styles.label}>
+            Open preview
+          </Box>
         </Button>
         <Button
           size="sm"
+          xstyle={styles.action}
           variant="ghost"
           render={
             <Link
+              aria-label="Documentation"
               to={ark ? "/components/ark-ui/$name" : "/components/$name"}
               params={{ name }}
             />
           }
         >
           <BookOpenIcon aria-hidden="true" {...stylex.props(styles.icon)} />
-          Documentation
+          <Box render={<span />} xstyle={styles.label}>
+            Documentation
+          </Box>
         </Button>
+        <Box xstyle={styles.devices}>
+          {(
+            [
+              ["Desktop", MonitorIcon],
+              ["Tablet", TabletIcon],
+              ["Mobile", SmartphoneIcon],
+            ] as const
+          ).map(([label, Icon]) => (
+            <Button
+              key={label}
+              size="icon-sm"
+              aria-label={label}
+              title={label}
+              aria-pressed={size === label}
+              variant={size === label ? "secondary" : "ghost"}
+              onClick={() => setSize(label)}
+            >
+              <Icon aria-hidden="true" {...stylex.props(styles.icon)} />
+            </Button>
+          ))}{" "}
+          <Button
+            size="icon-sm"
+            aria-label="Fullscreen"
+            title="Fullscreen"
+            variant="outline"
+            onClick={async (event) => {
+              const frame = event.currentTarget
+                .closest("section")
+                ?.querySelector("iframe")
+
+              try {
+                if (!frame?.requestFullscreen)
+                  throw new Error("Fullscreen unavailable")
+                await frame.requestFullscreen()
+              } catch {
+                window.location.assign(previewUrl)
+              }
+            }}
+          >
+            <MaximizeIcon aria-hidden="true" {...stylex.props(styles.icon)} />
+          </Button>
+        </Box>
       </Wrap>
       {copyError && <Text role="alert">{copyError}</Text>}
       {open && (
@@ -232,6 +293,7 @@ export function BlockGalleryCode({
           <SourceFiles key={url} url={url} />
         </Stack>
       )}
+      <BlockGalleryPreview name={name} src={previewUrl} size={size} />
     </Stack>
   )
 }
