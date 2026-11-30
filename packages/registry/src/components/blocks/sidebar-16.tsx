@@ -1,5 +1,6 @@
 "use client"
 
+import { HStack } from "@registry/components/ui/hstack"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
@@ -31,7 +32,9 @@ import * as stylex from "@stylexjs/stylex"
 import { useState } from "react"
 
 const styles = stylex.create({
+  row: { position: "relative", alignItems: "stretch", flexGrow: 1, gap: 0 },
   frame: {
+    flexDirection: "column",
     position: "relative",
     minBlockSize: "32rem",
     backgroundColor: tokens["--background"],
@@ -57,18 +60,21 @@ export function Sidebar16() {
   const [search, setSearch] = useState("")
 
   return (
-    <Stack>
-      <Text xstyle={styles.header}>Acme Inc. · Workspace</Text>
-      <SidebarProvider xstyle={styles.frame}>
+    <SidebarProvider xstyle={styles.frame}>
+      <HStack xstyle={styles.header}>
+        <SidebarTrigger />
+        <Text>Acme Inc. · Workspace</Text>{" "}
+        <SidebarInput
+          type="search"
+          aria-label="Search navigation"
+          value={search}
+          onChange={(event) => setSearch(event.currentTarget.value)}
+        />
+      </HStack>
+      <HStack xstyle={styles.row}>
         <Sidebar variant="inset" xstyle={styles.panel}>
           <SidebarHeader>
             <Text>Acme Inc.</Text>
-            <SidebarInput
-              type="search"
-              aria-label="Search navigation"
-              value={search}
-              onChange={(event) => setSearch(event.currentTarget.value)}
-            />
           </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
@@ -153,10 +159,9 @@ export function Sidebar16() {
           <SidebarRail />
         </Sidebar>
         <Stack xstyle={styles.body}>
-          <SidebarTrigger />
           <Heading>{selected}</Heading>
         </Stack>
-      </SidebarProvider>
-    </Stack>
+      </HStack>
+    </SidebarProvider>
   )
 }

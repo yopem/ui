@@ -209,7 +209,7 @@ const definitions = [
     name: "sidebar-16",
     title: "Sidebar16",
     description: "A sidebar with a sticky site header.",
-    parts: ["sidebar", "stack", "heading", "text", "menu"],
+    parts: ["hstack", "sidebar", "stack", "heading", "text", "menu"],
   },
 ]
 
