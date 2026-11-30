@@ -95,15 +95,19 @@ test("Ark Select shows a valid trigger and a solid selected option", async ({
   await expect(trigger).toBeFocused()
 })
 
-test("Checkbox previews expose one control and no disclosure for both providers", async ({
-  page,
-}) => {
-  const label = "Include a printed trail map"
-  const preview = page.locator('[aria-label$="live preview"]').first()
-  const checkbox = preview.getByRole("checkbox", { name: label, exact: true })
-
-  for (const slug of ["checkbox", "ark-ui/checkbox"]) {
+for (const [provider, slug] of [
+  ["Base UI", "checkbox"],
+  ["Ark UI", "ark-ui/checkbox"],
+] as const) {
+  test(`${provider} Checkbox preview exposes one control and no disclosure`, async ({
+    page,
+  }) => {
     await openPreview(page, slug)
+
+    const label = "Include a printed trail map"
+    const preview = page.locator('[aria-label$="live preview"]').first()
+    const checkbox = preview.getByRole("checkbox", { name: label, exact: true })
+
     await expect(checkbox).toBeVisible()
     await expect(preview.getByRole("checkbox")).toHaveCount(1)
     await expect(preview.getByRole("button")).toHaveCount(0)
@@ -113,8 +117,8 @@ test("Checkbox previews expose one control and no disclosure for both providers"
     await checkbox.press("Space")
     await expect(checkbox).not.toBeChecked()
     await expect(checkbox).toBeFocused()
-  }
-})
+  })
+}
 
 for (const [slug, role] of [
   ["checkbox-group", "checkbox"],
