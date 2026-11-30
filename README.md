@@ -75,8 +75,9 @@ fragments. The CLI rejects redirects. See
 
 ## Install a block
 
-[Browse blocks](https://ui.yopem.com/blocks). Sidebar previews show the desktop
-layout at all screen sizes. Select Mobile to try the drawer.
+[Browse blocks](https://ui.yopem.com/blocks). Select Base UI or Ark UI for the
+gallery. Each preview starts in Desktop mode. Select Tablet or Mobile to try a
+narrower layout.
 
 Choose `login-01` through `login-05`, `signup-01` through `signup-05`, or
 `sidebar-01` through `sidebar-16`. Install one layout by name:
