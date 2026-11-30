@@ -13,7 +13,6 @@ import {
   Dialog,
   DialogTrigger,
   DialogPopup,
-  DialogTitle,
 } from "@registry/providers/base-ui/components/ui/dialog"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import {
@@ -126,10 +125,11 @@ export function Sidebar13({
       <Dialog defaultOpen={defaultOpen}>
         <DialogTrigger>Open settings</DialogTrigger>
         <DialogPopup
+          frameTitle="Settings"
+          aria-label="Settings"
           {...popupProps}
           xstyle={[styles.dialog, popupProps?.xstyle]}
         >
-          <DialogTitle>Settings</DialogTitle>
           <SidebarProvider xstyle={styles.frame}>
             <Sidebar collapsible="none" xstyle={styles.settingsNav}>
               <SidebarHeader>
