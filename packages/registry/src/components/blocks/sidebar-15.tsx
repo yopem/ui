@@ -1,8 +1,15 @@
 "use client"
 
 import { Calendar } from "@registry/components/ui/calendar"
+import { HStack } from "@registry/components/ui/hstack"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
+import { Checkbox } from "@registry/providers/base-ui/components/ui/checkbox"
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from "@registry/providers/base-ui/components/ui/collapsible"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import {
   Menu,
@@ -29,6 +36,78 @@ import {
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { useState } from "react"
+
+const workspaces = [
+  {
+    name: "Personal Life Management",
+    pages: [
+      "Daily Journal & Reflection",
+      "Health & Wellness Tracker",
+      "Personal Growth & Learning Goals",
+    ],
+  },
+  {
+    name: "Professional Development",
+    pages: [
+      "Career Objectives & Milestones",
+      "Skill Acquisition & Training Log",
+      "Networking Contacts & Events",
+    ],
+  },
+  {
+    name: "Creative Projects",
+    pages: [
+      "Writing Ideas & Story Outlines",
+      "Art & Design Portfolio",
+      "Music Composition & Practice Log",
+    ],
+  },
+  {
+    name: "Home Management",
+    pages: [
+      "Household Budget & Expense Tracking",
+      "Home Maintenance Schedule & Tasks",
+      "Family Calendar & Event Planning",
+    ],
+  },
+  {
+    name: "Travel & Adventure",
+    pages: [
+      "Trip Planning & Itineraries",
+      "Travel Bucket List & Inspiration",
+      "Travel Journal & Photo Gallery",
+    ],
+  },
+]
+
+const groups = [
+  { title: "Workspace", items: ["Search", "Ask AI", "Home", "Inbox"] },
+  {
+    title: "Favorites",
+    items: [
+      "Project Management & Task Tracking",
+      "Family Recipe Collection & Meal Planning",
+      "Fitness Tracker & Workout Routines",
+      "Book Notes & Reading List",
+      "Sustainable Gardening Tips & Plant Care",
+      "Language Learning Progress & Resources",
+      "Home Renovation Ideas & Budget Tracker",
+      "Personal Finance & Investment Portfolio",
+      "Movie & TV Show Watchlist with Reviews",
+      "Daily Habit Tracker & Goal Setting",
+    ],
+  },
+  {
+    title: "Support",
+    items: ["Calendar", "Settings", "Templates", "Trash", "Help"],
+  },
+]
+
+const calendars = [
+  { name: "My Calendars", items: ["Personal", "Work", "Family"] },
+  { name: "Favorites", items: ["Holidays", "Birthdays"] },
+  { name: "Other", items: ["Travel", "Reminders", "Deadlines"] },
+]
 
 const styles = stylex.create({
   frame: {
@@ -62,58 +141,52 @@ export function Sidebar15() {
             {" "}
             Workspace{" "}
             <select>
-              <option>Acme Inc.</option>
-              <option>Studio</option>
-              <option>Sandbox</option>
+              {["Acme Inc", "Acme Corp.", "Evil Corp."].map((name) => (
+                <option key={name}>{name}</option>
+              ))}
             </select>
           </label>
         </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
-            <SidebarGroupLabel>Workspace</SidebarGroupLabel>
-            <SidebarMenu>
-              {["Search", "Ask AI", "Home", "Inbox"].map((label) => (
-                <SidebarMenuItem key={label}>
-                  <SidebarMenuButton
-                    isActive={selected === label}
-                    onClick={() => setSelected(label)}
-                  >
-                    <SidebarMenuText>{label}</SidebarMenuText>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroup>
-          <SidebarGroup>
-            <SidebarGroupLabel>Favorites</SidebarGroupLabel>
-            <SidebarMenu>
-              {["Project Management", "Personal Life"].map((label) => (
-                <SidebarMenuItem key={label}>
-                  <SidebarMenuButton
-                    isActive={selected === label}
-                    onClick={() => setSelected(label)}
-                  >
-                    <SidebarMenuText>{label}</SidebarMenuText>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroup>
-          <SidebarGroup>
             <SidebarGroupLabel>Workspaces</SidebarGroupLabel>
-            <SidebarMenu>
-              {["Design Engineering", "Sales & Marketing"].map((label) => (
-                <SidebarMenuItem key={label}>
-                  <SidebarMenuButton
-                    isActive={selected === label}
-                    onClick={() => setSelected(label)}
-                  >
-                    <SidebarMenuText>{label}</SidebarMenuText>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
+            {workspaces.map((workspace) => (
+              <Collapsible key={workspace.name}>
+                <CollapsibleTrigger>{workspace.name}</CollapsibleTrigger>
+                <CollapsiblePanel>
+                  <SidebarMenu>
+                    {workspace.pages.map((label) => (
+                      <SidebarMenuItem key={label}>
+                        <SidebarMenuButton
+                          isActive={label === selected}
+                          onClick={() => setSelected(label)}
+                        >
+                          <SidebarMenuText>{label}</SidebarMenuText>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    ))}
+                  </SidebarMenu>
+                </CollapsiblePanel>
+              </Collapsible>
+            ))}
           </SidebarGroup>
+          {groups.map((group) => (
+            <SidebarGroup key={group.title}>
+              <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
+              <SidebarMenu>
+                {group.items.map((label) => (
+                  <SidebarMenuItem key={label}>
+                    <SidebarMenuButton
+                      isActive={label === selected}
+                      onClick={() => setSelected(label)}
+                    >
+                      <SidebarMenuText>{label}</SidebarMenuText>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroup>
+          ))}
         </SidebarContent>
         <SidebarFooter>
           <Menu>
@@ -149,6 +222,25 @@ export function Sidebar15() {
         </SidebarHeader>
         <SidebarContent>
           <Calendar mode="single" selected={date} onSelect={setDate} />
+          {calendars.map((calendar) => (
+            <SidebarGroup key={calendar.name}>
+              <Collapsible defaultOpen>
+                <CollapsibleTrigger>{calendar.name}</CollapsibleTrigger>
+                <CollapsiblePanel>
+                  <SidebarMenu>
+                    {calendar.items.map((label) => (
+                      <SidebarMenuItem key={label}>
+                        <HStack>
+                          <Checkbox aria-label={label} defaultChecked />
+                          <Text>{label}</Text>
+                        </HStack>
+                      </SidebarMenuItem>
+                    ))}
+                  </SidebarMenu>
+                </CollapsiblePanel>
+              </Collapsible>
+            </SidebarGroup>
+          ))}
         </SidebarContent>
       </Sidebar>
     </SidebarProvider>

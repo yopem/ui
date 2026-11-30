@@ -2,6 +2,11 @@
 
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+} from "@registry/providers/base-ui/components/ui/collapsible"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import {
   Popover,
@@ -25,6 +30,72 @@ import {
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { useState } from "react"
+
+const workspaces = [
+  {
+    name: "Personal Life Management",
+    pages: [
+      "Daily Journal & Reflection",
+      "Health & Wellness Tracker",
+      "Personal Growth & Learning Goals",
+    ],
+  },
+  {
+    name: "Professional Development",
+    pages: [
+      "Career Objectives & Milestones",
+      "Skill Acquisition & Training Log",
+      "Networking Contacts & Events",
+    ],
+  },
+  {
+    name: "Creative Projects",
+    pages: [
+      "Writing Ideas & Story Outlines",
+      "Art & Design Portfolio",
+      "Music Composition & Practice Log",
+    ],
+  },
+  {
+    name: "Home Management",
+    pages: [
+      "Household Budget & Expense Tracking",
+      "Home Maintenance Schedule & Tasks",
+      "Family Calendar & Event Planning",
+    ],
+  },
+  {
+    name: "Travel & Adventure",
+    pages: [
+      "Trip Planning & Itineraries",
+      "Travel Bucket List & Inspiration",
+      "Travel Journal & Photo Gallery",
+    ],
+  },
+]
+
+const groups = [
+  { title: "Workspace", items: ["Search", "Ask AI", "Home", "Inbox"] },
+  {
+    title: "Favorites",
+    items: [
+      "Project Management & Task Tracking",
+      "Family Recipe Collection & Meal Planning",
+      "Fitness Tracker & Workout Routines",
+      "Book Notes & Reading List",
+      "Sustainable Gardening Tips & Plant Care",
+      "Language Learning Progress & Resources",
+      "Home Renovation Ideas & Budget Tracker",
+      "Personal Finance & Investment Portfolio",
+      "Movie & TV Show Watchlist with Reviews",
+      "Daily Habit Tracker & Goal Setting",
+    ],
+  },
+  {
+    title: "Support",
+    items: ["Calendar", "Settings", "Templates", "Trash", "Help"],
+  },
+]
 
 const styles = stylex.create({
   frame: {
@@ -54,58 +125,52 @@ export function Sidebar10() {
             {" "}
             Workspace{" "}
             <select>
-              <option>Acme Inc.</option>
-              <option>Studio</option>
-              <option>Sandbox</option>
+              {["Acme Inc", "Acme Corp.", "Evil Corp."].map((name) => (
+                <option key={name}>{name}</option>
+              ))}
             </select>
           </label>
         </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
-            <SidebarGroupLabel>Workspace</SidebarGroupLabel>
-            <SidebarMenu>
-              {["Search", "Ask AI", "Home", "Inbox"].map((label) => (
-                <SidebarMenuItem key={label}>
-                  <SidebarMenuButton
-                    isActive={selected === label}
-                    onClick={() => setSelected(label)}
-                  >
-                    <SidebarMenuText>{label}</SidebarMenuText>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroup>
-          <SidebarGroup>
-            <SidebarGroupLabel>Favorites</SidebarGroupLabel>
-            <SidebarMenu>
-              {["Project Management", "Personal Life"].map((label) => (
-                <SidebarMenuItem key={label}>
-                  <SidebarMenuButton
-                    isActive={selected === label}
-                    onClick={() => setSelected(label)}
-                  >
-                    <SidebarMenuText>{label}</SidebarMenuText>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroup>
-          <SidebarGroup>
             <SidebarGroupLabel>Workspaces</SidebarGroupLabel>
-            <SidebarMenu>
-              {["Design Engineering", "Sales & Marketing"].map((label) => (
-                <SidebarMenuItem key={label}>
-                  <SidebarMenuButton
-                    isActive={selected === label}
-                    onClick={() => setSelected(label)}
-                  >
-                    <SidebarMenuText>{label}</SidebarMenuText>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
+            {workspaces.map((workspace) => (
+              <Collapsible key={workspace.name}>
+                <CollapsibleTrigger>{workspace.name}</CollapsibleTrigger>
+                <CollapsiblePanel>
+                  <SidebarMenu>
+                    {workspace.pages.map((label) => (
+                      <SidebarMenuItem key={label}>
+                        <SidebarMenuButton
+                          isActive={label === selected}
+                          onClick={() => setSelected(label)}
+                        >
+                          <SidebarMenuText>{label}</SidebarMenuText>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    ))}
+                  </SidebarMenu>
+                </CollapsiblePanel>
+              </Collapsible>
+            ))}
           </SidebarGroup>
+          {groups.map((group) => (
+            <SidebarGroup key={group.title}>
+              <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
+              <SidebarMenu>
+                {group.items.map((label) => (
+                  <SidebarMenuItem key={label}>
+                    <SidebarMenuButton
+                      isActive={label === selected}
+                      onClick={() => setSelected(label)}
+                    >
+                      <SidebarMenuText>{label}</SidebarMenuText>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroup>
+          ))}
         </SidebarContent>
         <SidebarRail />
       </Sidebar>
