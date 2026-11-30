@@ -4,16 +4,15 @@ import {
   sidebarLayoutStyles,
   SidebarWorkspace,
 } from "@registry/components/blocks/sidebar-workspace"
-import { Text } from "@registry/components/ui/text"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
   SidebarGroupLabel,
-  SidebarHeader,
   SidebarMenu,
   SidebarMenuItem,
+  SidebarMenuButton,
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
@@ -98,15 +97,15 @@ export function Sidebar14() {
         trail="Build Your Application"
       />
       <Sidebar side="right" xstyle={styles.panel}>
-        <SidebarHeader>
-          <Text>Documentation</Text>
-        </SidebarHeader>
         <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
-          {sections.map((section) => (
-            <SidebarGroup key={section.title}>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarGroupLabel>{section.title}</SidebarGroupLabel>
+          <SidebarGroup>
+            <SidebarGroupLabel>Table of Contents</SidebarGroupLabel>
+            <SidebarMenu>
+              {sections.map((section) => (
+                <SidebarMenuItem key={section.title}>
+                  <SidebarMenuButton onClick={() => setSelected(section.title)}>
+                    {section.title}
+                  </SidebarMenuButton>
                   <SidebarMenuSub>
                     {section.items.map((label) => (
                       <SidebarMenuSubItem key={label}>
@@ -121,9 +120,9 @@ export function Sidebar14() {
                     ))}
                   </SidebarMenuSub>
                 </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroup>
-          ))}
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
         </SidebarContent>
         <SidebarRail />
       </Sidebar>
