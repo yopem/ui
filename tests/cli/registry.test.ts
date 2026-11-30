@@ -473,7 +473,7 @@ for (const command of ["init", "add", "update"]) {
     const before = project.snapshot()
 
     try {
-      expect(
+      await rejects(
         runCli(
           [
             command,
@@ -487,7 +487,8 @@ for (const command of ["init", "add", "update"]) {
             requestTimeoutMs: 150,
           },
         ),
-      ).rejects.toThrow(/network[\s\S]*--registry/i)
+        /network[\s\S]*--registry/i,
+      )
       expect(project.calls).toEqual([])
       expect(project.snapshot()).toEqual(before)
       logs.push(
@@ -635,18 +636,18 @@ for (const args of [
     "https://two.example/r",
   ],
 ]) {
-  test(`registry flag rejects missing or duplicate values: ${args.join(" ")}`, () => {
-    expect(runCli(args)).rejects.toThrow("Usage:")
+  test(`registry flag rejects missing or duplicate values: ${args.join(" ")}`, async () => {
+    await rejects(runCli(args), /Usage:/)
   })
 }
 
 for (const requestTimeoutMs of [0, -1, 1.5, NaN, Infinity, 2_147_483_648]) {
-  test(`invalid request timeout ${requestTimeoutMs} fails before network`, () => {
+  test(`invalid request timeout ${requestTimeoutMs} fails before network`, async () => {
     const project = fixture()
     let requests = 0
 
     try {
-      expect(
+      await rejects(
         installItem("button", {
           cwd: project.root,
           requestTimeoutMs,
@@ -657,7 +658,8 @@ for (const requestTimeoutMs of [0, -1, 1.5, NaN, Infinity, 2_147_483_648]) {
             return Promise.resolve(Response.json(item("button")))
           },
         }),
-      ).rejects.toThrow(/timeout/i)
+        /timeout/i,
+      )
       expect(requests).toBe(0)
       expect(project.calls).toEqual([])
     } finally {
