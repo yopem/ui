@@ -76,11 +76,34 @@ test("expose Ark installation, Markdown API, and catalog discovery", async ({
   expect(checkbox.headers()["content-type"]).toContain("text/markdown")
 
   const markdownIndex = await catalog.text()
+  const instructions = await llms.text()
+
+  const canonicalUrls = new Set(
+    Array.from(
+      (await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g),
+      ([, url]) => url,
+    ),
+  )
+
   const items = registrySchema.parse(await registry.json()).items
+  const catalogUrl = "https://ui.yopem.com/components/ark-ui"
+
+  expect(sitemap.headers()["content-type"]).toContain("application/xml")
+  expect(llms.headers()["content-type"]).toContain("text/plain")
+  expect(canonicalUrls.has(catalogUrl)).toBe(true)
+  expect(instructions).toContain(`](${catalogUrl}.md)`)
+
+  for (const runner of ["bunx --bun", "npx", "pnpm dlx", "yarn dlx"])
+    expect(instructions).toContain(
+      `\`\`\`sh\n${runner} @yopem-ui/cli init --provider ark-ui\n\`\`\``,
+    )
 
   for (const { name, type } of items) {
-    if (type === "registry:ui" || type === "registry:hook")
-      expect(markdownIndex, name).toContain(`](/components/ark-ui/${name}.md)`)
+    if (type !== "registry:ui" && type !== "registry:hook") continue
+
+    expect(markdownIndex, name).toContain(`](/components/ark-ui/${name}.md)`)
+    expect(instructions, name).toContain(`](${catalogUrl}/${name}.md)`)
+    expect(canonicalUrls.has(`${catalogUrl}/${name}`), name).toBe(true)
   }
 
   const source = await checkbox.text()
@@ -91,8 +114,6 @@ test("expose Ark installation, Markdown API, and catalog discovery", async ({
   expect(source).toMatch(
     /onCheckedChange: [^\n]*CheckboxPrimitive\.CheckedChangeDetails/,
   )
-  expect(await sitemap.text()).toContain("/components/ark-ui/checkbox</loc>")
-  expect(await llms.text()).toContain("/components/ark-ui/checkbox.md")
 })
 
 test("publish copyable provider previews and shared fallback", async ({
