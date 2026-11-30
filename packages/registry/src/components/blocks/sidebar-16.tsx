@@ -85,6 +85,12 @@ const styles = stylex.create({
     fontWeight: 500,
     overflowWrap: "anywhere",
   },
+  trail: {
+    whiteSpace: "nowrap",
+    display: { default: "none", "@media (min-width: 640px)": "block" },
+    fontSize: "0.875rem",
+  },
+  search: { marginInlineStart: "auto", maxInlineSize: "18rem" },
   header: {
     minBlockSize: "3.5rem",
     paddingInline: "1rem",
@@ -100,15 +106,16 @@ const styles = stylex.create({
 export function Sidebar16() {
   const sidebarRef = useRef<HTMLDivElement>(null)
   const contentId = useId()
-  const [selected, setSelected] = useState("Playground")
+  const [selected, setSelected] = useState("Data Fetching")
   const [search, setSearch] = useState("")
 
   return (
     <SidebarProvider xstyle={styles.frame}>
       <HStack xstyle={styles.header}>
         <SidebarTrigger />
-        <Text>Acme Inc. · Workspace</Text>{" "}
+        <Text xstyle={styles.trail}>Build Your Application / {selected}</Text>
         <SidebarInput
+          controlXstyle={styles.search}
           type="search"
           aria-label="Search navigation"
           value={search}
