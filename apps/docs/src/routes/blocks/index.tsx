@@ -16,6 +16,7 @@ import * as stylex from "@stylexjs/stylex"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { z } from "zod"
 
+import { BlockGalleryCode } from "@/catalog/block-gallery-code"
 import { DocumentationLayout } from "@/catalog/docs-layout"
 import { SidebarGalleryPreview } from "@/catalog/sidebar-gallery-preview"
 import { createSeo } from "@/lib/seo"
@@ -105,6 +106,7 @@ function BlocksPage() {
                                 {...stylex.props(styles.preview)}
                               />
                             )}
+                            <BlockGalleryCode name={name} />
                             <Wrap xstyle={styles.links}>
                               <Link to="/blocks/$name" params={{ name }}>
                                 Open {name} preview
