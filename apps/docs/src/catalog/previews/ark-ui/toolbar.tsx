@@ -34,7 +34,7 @@ import {
   DollarSignIcon,
   PercentIcon,
 } from "lucide-react"
-import { useState } from "react"
+import { useId, useState } from "react"
 
 const styles = stylex.create({
   toggleGroup: {
@@ -83,6 +83,8 @@ const tooltipPosition = { gutter: 8 }
 const defaultFont = ["geist"]
 
 export function Preview() {
+  const fontTriggerId = useId()
+  const fontTriggerIds = { trigger: fontTriggerId }
   const [format, setFormat] = useState<string[]>([])
 
   const handleFormatChange = useEventCallback(
@@ -154,10 +156,11 @@ export function Preview() {
         <Select
           collection={fonts}
           defaultValue={defaultFont}
+          ids={fontTriggerIds}
           lazyMount
           unmountOnExit
         >
-          <Tooltip positioning={tooltipPosition}>
+          <Tooltip ids={fontTriggerIds} positioning={tooltipPosition}>
             <ToolbarButton asChild>
               <TooltipTrigger asChild>
                 <SelectTrigger aria-label="Select font">

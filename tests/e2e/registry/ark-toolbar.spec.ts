@@ -59,6 +59,28 @@ test("Ark Toolbar preview supports alignment and number format toggles", async (
   await expect(toolbar.getByRole("button", { name: "Save" })).toBeVisible()
 })
 
+test("Ark Toolbar selects a font by pointer and keyboard", async ({ page }) => {
+  const toolbar = page.getByRole("toolbar", { name: "Format table cells" })
+  const font = toolbar.getByRole("combobox", { name: "Select font" })
+  const options = page.getByRole("listbox")
+
+  await expect(font).toHaveText("Geist Sans")
+  await font.click()
+  await expect(options).toBeVisible()
+  await options.getByRole("option", { name: "Geist Mono" }).click()
+  await expect(options).toBeHidden()
+  await expect(font).toHaveText("Geist Mono")
+  await expect(font).toBeFocused()
+
+  await font.press("ArrowDown")
+  await expect(options).toBeFocused()
+  await page.keyboard.press("End")
+  await page.keyboard.press("Enter")
+  await expect(options).toBeHidden()
+  await expect(font).toHaveText("Georgia")
+  await expect(font).toBeFocused()
+})
+
 test("Ark toolbar has one command tab stop and keeps native input and link behavior", async ({
   page,
 }) => {
