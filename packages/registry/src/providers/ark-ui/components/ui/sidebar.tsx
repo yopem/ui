@@ -259,26 +259,18 @@ const styles = stylex.create({
     position: "relative",
   },
   groupLabel: {
-    marginBlockStart: {
-      default: null,
-      ':is([data-slot="sidebar"][data-collapsible="icon"] *)': "-2rem",
-    },
-    opacity: {
-      default: null,
-      ':is([data-slot="sidebar"][data-collapsible="icon"] *)': 0,
-    },
     alignItems: "center",
     blockSize: "2rem",
     color: tokens["--sidebar-foreground"],
-    display: "flex",
+    display: {
+      default: "flex",
+      ':is([data-slot="sidebar"][data-collapsible="icon"] *)': "none",
+    },
     flexShrink: 0,
     fontSize: "0.75rem",
     fontWeight: 500,
     outline: "none",
     paddingInline: "0.5rem",
-    transitionDuration: "200ms",
-    transitionProperty: "margin, opacity",
-    transitionTimingFunction: "linear",
     boxShadow: {
       default: null,
       ":focus-visible": `0 0 0 2px ${tokens["--sidebar-ring"]}`,
