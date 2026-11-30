@@ -1,6 +1,6 @@
 "use client"
 
-import { Stack } from "@registry/components/ui/stack"
+import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
 import { Text } from "@registry/components/ui/text"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import {
@@ -68,22 +68,24 @@ const sections = [
 const styles = stylex.create({
   frame: {
     position: "relative",
-    minBlockSize: "32rem",
+    blockSize: "100svh",
+    minBlockSize: 0,
+    overflow: "hidden",
     backgroundColor: tokens["--background"],
   },
   panel: {
     "@media (min-width: 800px)": { position: "absolute", blockSize: "auto" },
   },
-  body: {
-    minInlineSize: 0,
-    flexGrow: 1,
-    padding: `calc(${tokens["--spacing"]} * 4)`,
+  pageTitle: {
+    fontSize: "0.875rem",
+    fontWeight: 500,
+    overflowWrap: "anywhere",
   },
 })
 
 export function Sidebar03() {
   const contentId = useId()
-  const [selected, setSelected] = useState("Installation")
+  const [selected, setSelected] = useState("Data Fetching")
 
   return (
     <SidebarProvider xstyle={styles.frame}>
@@ -117,10 +119,15 @@ export function Sidebar03() {
         </SidebarContent>
         <SidebarRail />
       </Sidebar>
-      <Stack xstyle={styles.body}>
-        <SidebarTrigger />
-        <Heading id={contentId}>{selected}</Heading>
-      </Stack>
+      <SidebarWorkspace
+        title={
+          <Heading xstyle={styles.pageTitle} id={contentId}>
+            {selected}
+          </Heading>
+        }
+        trigger={<SidebarTrigger />}
+        trail="Build Your Application"
+      />
     </SidebarProvider>
   )
 }
