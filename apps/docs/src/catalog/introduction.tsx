@@ -157,7 +157,7 @@ const featuredSlugs = new Map(
 
 const showcaseGroups = navigationGroups
   .filter((group) =>
-    ["Components", "Layout", "Typography"].includes(group.name),
+    ["Components", "Layout", "Typography", "Blocks"].includes(group.name),
   )
   .map((group) => ({
     title: group.name,
