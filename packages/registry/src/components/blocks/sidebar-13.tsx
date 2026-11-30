@@ -4,6 +4,7 @@ import {
   sidebarLayoutStyles,
   SidebarWorkspace,
 } from "@registry/components/blocks/sidebar-workspace"
+import { NativeSelect } from "@registry/components/ui/native-select"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import {
@@ -51,6 +52,13 @@ const groups = [
 ]
 
 const styles = stylex.create({
+  settingsNav: {
+    display: { default: "none", "@media (min-width: 800px)": "flex" },
+    flexShrink: 0,
+  },
+  mobilePicker: {
+    display: { default: "block", "@media (min-width: 800px)": "none" },
+  },
   launcher: {
     minBlockSize: "100svh",
     alignItems: "center",
@@ -80,7 +88,7 @@ export function Sidebar13() {
         <DialogPopup xstyle={styles.dialog}>
           <DialogTitle>Settings</DialogTitle>
           <SidebarProvider xstyle={styles.frame}>
-            <Sidebar collapsible="none">
+            <Sidebar collapsible="none" xstyle={styles.settingsNav}>
               <SidebarHeader>
                 <Text>Settings</Text>
               </SidebarHeader>
@@ -109,6 +117,21 @@ export function Sidebar13() {
               title={<Heading xstyle={styles.pageTitle}>{selected}</Heading>}
               trail="Settings"
               layout="settings"
+              actions={
+                <Stack xstyle={styles.mobilePicker}>
+                  <NativeSelect
+                    aria-label="Settings section"
+                    value={selected}
+                    onChange={(event) => setSelected(event.currentTarget.value)}
+                  >
+                    {groups
+                      .flatMap((group) => group.items)
+                      .map((label) => (
+                        <option key={label}>{label}</option>
+                      ))}
+                  </NativeSelect>
+                </Stack>
+              }
             />
           </SidebarProvider>
         </DialogPopup>

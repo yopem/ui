@@ -224,7 +224,7 @@ const definitions = [
     name: "sidebar-13",
     title: "Sidebar13",
     description: "A sidebar in a dialog.",
-    parts: ["sidebar", "stack", "heading", "text", "dialog"],
+    parts: ["native-select", "sidebar", "stack", "heading", "text", "dialog"],
   },
   {
     name: "sidebar-14",
