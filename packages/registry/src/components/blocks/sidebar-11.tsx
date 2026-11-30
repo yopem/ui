@@ -121,7 +121,9 @@ function Files({
 
         return (
           <SidebarMenuItem key={folder}>
-            <Collapsible defaultOpen={folder === "app"}>
+            <Collapsible
+              defaultOpen={folder === "components" || folder === "ui"}
+            >
               <CollapsibleTrigger xstyle={sidebarLayoutStyles.row}>
                 <FolderIcon aria-hidden="true" size={16} />
                 {folder}

@@ -81,6 +81,9 @@ for (const prefix of ["", "ark-ui/"]) {
               await expect(choice).toBeHidden()
             } else if (number === 11) {
               await panel
+                .getByRole("button", { name: "app", exact: true })
+                .click()
+              await panel
                 .getByRole("button", { name: "api", exact: true })
                 .click()
               await panel
