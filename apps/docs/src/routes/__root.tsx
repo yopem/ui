@@ -17,6 +17,7 @@ import {
   Link,
   Scripts,
   createRootRoute,
+  useLocation,
 } from "@tanstack/react-router"
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
 
@@ -111,6 +112,22 @@ const rootDocumentPlugins = [
   },
 ]
 
+function DocsDevtools() {
+  const isBlockPage = useLocation({
+    select: ({ pathname }) =>
+      pathname === "/blocks" || pathname.startsWith("/blocks/"),
+  })
+
+  if (isBlockPage) return null
+
+  return (
+    <TanStackDevtools
+      config={rootDocumentConfig}
+      plugins={rootDocumentPlugins}
+    />
+  )
+}
+
 function RootDocument({ children }: { children: React.ReactNode }) {
   const isTestMode = import.meta.env.MODE === "test"
 
@@ -131,12 +148,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             <PackageManagerProvider>{children}</PackageManagerProvider>
           </ToastProvider>
         </ThemeProvider>
-        {import.meta.env.DEV && !isTestMode ? (
-          <TanStackDevtools
-            config={rootDocumentConfig}
-            plugins={rootDocumentPlugins}
-          />
-        ) : null}
+        {import.meta.env.DEV && !isTestMode ? <DocsDevtools /> : null}
         <Scripts />
       </body>
     </html>
