@@ -6,6 +6,12 @@ and static registry. Components use React 19, Base UI, StyleX, and TypeScript.
 catalogs, inline previews, guides, search, machine-readable docs, and registry hosting.
 The first release is copy/paste-only and does not publish an npm package.
 
+## Blocks
+
+Install login, signup, and sidebar blocks by their numbered registry names.
+The CLI puts blocks in the `blocks` directory under the configured components directory.
+Connect authentication forms to your authentication service before use.
+
 ## Commands
 
 ```sh

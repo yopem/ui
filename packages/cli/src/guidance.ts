@@ -32,6 +32,12 @@ export function designGuidance(
   const block = `${begin}
 ## Yopem UI design system
 
+### Blocks
+
+Install login, signup, and sidebar blocks by their numbered registry names.
+The CLI puts blocks in the \`blocks\` directory under the configured components directory.
+Connect authentication forms to your authentication service before use.
+
 ### Source and imports
 
 Yopem UI provides source-owned React components with TypeScript, ${providerName}, and StyleX.

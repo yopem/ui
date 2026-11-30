@@ -10,6 +10,13 @@ description: >-
 
 # Yopem UI
 
+## Blocks
+
+Install login, signup, and sidebar blocks by their numbered registry names. The
+CLI puts blocks in the `blocks` directory under the configured components
+directory. Connect authentication forms to your authentication service before
+use.
+
 ## Primitive provider
 
 Read `provider` in `ui.json`. A missing value selects `base-ui`. For Ark UI

@@ -62,7 +62,14 @@ test("header action icons keep consistent dimensions", async ({
   await expect(search).toBeFocused()
 })
 
-const groups = ["Setup", "Components", "Layout", "Typography", "Hooks"]
+const groups = [
+  "Setup",
+  "Components",
+  "Layout",
+  "Typography",
+  "Hooks",
+  "Blocks",
+]
 
 test("@a11y grouped navigation preserves inventory, keyboard collapse, and mobile dismissal", async ({
   page,
