@@ -3,8 +3,8 @@
 import type { StyleXComponentProps } from "@registry/lib/stylex"
 import type { ComponentProps } from "react"
 
-import { ark } from "@ark-ui/react"
 import { Checkbox as CheckboxPrimitive } from "@ark-ui/react/checkbox"
+import { ark } from "@ark-ui/react/factory"
 import { stylexProps } from "@registry/lib/stylex"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
