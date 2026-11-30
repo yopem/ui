@@ -291,7 +291,15 @@ export const blockItems: SourceItem[] = definitions.map(
               type: "registry:ui" as const,
             },
           ]
-        : []),
+        : name === "signup-03"
+          ? []
+          : [
+              {
+                path: "components/icons/social.tsx",
+                target: "@/components/icons/social.tsx",
+                type: "registry:ui" as const,
+              },
+            ]),
     ],
   }),
 )
