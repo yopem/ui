@@ -476,15 +476,24 @@ test("copy block installation and source from the gallery", async ({
   await context.grantPermissions(["clipboard-read", "clipboard-write"])
   await openDocsPage(page, "/blocks?type=sidebar")
   const card = page.locator('section[aria-labelledby="block-sidebar-01"]')
-  await card
-    .getByRole("button", { name: "Copy CLI command", exact: true })
-    .click()
-  await expect(
-    card.getByRole("button", { name: "Command copied", exact: true }),
-  ).toBeVisible()
-  await expect
-    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
-    .toContain("@yopem-ui/cli add sidebar-01")
+
+  for (const [label, provider] of [
+    ["Base UI", "base-ui"],
+    ["Ark UI", "ark-ui"],
+  ]) {
+    await card
+      .getByRole("button", { name: /Copy CLI command|Command copied/ })
+      .click()
+    await page.getByRole("menuitem", { name: label, exact: true }).click()
+    await expect
+      .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+      .toMatch(
+        new RegExp(
+          `init --provider ${provider} && .+@yopem-ui/cli add sidebar-01$`,
+        ),
+      )
+  }
+
   await card.getByText("View block code", { exact: true }).click()
 
   for (const provider of ["Base UI", "Ark UI"]) {
