@@ -103,6 +103,7 @@ export function Sidebar01() {
           <SidebarInput
             type="search"
             aria-label="Search navigation"
+            placeholder="Search the docs…"
             value={search}
             onChange={(event) => setSearch(event.currentTarget.value)}
           />

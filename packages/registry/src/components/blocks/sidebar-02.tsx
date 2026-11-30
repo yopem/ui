@@ -109,6 +109,7 @@ export function Sidebar02() {
           <SidebarInput
             type="search"
             aria-label="Search navigation"
+            placeholder="Search the docs…"
             value={search}
             onChange={(event) => setSearch(event.currentTarget.value)}
           />
@@ -116,7 +117,7 @@ export function Sidebar02() {
         <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
           {sections.map((section) => (
             <SidebarGroup key={section.title}>
-              <Collapsible defaultOpen={section.title === sections[0]?.title}>
+              <Collapsible defaultOpen>
                 <CollapsibleTrigger
                   xstyle={sidebarLayoutStyles.row}
                   aria-label={section.title}
