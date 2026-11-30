@@ -181,19 +181,29 @@ export function Sidebar10() {
           <PopoverPopup>
             <Sidebar collapsible="none">
               <SidebarContent>
-                <SidebarMenuButton
-                  onClick={() => setSelected("Customize page")}
-                >
-                  Customize page
-                </SidebarMenuButton>
-                <SidebarMenuButton
-                  onClick={() => setSelected("Turn into wiki")}
-                >
-                  Turn into wiki
-                </SidebarMenuButton>
-                <SidebarMenuButton onClick={() => setSelected("Move to")}>
-                  Move to
-                </SidebarMenuButton>
+                <SidebarMenu>
+                  {[
+                    "Customize Page",
+                    "Turn into wiki",
+                    "Copy Link",
+                    "Duplicate",
+                    "Move to",
+                    "Move to Trash",
+                    "Undo",
+                    "View analytics",
+                    "Version History",
+                    "Show delete pages",
+                    "Notifications",
+                    "Import",
+                    "Export",
+                  ].map((action) => (
+                    <SidebarMenuItem key={action}>
+                      <SidebarMenuButton onClick={() => setSelected(action)}>
+                        {action}
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
               </SidebarContent>
             </Sidebar>
           </PopoverPopup>
