@@ -17,7 +17,7 @@ for (const provider of ["base-ui", "ark-ui"] as const) {
     await expect(input).toHaveValue("nora@example.com")
   })
 
-  test(`${provider} sidebar expands inside the demo @a11y`, async ({
+  test(`${provider} sidebar toggles demo navigation @a11y`, async ({
     page,
   }, testInfo) => {
     await openPreview(page, `${prefix}sidebar`)
@@ -57,18 +57,41 @@ for (const provider of ["base-ui", "ark-ui"] as const) {
     await expect(records).toBeVisible()
     const bounds = await preview.boundingBox()
     const panel = await sidebarContainer.boundingBox()
-    expect(bounds).not.toBeNull()
-    expect(panel).not.toBeNull()
+    const expanded = await workspace.boundingBox()
 
-    if (!bounds || !panel) throw new Error("The sidebar preview has no bounds.")
+    if (!bounds || !panel || !expanded)
+      throw new Error("The sidebar preview has no bounds.")
 
     expect(panel.x).toBeGreaterThanOrEqual(bounds.x)
     expect(panel.y).toBeGreaterThanOrEqual(bounds.y)
+    expect(panel.x + panel.width).toBeLessThanOrEqual(bounds.x + bounds.width)
     expect(panel.y + panel.height).toBeLessThanOrEqual(bounds.y + bounds.height)
+    expect(expanded.x).toBeGreaterThanOrEqual(panel.x + panel.width)
+
     await toggle.press("Enter")
     await expect(sidebar).toHaveAttribute("data-state", "collapsed")
+    await expect(sidebarContainer).toBeHidden()
+    await expect(records).toBeHidden()
+    await expect(async () => {
+      const collapsed = await workspace.boundingBox()
+
+      if (!collapsed) throw new Error("The collapsed workspace has no bounds.")
+
+      expect(collapsed.x).toBeCloseTo(panel.x, 0)
+      expect(collapsed.width).toBeGreaterThan(expanded.width)
+    }).toPass({ timeout: 5000 })
+
     await toggle.click()
     await expect(sidebar).toHaveAttribute("data-state", "expanded")
+    await expect(sidebarContainer).toBeVisible()
+    await expect(async () => {
+      const reopened = await workspace.boundingBox()
+
+      if (!reopened) throw new Error("The reopened workspace has no bounds.")
+
+      expect(reopened.x).toBeCloseTo(expanded.x, 0)
+      expect(reopened.width).toBeCloseTo(expanded.width, 0)
+    }).toPass({ timeout: 5000 })
     await records.click()
     await expect(
       workspace.getByText("Station records", { exact: true }),

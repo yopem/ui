@@ -31,6 +31,10 @@ const styles = stylex.create({
   },
   sidebar: {
     "@media (min-width: 800px)": { blockSize: "auto", position: "absolute" },
+    visibility: {
+      default: null,
+      ':is([data-slot="sidebar"][data-collapsible="offcanvas"] *)': "hidden",
+    },
   },
   inset: { minInlineSize: 0 },
   header: {
@@ -61,7 +65,7 @@ export function Preview() {
 
   return (
     <SidebarProvider xstyle={styles.preview}>
-      <Sidebar collapsible="icon" variant="inset" xstyle={styles.sidebar}>
+      <Sidebar variant="inset" xstyle={styles.sidebar}>
         <SidebarContent>
           <SidebarGroup>
             <SidebarGroupLabel>Workspace</SidebarGroupLabel>
