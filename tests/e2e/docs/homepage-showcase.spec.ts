@@ -492,6 +492,12 @@ test("copy block installation and source from the gallery", async ({
 
     for (const file of item.files) {
       await card
+        .getByRole("combobox", { name: "Source file" })
+        .selectOption(file.target)
+      await expect(
+        card.getByRole("button", { name: /^Copy @\/components/ }),
+      ).toHaveCount(1)
+      await card
         .getByRole("button", { name: `Copy ${file.target}`, exact: true })
         .click()
       await expect
