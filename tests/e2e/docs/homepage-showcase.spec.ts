@@ -468,3 +468,35 @@ test("background sidebar overlays do not move gallery focus", async ({
     await expect(tab).toBeInViewport()
   }
 })
+
+test("copy block installation and source from the gallery", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await openDocsPage(page, "/blocks?type=sidebar")
+  const card = page.locator('section[aria-labelledby="block-sidebar-01"]')
+  await card.getByRole("button", { name: "Copy install command" }).click()
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toContain("@yopem-ui/cli add sidebar-01")
+  await card.getByText("View block code", { exact: true }).click()
+
+  for (const provider of ["Base UI", "Ark UI"]) {
+    await card.getByRole("button", { name: provider, exact: true }).click()
+
+    const url =
+      provider === "Ark UI" ? "/r/ark-ui/sidebar-01.json" : "/r/sidebar-01.json"
+
+    const item = await (await page.request.get(url)).json()
+
+    for (const file of item.files) {
+      await card
+        .getByRole("button", { name: `Copy ${file.target}`, exact: true })
+        .click()
+      await expect
+        .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+        .toBe(file.content)
+    }
+  }
+})
