@@ -167,7 +167,7 @@ const definitions = [
     name: "sidebar-09",
     title: "Sidebar09",
     description: "Collapsible nested sidebars.",
-    parts: ["sidebar", "stack", "heading", "text", "menu"],
+    parts: ["hstack", "sidebar", "stack", "heading", "text", "menu"],
   },
   {
     name: "sidebar-10",
@@ -185,7 +185,17 @@ const definitions = [
     name: "sidebar-12",
     title: "Sidebar12",
     description: "A sidebar with a calendar.",
-    parts: ["sidebar", "stack", "heading", "text", "menu", "calendar"],
+    parts: [
+      "checkbox",
+      "hstack",
+      "collapsible",
+      "sidebar",
+      "stack",
+      "heading",
+      "text",
+      "menu",
+      "calendar",
+    ],
   },
   {
     name: "sidebar-13",

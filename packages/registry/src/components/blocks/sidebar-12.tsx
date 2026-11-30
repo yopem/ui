@@ -1,8 +1,15 @@
 "use client"
 
 import { Calendar } from "@registry/components/ui/calendar"
+import { HStack } from "@registry/components/ui/hstack"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
+import { Checkbox } from "@registry/providers/base-ui/components/ui/checkbox"
+import {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsiblePanel,
+} from "@registry/providers/base-ui/components/ui/collapsible"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import {
   Menu,
@@ -16,12 +23,9 @@ import {
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuText,
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
@@ -47,7 +51,7 @@ const styles = stylex.create({
 })
 
 export function Sidebar12() {
-  const [selected, setSelected] = useState("Personal")
+  const [selected, setSelected] = useState("Calendar")
   const [date, setDate] = useState<Date | undefined>()
 
   return (
@@ -59,34 +63,38 @@ export function Sidebar12() {
         </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
-            <SidebarGroupLabel>My calendars</SidebarGroupLabel>
-            <SidebarMenu>
-              {["Personal", "Work"].map((label) => (
-                <SidebarMenuItem key={label}>
-                  <SidebarMenuButton
-                    isActive={selected === label}
-                    onClick={() => setSelected(label)}
-                  >
-                    <SidebarMenuText>{label}</SidebarMenuText>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
+            <Collapsible defaultOpen>
+              <CollapsibleTrigger>My calendars</CollapsibleTrigger>
+              <CollapsiblePanel>
+                <SidebarMenu>
+                  {["Personal", "Work"].map((label) => (
+                    <SidebarMenuItem key={label}>
+                      <HStack>
+                        <Checkbox aria-label={label} defaultChecked />
+                        <Text>{label}</Text>
+                      </HStack>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </CollapsiblePanel>
+            </Collapsible>
           </SidebarGroup>
           <SidebarGroup>
-            <SidebarGroupLabel>Other calendars</SidebarGroupLabel>
-            <SidebarMenu>
-              {["Holidays", "Birthdays"].map((label) => (
-                <SidebarMenuItem key={label}>
-                  <SidebarMenuButton
-                    isActive={selected === label}
-                    onClick={() => setSelected(label)}
-                  >
-                    <SidebarMenuText>{label}</SidebarMenuText>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
+            <Collapsible defaultOpen>
+              <CollapsibleTrigger>Other calendars</CollapsibleTrigger>
+              <CollapsiblePanel>
+                <SidebarMenu>
+                  {["Holidays", "Birthdays"].map((label) => (
+                    <SidebarMenuItem key={label}>
+                      <HStack>
+                        <Checkbox aria-label={label} defaultChecked />
+                        <Text>{label}</Text>
+                      </HStack>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </CollapsiblePanel>
+            </Collapsible>
           </SidebarGroup>
         </SidebarContent>
         <SidebarFooter>
