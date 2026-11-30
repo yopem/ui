@@ -1,6 +1,10 @@
 "use client"
 
-import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
+import {
+  sidebarLayoutStyles,
+  SidebarWorkspace,
+} from "@registry/components/blocks/sidebar-workspace"
+import { NativeSelect } from "@registry/components/ui/native-select"
 import { Text } from "@registry/components/ui/text"
 import {
   Collapsible,
@@ -24,6 +28,7 @@ import {
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
+import { ChevronRightIcon } from "lucide-react"
 import { useState } from "react"
 
 const sections = [
@@ -96,15 +101,11 @@ export function Sidebar02() {
       <Sidebar xstyle={styles.panel}>
         <SidebarHeader>
           <Text>Documentation</Text>
-          <label>
-            {" "}
-            Version{" "}
-            <select>
-              {["1.0.1", "1.1.0-alpha", "2.0.0-beta1"].map((name) => (
-                <option key={name}>{name}</option>
-              ))}
-            </select>
-          </label>
+          <NativeSelect aria-label="Version">
+            {["1.0.1", "1.1.0-alpha", "2.0.0-beta1"].map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </NativeSelect>
           <SidebarInput
             type="search"
             aria-label="Search navigation"
@@ -112,12 +113,20 @@ export function Sidebar02() {
             onChange={(event) => setSearch(event.currentTarget.value)}
           />
         </SidebarHeader>
-        <SidebarContent>
+        <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
           {sections.map((section) => (
             <SidebarGroup key={section.title}>
               <Collapsible defaultOpen={section.title === sections[0]?.title}>
-                <CollapsibleTrigger aria-label={section.title}>
+                <CollapsibleTrigger
+                  xstyle={sidebarLayoutStyles.row}
+                  aria-label={section.title}
+                >
                   {section.title}
+                  <ChevronRightIcon
+                    aria-hidden="true"
+                    size={14}
+                    {...stylex.props(sidebarLayoutStyles.chevron)}
+                  />
                 </CollapsibleTrigger>
                 <CollapsiblePanel>
                   <SidebarMenu>

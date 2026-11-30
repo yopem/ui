@@ -1,6 +1,10 @@
 "use client"
 
-import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
+import {
+  sidebarLayoutStyles,
+  SidebarWorkspace,
+} from "@registry/components/blocks/sidebar-workspace"
+import { NativeSelect } from "@registry/components/ui/native-select"
 import { Text } from "@registry/components/ui/text"
 import {
   Collapsible,
@@ -29,6 +33,7 @@ import {
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
+import { ChevronRightIcon } from "lucide-react"
 import { useState } from "react"
 
 const workspaces = [
@@ -123,22 +128,25 @@ export function Sidebar10() {
       <Sidebar xstyle={styles.panel}>
         <SidebarHeader>
           <Text>Workspace</Text>
-          <label>
-            {" "}
-            Workspace{" "}
-            <select>
-              {["Acme Inc", "Acme Corp.", "Evil Corp."].map((name) => (
-                <option key={name}>{name}</option>
-              ))}
-            </select>
-          </label>
+          <NativeSelect aria-label="Workspace">
+            {["Acme Inc", "Acme Corp.", "Evil Corp."].map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </NativeSelect>
         </SidebarHeader>
-        <SidebarContent>
+        <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
           <SidebarGroup>
             <SidebarGroupLabel>Workspaces</SidebarGroupLabel>
             {workspaces.map((workspace) => (
               <Collapsible key={workspace.name}>
-                <CollapsibleTrigger>{workspace.name}</CollapsibleTrigger>
+                <CollapsibleTrigger xstyle={sidebarLayoutStyles.row}>
+                  {workspace.name}
+                  <ChevronRightIcon
+                    aria-hidden="true"
+                    size={14}
+                    {...stylex.props(sidebarLayoutStyles.chevron)}
+                  />
+                </CollapsibleTrigger>
                 <CollapsiblePanel>
                   <SidebarMenu>
                     {workspace.pages.map((label) => (
@@ -185,7 +193,7 @@ export function Sidebar10() {
             <PopoverTrigger>Page actions</PopoverTrigger>
             <PopoverPopup>
               <Sidebar collapsible="none">
-                <SidebarContent>
+                <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
                   <SidebarMenu>
                     {[
                       "Customize Page",

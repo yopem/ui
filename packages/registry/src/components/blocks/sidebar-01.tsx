@@ -1,6 +1,10 @@
 "use client"
 
-import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
+import {
+  sidebarLayoutStyles,
+  SidebarWorkspace,
+} from "@registry/components/blocks/sidebar-workspace"
+import { NativeSelect } from "@registry/components/ui/native-select"
 import { Text } from "@registry/components/ui/text"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import {
@@ -91,15 +95,11 @@ export function Sidebar01() {
       <Sidebar xstyle={styles.panel}>
         <SidebarHeader>
           <Text>Documentation</Text>
-          <label>
-            {" "}
-            Version{" "}
-            <select>
-              {["1.0.1", "1.1.0-alpha", "2.0.0-beta1"].map((name) => (
-                <option key={name}>{name}</option>
-              ))}
-            </select>
-          </label>
+          <NativeSelect aria-label="Version">
+            {["1.0.1", "1.1.0-alpha", "2.0.0-beta1"].map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </NativeSelect>
           <SidebarInput
             type="search"
             aria-label="Search navigation"
@@ -107,7 +107,7 @@ export function Sidebar01() {
             onChange={(event) => setSearch(event.currentTarget.value)}
           />
         </SidebarHeader>
-        <SidebarContent>
+        <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
           {sections.map((section) => (
             <SidebarGroup key={section.title}>
               <SidebarGroupLabel>{section.title}</SidebarGroupLabel>

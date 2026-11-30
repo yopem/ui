@@ -1,6 +1,10 @@
 "use client"
 
-import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
+import {
+  sidebarLayoutStyles,
+  SidebarWorkspace,
+} from "@registry/components/blocks/sidebar-workspace"
+import { NativeSelect } from "@registry/components/ui/native-select"
 import { Text } from "@registry/components/ui/text"
 import {
   Collapsible,
@@ -35,7 +39,7 @@ import {
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { FolderIcon } from "lucide-react"
+import { ChevronRightIcon, FolderIcon } from "lucide-react"
 import { useRef, useId, useState } from "react"
 
 const sections = [
@@ -83,17 +87,13 @@ export function Sidebar07() {
       <Sidebar ref={sidebarRef} collapsible="icon" xstyle={styles.panel}>
         <SidebarHeader>
           <Text>Acme Inc.</Text>
-          <label>
-            {" "}
-            Workspace{" "}
-            <select>
-              {["Acme Inc", "Acme Corp.", "Evil Corp."].map((name) => (
-                <option key={name}>{name}</option>
-              ))}
-            </select>
-          </label>
+          <NativeSelect aria-label="Workspace">
+            {["Acme Inc", "Acme Corp.", "Evil Corp."].map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </NativeSelect>
         </SidebarHeader>
-        <SidebarContent>
+        <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
           {sections.map((section) => (
             <SidebarGroup key={section.title}>
               <SidebarMenu>
@@ -101,9 +101,17 @@ export function Sidebar07() {
                   <Collapsible
                     defaultOpen={section.title === sections[0]?.title}
                   >
-                    <CollapsibleTrigger aria-label={section.title}>
+                    <CollapsibleTrigger
+                      xstyle={sidebarLayoutStyles.row}
+                      aria-label={section.title}
+                    >
                       <FolderIcon aria-hidden="true" size={16} />
                       {section.title}
+                      <ChevronRightIcon
+                        aria-hidden="true"
+                        size={14}
+                        {...stylex.props(sidebarLayoutStyles.chevron)}
+                      />
                     </CollapsibleTrigger>
                     <CollapsiblePanel>
                       <SidebarMenuSub>
@@ -145,7 +153,7 @@ export function Sidebar07() {
         </SidebarContent>
         <SidebarFooter>
           <Menu>
-            <MenuTrigger>Account</MenuTrigger>
+            <MenuTrigger xstyle={sidebarLayoutStyles.row}>Account</MenuTrigger>
             <MenuPopup portalProps={{ container: sidebarRef }}>
               <MenuRadioGroup value={selected}>
                 <MenuRadioItem
