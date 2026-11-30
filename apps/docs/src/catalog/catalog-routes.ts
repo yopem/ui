@@ -10,16 +10,18 @@ import { createCatalogPreview, getCatalogItem } from "./components"
 import { getDocumentation } from "./docs.functions"
 import { messageExampleDetails } from "./message-example-details"
 import { componentPath } from "./provider"
+import { recordToolbarExample } from "./toolbar-example-details"
 
-const exampleModules = import.meta.glob<{ Preview: FunctionComponent }>(
+const exampleModules = import.meta.glob<{ Preview: FunctionComponent }>([
   "./previews/{base-ui,ark-ui}/message-examples/*.tsx",
-)
+  "./previews/ark-ui/toolbar-examples/*.tsx",
+])
+
+const exampleDetails = [...messageExampleDetails, recordToolbarExample]
 
 const examplePreviews = new Map(
   Object.entries(exampleModules).flatMap(([path, load]) => {
-    const example = messageExampleDetails.find(({ id }) =>
-      path.endsWith(`/${id}.tsx`),
-    )
+    const example = exampleDetails.find(({ id }) => path.endsWith(`/${id}.tsx`))
 
     return example
       ? [[path, createCatalogPreview(load, example.title)] as const]
@@ -27,9 +29,13 @@ const examplePreviews = new Map(
   }),
 )
 
-export function getExamplePreview(id: string, provider: ComponentProvider) {
+export function getExamplePreview(
+  name: string,
+  id: string,
+  provider: ComponentProvider,
+) {
   const preview = examplePreviews.get(
-    `./previews/${provider}/message-examples/${id}.tsx`,
+    `./previews/${provider}/${name}-examples/${id}.tsx`,
   )
 
   if (!preview) throw new Error(`Missing live example: ${id}`)
@@ -49,7 +55,9 @@ export async function loadComponent(name: string, provider: ComponentProvider) {
 
   await Promise.all(
     documentation.examples
-      .map(({ id }) => getExamplePreview(id, provider).component.preload?.())
+      .map(({ id }) =>
+        getExamplePreview(name, id, provider).component.preload?.(),
+      )
       .filter((pending) => pending !== undefined),
   )
 

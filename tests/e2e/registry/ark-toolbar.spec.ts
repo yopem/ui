@@ -4,23 +4,66 @@ import { openPreview } from "./helpers"
 
 test.beforeEach(async ({ page }) => {
   await openPreview(page, "ark-ui/toolbar")
+})
+
+test("Ark Toolbar preview supports alignment and number format toggles", async ({
+  page,
+}) => {
+  const preview = page.getByLabel("Formatting controls live preview", {
+    exact: true,
+  })
+
+  const toolbar = preview.getByRole("toolbar", { name: "Format table cells" })
+  const left = toolbar.getByRole("radio", { name: "Align left" })
+  const center = toolbar.getByRole("radio", { name: "Align center" })
+  const right = toolbar.getByRole("radio", { name: "Align right" })
+  const currency = toolbar.getByRole("button", { name: "Format as currency" })
+  const percent = toolbar.getByRole("button", { name: "Format as percent" })
+
+  await expect(preview.getByRole("toolbar")).toHaveCount(1)
   await expect(
-    page.getByRole("toolbar", { name: "Record actions" }),
-  ).toBeHidden()
-  await expect(page.getByRole("toolbar", { name: "Record views" })).toBeHidden()
-  await page.getByText("More toolbar examples", { exact: true }).press("Enter")
+    preview.getByText("More toolbar examples", { exact: true }),
+  ).toHaveCount(0)
+  await expect(left).toBeChecked()
+
+  const idleBackground = await center.evaluate(
+    (button) => getComputedStyle(button).backgroundColor,
+  )
+
+  await expect(left).not.toHaveCSS("background-color", idleBackground)
+  await center.click()
+  await expect(center).toBeChecked()
+  await expect(left).not.toBeChecked()
+  await center.press("ArrowRight")
+  await expect(right).toBeFocused()
+  await right.press("Space")
+  await expect(right).toBeChecked()
+  await expect(center).not.toBeChecked()
+  await expect(right).not.toHaveCSS("background-color", idleBackground)
+  await right.press("ArrowRight")
+  await expect(currency).toBeFocused()
+  await expect(currency).toHaveAttribute("aria-pressed", "false")
+  await expect(percent).toHaveAttribute("aria-pressed", "false")
+  await currency.press("Space")
+  await expect(currency).toHaveAttribute("aria-pressed", "true")
+  await expect(currency).not.toHaveCSS("background-color", idleBackground)
+  await percent.click()
+  await expect(percent).toHaveAttribute("aria-pressed", "true")
+  await expect(currency).toHaveAttribute("aria-pressed", "false")
+  await percent.press("Enter")
+  await expect(percent).toHaveAttribute("aria-pressed", "false")
+  await expect(right).toBeChecked()
   await expect(
-    page.getByRole("toolbar", { name: "Record actions" }),
+    toolbar.getByRole("combobox", { name: "Select font" }),
   ).toBeVisible()
-  await expect(
-    page.getByRole("toolbar", { name: "Record views" }),
-  ).toBeVisible()
+  await expect(toolbar.getByRole("button", { name: "Save" })).toBeVisible()
 })
 
 test("Ark toolbar has one command tab stop and keeps native input and link behavior", async ({
   page,
 }) => {
-  const toolbar = page.getByRole("toolbar", { name: "Record actions" })
+  const fixture = page.getByLabel("Record toolbars live preview")
+  const toolbar = fixture.getByRole("toolbar", { name: "Record actions" })
   const edit = toolbar.getByRole("group", { name: "Edit" })
   const undo = edit.getByRole("button", { name: "Undo" })
   const redo = edit.getByRole("button", { name: "Redo" })
@@ -75,7 +118,8 @@ test("Ark toolbar has one command tab stop and keeps native input and link behav
 test("Ark toolbar follows vertical orientation and inherited RTL direction", async ({
   page,
 }) => {
-  const vertical = page.getByRole("toolbar", { name: "Record views" })
+  const fixture = page.getByLabel("Record toolbars live preview")
+  const vertical = fixture.getByRole("toolbar", { name: "Record views" })
   const list = vertical.getByRole("button", { name: "List view" })
   const grid = vertical.getByRole("button", { name: "Grid view" })
 
@@ -89,7 +133,7 @@ test("Ark toolbar follows vertical orientation and inherited RTL direction", asy
   await page.keyboard.press("ArrowUp")
   await expect(list).toBeFocused()
 
-  const horizontal = page.getByRole("toolbar", { name: "Record actions" })
+  const horizontal = fixture.getByRole("toolbar", { name: "Record actions" })
   await horizontal.evaluate((element) =>
     element.parentElement?.setAttribute("dir", "rtl"),
   )

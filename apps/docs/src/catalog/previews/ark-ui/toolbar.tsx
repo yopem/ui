@@ -1,7 +1,7 @@
 "use client"
 
 import { createListCollection } from "@ark-ui/react/select"
-import { Stack } from "@registry/components/ui/stack"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { Button } from "@registry/providers/ark-ui/components/ui/button"
 import {
   Select,
@@ -18,8 +18,6 @@ import {
   Toolbar,
   ToolbarButton,
   ToolbarGroup,
-  ToolbarInput,
-  ToolbarLink,
   ToolbarSeparator,
 } from "@registry/providers/ark-ui/components/ui/toolbar"
 import {
@@ -36,17 +34,26 @@ import {
   DollarSignIcon,
   PercentIcon,
 } from "lucide-react"
+import { useState } from "react"
 
 const styles = stylex.create({
-  preview: { alignItems: "center" },
-  summary: { cursor: "pointer", fontSize: "0.875rem" },
-  examples: { marginBlockStart: `calc(${tokens["--spacing"]} * 4)` },
-  actions: { alignItems: "center", flexWrap: "wrap" },
-  input: { maxInlineSize: "100%" },
   toggleGroup: {
     borderStyle: "none",
     paddingBlock: "0px",
     paddingInline: "0px",
+  },
+  formatGroup: { backgroundColor: "transparent" },
+  toggle: {
+    backgroundColor: {
+      default: null,
+      ':is(button[aria-checked="true"], button[aria-pressed="true"])':
+        tokens["--accent-solid"],
+    },
+    color: {
+      default: null,
+      ':is(button[aria-checked="true"], button[aria-pressed="true"])':
+        tokens["--accent-solid-foreground"],
+    },
   },
 })
 
@@ -67,8 +74,8 @@ const alignmentActions = [
 ]
 
 const formatActions = [
-  { icon: DollarSignIcon, label: "Format as currency" },
-  { icon: PercentIcon, label: "Format as percent" },
+  { icon: DollarSignIcon, label: "Format as currency", value: "currency" },
+  { icon: PercentIcon, label: "Format as percent", value: "percent" },
 ]
 
 const tooltipPosition = { gutter: 8 }
@@ -76,52 +83,14 @@ const tooltipPosition = { gutter: 8 }
 const defaultFont = ["geist"]
 
 export function Preview() {
-  return (
-    <Stack xstyle={styles.preview}>
-      <FormattingToolbar />
-      <details>
-        <summary {...stylex.props(styles.summary)}>
-          More toolbar examples
-        </summary>
-        <RecordToolbars />
-      </details>
-    </Stack>
-  )
-}
+  const [format, setFormat] = useState<string[]>([])
 
-function RecordToolbars() {
-  return (
-    <Stack xstyle={styles.examples}>
-      <Toolbar
-        id="record-actions"
-        aria-label="Record actions"
-        xstyle={styles.actions}
-      >
-        <ToolbarGroup aria-label="Edit">
-          <ToolbarButton>Undo</ToolbarButton>
-          <ToolbarButton disabled>Redo</ToolbarButton>
-        </ToolbarGroup>
-        <ToolbarSeparator />
-        <ToolbarButton>Save</ToolbarButton>
-        <ToolbarLink aria-disabled="true" href="#record-views">
-          Publish
-        </ToolbarLink>
-        <ToolbarLink href="#record-actions">Record shortcut</ToolbarLink>
-        <ToolbarInput aria-label="Record name" xstyle={styles.input} />
-      </Toolbar>
-      <Toolbar
-        id="record-views"
-        aria-label="Record views"
-        orientation="vertical"
-      >
-        <ToolbarButton>List view</ToolbarButton>
-        <ToolbarButton>Grid view</ToolbarButton>
-      </Toolbar>
-    </Stack>
+  const handleFormatChange = useEventCallback(
+    ({ value }: { value: string[] }) => {
+      setFormat(value.slice(-1))
+    },
   )
-}
 
-function FormattingToolbar() {
   return (
     <Toolbar aria-label="Format table cells">
       <ToggleGroup
@@ -135,7 +104,11 @@ function FormattingToolbar() {
           <Tooltip key={value} positioning={tooltipPosition}>
             <ToolbarButton asChild>
               <TooltipTrigger asChild>
-                <ToggleGroupItem aria-label={label} value={value}>
+                <ToggleGroupItem
+                  aria-label={label}
+                  value={value}
+                  xstyle={styles.toggle}
+                >
                   <Icon {...stylex.props(previewStyles.icon)} />
                 </ToggleGroupItem>
               </TooltipTrigger>
@@ -145,25 +118,37 @@ function FormattingToolbar() {
         ))}
       </ToggleGroup>
       <ToolbarSeparator />
-      <ToolbarGroup>
-        {formatActions.map(({ icon: Icon, label }) => (
+      <ToggleGroup
+        aria-label="Number format"
+        multiple
+        onValueChange={handleFormatChange}
+        rovingFocus={false}
+        tabIndex={-1}
+        value={format}
+        xstyle={[styles.toggleGroup, styles.formatGroup]}
+      >
+        {formatActions.map(({ icon: Icon, label, value }) => (
           <Tooltip key={label} positioning={tooltipPosition}>
             <ToolbarButton asChild>
               <TooltipTrigger asChild>
-                <Button aria-label={label} size="icon" variant="ghost">
+                <ToggleGroupItem
+                  aria-label={label}
+                  value={value}
+                  xstyle={styles.toggle}
+                >
                   <Icon
                     {...stylex.props(
                       previewStyles.icon,
                       previewStyles.formatIcon,
                     )}
                   />
-                </Button>
+                </ToggleGroupItem>
               </TooltipTrigger>
             </ToolbarButton>
             <TooltipPopup>{label}</TooltipPopup>
           </Tooltip>
         ))}
-      </ToolbarGroup>
+      </ToggleGroup>
       <ToolbarSeparator />
       <ToolbarGroup>
         <Select

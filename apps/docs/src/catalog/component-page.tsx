@@ -22,6 +22,7 @@ import {
 } from "@/catalog/docs-page"
 import { docsStyles } from "@/catalog/docs-styles"
 import { messageExampleDetails } from "@/catalog/message-example-details"
+import { recordToolbarExample } from "@/catalog/toolbar-example-details"
 
 import type { loadComponent } from "./catalog-routes"
 import type { ComponentProvider } from "./provider"
@@ -121,16 +122,18 @@ const apiToc = { title: "API reference", url: "#api-reference", depth: 2 }
 
 const toc = [...introToc, apiToc]
 
-const messageToc = [
-  ...introToc,
-  { title: "Examples", url: "#examples", depth: 2 },
-  ...messageExampleDetails.map(({ id, title }) => ({
-    title,
-    url: `#${id}`,
-    depth: 3,
-  })),
-  apiToc,
-]
+function examplesToc(examples: readonly { id: string; title: string }[]) {
+  return [
+    ...introToc,
+    { title: "Examples", url: "#examples", depth: 2 },
+    ...examples.map(({ id, title }) => ({ title, url: `#${id}`, depth: 3 })),
+    apiToc,
+  ]
+}
+
+const messageToc = examplesToc(messageExampleDetails)
+
+const toolbarToc = examplesToc([recordToolbarExample])
 
 type ComponentDocumentation = Awaited<ReturnType<typeof loadComponent>>
 
@@ -147,9 +150,15 @@ export function ComponentPage({
 
   if (!item) return <MissingComponent />
 
+  const pageToc = data.examples.length
+    ? name === "toolbar"
+      ? toolbarToc
+      : messageToc
+    : toc
+
   return (
     <DocumentationLayout>
-      <DocsPage toc={data.examples.length ? messageToc : toc}>
+      <DocsPage toc={pageToc}>
         <DocsTitle>{item.title}</DocsTitle>
         <DocsDescription>{data.description}</DocsDescription>
         <DocsBody>
@@ -224,7 +233,7 @@ export function ComponentPage({
               Open the API reference to see available parts and props.
             </Text>
           )}
-          <ComponentExamples data={data} provider={provider} />
+          <ComponentExamples data={data} name={name} provider={provider} />
           <Heading
             render={<h2>API reference</h2>}
             xstyle={styles.h25}
@@ -245,9 +254,11 @@ export function ComponentPage({
 
 function ComponentExamples({
   data,
+  name,
   provider,
 }: {
   data: ComponentDocumentation
+  name: string
   provider: ComponentProvider
 }) {
   if (!data.examples.length) return null
@@ -267,7 +278,7 @@ function ComponentExamples({
           key={example.id}
           id={example.id}
           description={example.description}
-          preview={getExamplePreview(example.id, provider)}
+          preview={getExamplePreview(name, example.id, provider)}
           source={example.source}
         />
       ))}

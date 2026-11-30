@@ -178,32 +178,3 @@ test("Ark Toast places an anchored notification beside its trigger", async ({
   await toast.getByRole("button", { name: "Dismiss notification" }).click()
   await expect(toast).toBeHidden()
 })
-
-test("Ark Toolbar mirrors the formatting controls and keeps arrow navigation", async ({
-  page,
-}) => {
-  await openPreview(page, "ark-ui/toolbar")
-  const toolbar = page.locator(previewSelector).getByRole("toolbar")
-  const left = toolbar.getByRole("radio", { name: "Align left" })
-  const center = toolbar.getByRole("radio", { name: "Align center" })
-  await expect(left).toBeChecked()
-  await left.focus()
-  await left.press("ArrowRight")
-  await expect(center).toBeFocused()
-  await center.press("Space")
-  await expect(center).toBeChecked()
-  await expect(left).not.toBeChecked()
-  const right = toolbar.getByRole("radio", { name: "Align right" })
-  const currency = toolbar.getByRole("button", { name: "Format as currency" })
-  await center.press("ArrowRight")
-  await expect(right).toBeFocused()
-  await right.press("ArrowRight")
-  await expect(currency).toBeFocused()
-  await expect(
-    toolbar.getByRole("button", { name: "Format as percent" }),
-  ).toBeVisible()
-  await expect(
-    toolbar.getByRole("combobox", { name: "Select font" }),
-  ).toBeVisible()
-  await expect(toolbar.getByRole("button", { name: "Save" })).toBeVisible()
-})

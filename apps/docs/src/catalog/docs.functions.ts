@@ -7,6 +7,7 @@ import type { ComponentProvider } from "./provider"
 
 import { getDocumentationItems, getRequiredItems } from "./docs-data"
 import { messageExampleDetails } from "./message-example-details"
+import { recordToolbarExample } from "./toolbar-example-details"
 import { usageSnippets } from "./usage"
 
 const sources = import.meta.glob<string>(
@@ -25,6 +26,7 @@ const previewSources = import.meta.glob<string>(
     "./previews/*.tsx",
     "./previews/{base-ui,ark-ui}/*.tsx",
     "./previews/{base-ui,ark-ui}/message-examples/*.tsx",
+    "./previews/ark-ui/toolbar-examples/*.tsx",
   ],
   {
     query: "?raw",
@@ -65,7 +67,7 @@ export async function getDocumentation({
     }),
   )
 
-  const examplesDirectory = `./previews/${provider}/message-examples`
+  const examplesDirectory = `./previews/${provider}/${slug}-examples`
 
   const previewLoader =
     slug === "message"
@@ -89,8 +91,15 @@ export async function getDocumentation({
     ? rewriteImports(await sharedExampleLoader())
     : null
 
+  const exampleDetails =
+    slug === "message"
+      ? messageExampleDetails
+      : slug === "toolbar" && ark
+        ? [recordToolbarExample]
+        : []
+
   const examples = await Promise.all(
-    (slug === "message" ? messageExampleDetails : []).map(async (example) => {
+    exampleDetails.map(async (example) => {
       const load = previewSources[`${examplesDirectory}/${example.id}.tsx`]
 
       if (!load) throw new Error(`Missing example source: ${example.id}`)
