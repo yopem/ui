@@ -2,10 +2,10 @@
 
 import {
   sidebarLayoutStyles,
+  SidebarIdentity,
   SidebarWorkspace,
 } from "@registry/components/blocks/sidebar-workspace"
 import { NativeSelect } from "@registry/components/ui/native-select"
-import { Text } from "@registry/components/ui/text"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import {
   Sidebar,
@@ -24,6 +24,7 @@ import {
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
+import { GalleryVerticalEndIcon } from "lucide-react"
 import { useState } from "react"
 
 const sections = [
@@ -94,12 +95,20 @@ export function Sidebar01() {
     <SidebarProvider xstyle={styles.frame}>
       <Sidebar xstyle={styles.panel}>
         <SidebarHeader>
-          <Text>Documentation</Text>
-          <NativeSelect aria-label="Version">
-            {["1.0.1", "1.1.0-alpha", "2.0.0-beta1"].map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </NativeSelect>
+          <SidebarIdentity
+            name="Documentation"
+            icon={<GalleryVerticalEndIcon size={16} />}
+            detail={
+              <NativeSelect
+                xstyle={sidebarLayoutStyles.picker}
+                aria-label="Version"
+              >
+                {["1.0.1", "1.1.0-alpha", "2.0.0-beta1"].map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </NativeSelect>
+            }
+          />
           <SidebarInput
             type="search"
             aria-label="Search navigation"

@@ -4,10 +4,10 @@ import type { ReactNode } from "react"
 
 import {
   sidebarLayoutStyles,
+  SidebarIdentity,
   SidebarWorkspace,
 } from "@registry/components/blocks/sidebar-workspace"
 import { NativeSelect } from "@registry/components/ui/native-select"
-import { Text } from "@registry/components/ui/text"
 import {
   Collapsible,
   CollapsiblePanel,
@@ -41,6 +41,7 @@ import {
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
+import { GalleryVerticalEndIcon } from "lucide-react"
 import {
   ChevronRightIcon,
   BookOpenIcon,
@@ -110,12 +111,20 @@ export function Sidebar07() {
     <SidebarProvider xstyle={styles.frame}>
       <Sidebar ref={sidebarRef} collapsible="icon" xstyle={styles.panel}>
         <SidebarHeader>
-          <Text>Acme Inc.</Text>
-          <NativeSelect aria-label="Workspace">
-            {["Acme Inc", "Acme Corp.", "Evil Corp."].map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </NativeSelect>
+          <SidebarIdentity
+            name="Acme Inc."
+            icon={<GalleryVerticalEndIcon size={16} />}
+            detail={
+              <NativeSelect
+                xstyle={sidebarLayoutStyles.picker}
+                aria-label="Workspace"
+              >
+                {["Acme Inc", "Acme Corp.", "Evil Corp."].map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </NativeSelect>
+            }
+          />
         </SidebarHeader>
         <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
           {sections.map((section) => (

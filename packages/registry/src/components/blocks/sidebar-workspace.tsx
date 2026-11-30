@@ -6,6 +6,14 @@ import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 
 export const sidebarLayoutStyles = stylex.create({
+  picker: {
+    fontSize: "0.75rem",
+    minBlockSize: 0,
+    blockSize: "1.5rem",
+    backgroundColor: "transparent",
+    borderWidth: 0,
+    paddingInlineStart: 0,
+  },
   scroll: {
     minBlockSize: 0,
     flex: "1 1 0",
@@ -214,7 +222,7 @@ export function SidebarIdentity({
 }: {
   icon: ReactNode
   name: string
-  detail: string
+  detail: ReactNode
 }) {
   return (
     <Stack xstyle={styles.identity}>
