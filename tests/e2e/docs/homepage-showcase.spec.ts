@@ -62,14 +62,14 @@ for (const theme of ["light", "dark"] as const) {
       const showcaseSlugs = Array.from(
         (await response.text()).matchAll(/\]\(\/components\/([\w-]+)\.md\)/g),
         (match) => match[1],
-      ).filter((slug) => !slug.startsWith("use-"))
+      ).filter((slug) => !/^(?:use-|(?:login|signup|sidebar)-\d+$)/.test(slug))
 
       expect(showcaseSlugs.length).toBeGreaterThan(0)
       await expect(
         page.locator("section[aria-labelledby^='showcase-']"),
       ).toHaveCount(showcaseSlugs.length)
 
-      for (const group of ["Components", "Layout", "Typography", "Blocks"]) {
+      for (const group of ["Components", "Layout", "Typography"]) {
         await expect(
           page.getByRole("heading", { name: group, level: 2, exact: true }),
         ).toBeVisible()
@@ -384,18 +384,32 @@ test("chart homepage uses one compact preview", async ({ page }, testInfo) => {
   })
 })
 
-test("a block opens from its homepage card without mounting every layout", async ({
+test("browse and filter live blocks without opening a dialog", async ({
   page,
 }) => {
   await openDocsPage(page, "/")
-  const card = showcase(page, "login-01")
-  await card.scrollIntoViewIfNeeded()
-  const open = card.getByRole("button", { name: "Open Login 01" })
-  await open.focus()
-  await open.press("Enter")
-  const dialog = page.getByRole("dialog", { name: "Login 01" })
-  await dialog.getByLabel("Email", { exact: true }).fill("reader@example.com")
-  await page.keyboard.press("Escape")
-  await expect(dialog).toBeHidden()
-  await expect(open).toBeFocused()
+  await page
+    .getByRole("navigation", { name: "Homepage sections" })
+    .getByRole("link", { name: "Blocks" })
+    .click()
+  await expect(page).toHaveURL(/\/blocks\/?$/)
+  await expect(page.locator("iframe")).toHaveCount(26)
+  await page
+    .frameLocator('iframe[title="login-01 preview"]')
+    .getByLabel("Email", { exact: true })
+    .fill("reader@example.com")
+  await page.getByRole("tab", { name: "Sidebar", exact: true }).click()
+  await expect(page.locator("iframe")).toHaveCount(16)
+  await page.reload()
+  await expect(page.getByRole("tab", { name: "Sidebar" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  )
+  await page.getByRole("tab", { name: "Signup" }).click()
+  await expect(page.locator("iframe")).toHaveCount(5)
+  await page
+    .getByRole("link", { name: "Open signup-01 preview", exact: true })
+    .click()
+  await expect(page).toHaveURL(/\/blocks\/signup-01$/)
+  await expect(page.getByLabel("Email", { exact: true })).toBeVisible()
 })

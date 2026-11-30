@@ -2,15 +2,6 @@
 
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
-import { blockItems } from "@registry/items/blocks"
-import { Button } from "@registry/providers/base-ui/components/ui/button"
-import {
-  Dialog,
-  DialogTrigger,
-  DialogPopup,
-  DialogTitle,
-  DialogPanel,
-} from "@registry/providers/base-ui/components/ui/dialog"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import {
   Sidebar,
@@ -39,7 +30,6 @@ import { Preview as MessageThumbnail } from "./previews/base-ui/message"
 import { Preview as ProsePreview } from "./previews/base-ui/prose"
 
 const styles = stylex.create({
-  blockPopup: { inlineSize: "min(64rem, 94vw)", maxInlineSize: "94vw" },
   pageHeading: { fontSize: "2.25rem" },
   sectionHeading: { fontSize: "1.5rem" },
   subsectionHeading: { fontSize: "1.25rem" },
@@ -79,26 +69,6 @@ export function HomepagePreview({ item }: { item: CatalogItem }) {
     )
 
   const Preview = item.preview?.component
-
-  const block = blockItems.find(({ name }) => name === item.slug)
-
-  if (block && Preview)
-    return (
-      <Stack>
-        <Text>{block.description}</Text>
-        <Dialog>
-          <DialogTrigger render={<Button variant="outline" />}>
-            Open {item.title}
-          </DialogTrigger>
-          <DialogPopup xstyle={styles.blockPopup}>
-            <DialogTitle>{item.title}</DialogTitle>
-            <DialogPanel>
-              <Preview />
-            </DialogPanel>
-          </DialogPopup>
-        </Dialog>
-      </Stack>
-    )
 
   return Preview ? <Preview /> : null
 }

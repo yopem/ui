@@ -157,7 +157,7 @@ const featuredSlugs = new Map(
 
 const showcaseGroups = navigationGroups
   .filter((group) =>
-    ["Components", "Layout", "Typography", "Blocks"].includes(group.name),
+    ["Components", "Layout", "Typography"].includes(group.name),
   )
   .map((group) => ({
     title: group.name,
@@ -314,6 +314,9 @@ export function Introduction() {
         </Box>
         <Box render={<nav aria-label="Homepage sections" />}>
           <Wrap xstyle={styles.sectionLinks}>
+            <Link to="/blocks" {...stylex.props(styles.sectionLink)}>
+              Blocks
+            </Link>
             {showcaseGroups.map((group) => (
               <a
                 key={group.id}
