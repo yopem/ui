@@ -103,16 +103,16 @@ for (const prefix of ["", "ark-ui/"]) {
               await expect(choice).toBeHidden()
             } else if (number === 11) {
               await panel
-                .getByRole("button", { name: "app", exact: true })
+                .getByRole("button", { name: "src", exact: true })
+                .click()
+              await panel
+                .getByRole("button", { name: "routes", exact: true })
                 .click()
               await panel
                 .getByRole("button", { name: "api", exact: true })
                 .click()
               await panel
-                .getByRole("button", { name: "hello", exact: true })
-                .click()
-              await panel
-                .getByRole("button", { name: "route.ts", exact: true })
+                .getByRole("button", { name: "hello.ts", exact: true })
                 .click()
             } else if (number === 12) {
               const header = panel
