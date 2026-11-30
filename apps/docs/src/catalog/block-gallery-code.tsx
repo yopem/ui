@@ -3,6 +3,14 @@ import { Text } from "@registry/components/ui/text"
 import { Wrap } from "@registry/components/ui/wrap"
 import { Button } from "@registry/providers/base-ui/components/ui/button"
 import {
+  Menu,
+  MenuTrigger,
+  MenuPopup,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+} from "@registry/providers/base-ui/components/ui/menu"
+import {
   Select,
   SelectItem,
   SelectPopup,
@@ -135,7 +143,8 @@ export function blockInstallCommand(name: string) {
 }
 
 export function BlockGalleryCode({ name }: { name: string }) {
-  const command = usePackageManagerCommand(blockInstallCommand(name))
+  const add = usePackageManagerCommand(blockInstallCommand(name))
+  const init = usePackageManagerCommand("bunx --bun @yopem-ui/cli init")
   const { copyToClipboard, isCopied, copyError } = useCopyToClipboard()
   const ClipboardIcon = isCopied ? CheckIcon : CopyIcon
   const panelId = useId()
@@ -156,14 +165,34 @@ export function BlockGalleryCode({ name }: { name: string }) {
           <CodeIcon aria-hidden="true" {...stylex.props(styles.icon)} />
           {open ? "Hide block code" : "View block code"}
         </Button>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => void copyToClipboard(command)}
-        >
-          <ClipboardIcon aria-hidden="true" {...stylex.props(styles.icon)} />
-          {isCopied ? "Command copied" : "Copy CLI command"}
-        </Button>
+        <Menu>
+          <MenuTrigger render={<Button size="sm" variant="outline" />}>
+            <ClipboardIcon aria-hidden="true" {...stylex.props(styles.icon)} />
+            {isCopied ? "Command copied" : "Copy CLI command"}
+          </MenuTrigger>
+          <MenuPopup>
+            <MenuGroup>
+              <MenuGroupLabel>Copy setup and install command</MenuGroupLabel>
+              {(
+                [
+                  ["Base UI", "base-ui"],
+                  ["Ark UI", "ark-ui"],
+                ] as const
+              ).map(([label, provider]) => (
+                <MenuItem
+                  key={provider}
+                  onClick={() =>
+                    void copyToClipboard(
+                      `${init} --provider ${provider} && ${add}`,
+                    )
+                  }
+                >
+                  {label}
+                </MenuItem>
+              ))}
+            </MenuGroup>
+          </MenuPopup>
+        </Menu>
         <Button
           size="sm"
           variant="outline"
