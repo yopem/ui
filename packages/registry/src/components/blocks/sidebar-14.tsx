@@ -93,7 +93,7 @@ export function Sidebar14() {
     <SidebarProvider xstyle={styles.frame}>
       <SidebarWorkspace
         title={<Heading xstyle={styles.pageTitle}>{selected}</Heading>}
-        trigger={<SidebarTrigger />}
+        actions={<SidebarTrigger />}
         trail="Build Your Application"
       />
       <Sidebar side="right" xstyle={styles.panel}>
