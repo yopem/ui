@@ -55,15 +55,15 @@ interface Entry {
 
 const tree: Entry[] = [
   {
-    name: "app",
+    name: "src",
     children: [
       {
-        name: "api",
+        name: "routes",
         children: [
-          { name: "hello", children: [{ name: "route.ts" }] },
-          { name: "page.tsx" },
-          { name: "layout.tsx" },
-          { name: "blog", children: [{ name: "page.tsx" }] },
+          { name: "api", children: [{ name: "hello.ts" }] },
+          { name: "index.tsx" },
+          { name: "__root.tsx" },
+          { name: "blog", children: [{ name: "index.tsx" }] },
         ],
       },
     ],
@@ -79,10 +79,10 @@ const tree: Entry[] = [
   { name: "lib", children: [{ name: "util.ts" }] },
   {
     name: "public",
-    children: [{ name: "favicon.ico" }, { name: "vercel.svg" }],
+    children: [{ name: "favicon.ico" }, { name: "tanstack.svg" }],
   },
   { name: ".gitignore" },
-  { name: "next.config.js" },
+  { name: "vite.config.ts" },
   { name: "package.json" },
   { name: "README.md" },
 ]
@@ -164,8 +164,8 @@ export function Sidebar11() {
             <Files
               entries={[
                 { name: "README.md" },
-                { name: "api/hello/route.ts" },
-                { name: "app/layout.tsx" },
+                { name: "src/routes/api/hello.ts" },
+                { name: "src/routes/__root.tsx" },
               ]}
               path=""
               selected={selected}
