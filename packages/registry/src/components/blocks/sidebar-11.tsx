@@ -27,7 +27,7 @@ import {
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { ChevronRightIcon } from "lucide-react"
+import { ChevronRightIcon, FileIcon, FolderIcon } from "lucide-react"
 import { useState } from "react"
 
 const styles = stylex.create({
@@ -110,6 +110,7 @@ function Files({
                 isActive={selected === file}
                 onClick={() => select(file)}
               >
+                <FileIcon aria-hidden="true" size={16} />
                 <SidebarMenuText>{entry.name}</SidebarMenuText>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -122,6 +123,7 @@ function Files({
           <SidebarMenuItem key={folder}>
             <Collapsible defaultOpen={folder === "app"}>
               <CollapsibleTrigger xstyle={sidebarLayoutStyles.row}>
+                <FolderIcon aria-hidden="true" size={16} />
                 {folder}
                 <ChevronRightIcon
                   aria-hidden="true"
