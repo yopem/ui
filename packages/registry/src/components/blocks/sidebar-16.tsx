@@ -5,6 +5,7 @@ import type { ReactNode } from "react"
 import {
   sidebarLayoutStyles,
   SidebarWorkspace,
+  SidebarIdentity,
 } from "@registry/components/blocks/sidebar-workspace"
 import { HStack } from "@registry/components/ui/hstack"
 import { Text } from "@registry/components/ui/text"
@@ -42,6 +43,7 @@ import {
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
+import { CommandIcon } from "lucide-react"
 import {
   ChevronRightIcon,
   BookOpenIcon,
@@ -153,7 +155,11 @@ export function Sidebar16() {
       <HStack xstyle={styles.row}>
         <Sidebar ref={sidebarRef} variant="inset" xstyle={styles.panel}>
           <SidebarHeader>
-            <Text>Acme Inc.</Text>
+            <SidebarIdentity
+              name="Acme Inc."
+              detail="Enterprise"
+              icon={<CommandIcon size={16} />}
+            />
           </SidebarHeader>
           <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
             {sections.map((section) => (
