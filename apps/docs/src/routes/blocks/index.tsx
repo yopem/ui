@@ -17,6 +17,7 @@ import { createFileRoute, Link } from "@tanstack/react-router"
 import { z } from "zod"
 
 import { DocumentationLayout } from "@/catalog/docs-layout"
+import { SidebarGalleryPreview } from "@/catalog/sidebar-gallery-preview"
 import { createSeo } from "@/lib/seo"
 
 const category = z.enum(["login", "signup", "sidebar"])
@@ -94,12 +95,16 @@ function BlocksPage() {
                           <Stack>
                             <Heading id={`block-${name}`}>{name}</Heading>
                             <Text>{summary}</Text>
-                            <iframe
-                              title={`${name} preview`}
-                              src={`/blocks/${name}`}
-                              loading="lazy"
-                              {...stylex.props(styles.preview)}
-                            />
+                            {name.startsWith("sidebar-") ? (
+                              <SidebarGalleryPreview name={name} />
+                            ) : (
+                              <iframe
+                                title={`${name} preview`}
+                                src={`/blocks/${name}`}
+                                loading="lazy"
+                                {...stylex.props(styles.preview)}
+                              />
+                            )}
                             <Wrap xstyle={styles.links}>
                               <Link to="/blocks/$name" params={{ name }}>
                                 Open {name} preview
