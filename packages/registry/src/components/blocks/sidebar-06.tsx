@@ -36,13 +36,13 @@ const sections = [
   {
     title: "Build Your Application",
     items: [
-      "Routing",
-      "Data Fetching",
-      "Rendering",
-      "Caching",
-      "Styling",
-      "Optimizing",
-      "Configuring",
+      "TanStack Router",
+      "TanStack Query",
+      "TanStack Start",
+      "Query Invalidation",
+      "TanStack Table",
+      "TanStack Virtual",
+      "TanStack Form",
       "Testing",
       "Authentication",
       "Deploying",
@@ -56,19 +56,19 @@ const sections = [
       "Components",
       "File Conventions",
       "Functions",
-      "next.config.js Options",
+      "Router Options",
       "CLI",
-      "Edge Runtime",
+      "Server Functions",
     ],
   },
   {
     title: "Architecture",
     items: [
       "Accessibility",
-      "Fast Refresh",
-      "Next.js Compiler",
+      "Route Preloading",
+      "File-Based Routing",
       "Supported Browsers",
-      "Turbopack",
+      "TanStack Devtools",
     ],
   },
 ]
@@ -93,7 +93,7 @@ const styles = stylex.create({
 
 export function Sidebar06() {
   const sidebarRef = useRef<HTMLDivElement>(null)
-  const [selected, setSelected] = useState("Data Fetching")
+  const [selected, setSelected] = useState("TanStack Query")
 
   return (
     <SidebarProvider xstyle={styles.frame}>
