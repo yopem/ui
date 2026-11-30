@@ -130,8 +130,16 @@ for (const prefix of ["", "ark-ui/"]) {
               await page.keyboard.press("Escape")
               await expect(panel).toBeHidden()
             } else {
+              const projects = preview
+                .getByText("Projects", { exact: true })
+                .first()
+
+              if (number === 7) await expect(projects).toBeVisible()
+
               const before = await workspace.boundingBox()
               await toggle.click()
+
+              if (number === 7) await expect(projects).toBeHidden()
 
               if (number === 7 || number === 9)
                 await expect
