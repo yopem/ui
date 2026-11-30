@@ -12,7 +12,10 @@ const styles = stylex.create({
   layout: {
     alignItems: "center",
     display: "inline-flex",
+    fontSize: { default: "0.875rem", "@media (min-width: 640px)": "0.75rem" },
+    fontWeight: 500,
     gap: `calc(${tokens["--spacing"]} * 4)`,
+    lineHeight: { default: "1.125rem", "@media (min-width: 640px)": "1rem" },
   },
   root: {
     alignItems: "center",
