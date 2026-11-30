@@ -531,6 +531,15 @@ test("expand a gallery block to fullscreen", async ({ page }) => {
     .poll(() =>
       content.evaluate((node) => {
         const bounds = node.getBoundingClientRect()
+
+        return bounds.top <= 1 && bounds.bottom >= window.innerHeight - 1
+      }),
+    )
+    .toBe(true)
+  await expect
+    .poll(() =>
+      content.locator(":scope > :first-child").evaluate((node) => {
+        const bounds = node.getBoundingClientRect()
         const spaceBelow = Math.max(0, window.innerHeight - bounds.bottom)
 
         return Math.abs(bounds.top - spaceBelow)
