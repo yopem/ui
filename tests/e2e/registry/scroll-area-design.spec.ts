@@ -39,14 +39,34 @@ for (const theme of ["light", "dark"] as const) {
     await expect(root).toHaveCSS("border-top-color", colors.border)
     await expect(thumb).toHaveCSS("background-color", colors.scrollbar)
     await viewport.focus()
+    await expect(viewport).toBeFocused()
+
+    // Chromium can ignore Home before End fires scrollend, even at the bottom.
+    const settledPosition = await viewport.evaluateHandle((element) => {
+      const position = {
+        top: Number.POSITIVE_INFINITY,
+        remaining: Number.POSITIVE_INFINITY,
+      }
+
+      element.addEventListener("scrollend", () => {
+        position.top = element.scrollTop
+        position.remaining =
+          element.scrollHeight - element.clientHeight - position.top
+      })
+
+      return position
+    })
+
     await page.keyboard.press("End")
     await expect
-      .poll(() => viewport.evaluate((element) => element.scrollTop))
-      .toBeGreaterThan(0)
+      .poll(() => settledPosition.evaluate((position) => position.remaining))
+      .toBeLessThanOrEqual(1)
     await page.keyboard.press("Home")
     await expect
-      .poll(() => viewport.evaluate((element) => element.scrollTop))
+      .poll(() => settledPosition.evaluate((position) => position.top))
       .toBe(0)
+    await settledPosition.dispose()
+
     await viewport.hover()
     await page.mouse.wheel(0, 240)
     await expect
