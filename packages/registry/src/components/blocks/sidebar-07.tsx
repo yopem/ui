@@ -1,5 +1,7 @@
 "use client"
 
+import type { ReactNode } from "react"
+
 import {
   sidebarLayoutStyles,
   SidebarWorkspace,
@@ -39,7 +41,17 @@ import {
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { ChevronRightIcon, FolderIcon } from "lucide-react"
+import {
+  ChevronRightIcon,
+  BookOpenIcon,
+  BotIcon,
+  FileTextIcon,
+  FrameIcon,
+  MapIcon,
+  PieChartIcon,
+  Settings2Icon,
+  SquareTerminalIcon,
+} from "lucide-react"
 import { useRef, useId, useState } from "react"
 
 const sections = [
@@ -58,6 +70,18 @@ const groups = [
     items: ["Design Engineering", "Sales & Marketing", "Travel"],
   },
 ]
+
+const navigationIcons = new Map<string, ReactNode>(
+  Object.entries({
+    Playground: <SquareTerminalIcon aria-hidden="true" size={16} />,
+    Models: <BotIcon aria-hidden="true" size={16} />,
+    Documentation: <BookOpenIcon aria-hidden="true" size={16} />,
+    Settings: <Settings2Icon aria-hidden="true" size={16} />,
+    "Design Engineering": <FrameIcon aria-hidden="true" size={16} />,
+    "Sales & Marketing": <PieChartIcon aria-hidden="true" size={16} />,
+    Travel: <MapIcon aria-hidden="true" size={16} />,
+  }),
+)
 
 const styles = stylex.create({
   frame: {
@@ -105,8 +129,10 @@ export function Sidebar07() {
                       xstyle={sidebarLayoutStyles.row}
                       aria-label={section.title}
                     >
-                      <FolderIcon aria-hidden="true" size={16} />
-                      {section.title}
+                      {navigationIcons.get(section.title) ?? (
+                        <FileTextIcon aria-hidden="true" size={16} />
+                      )}
+                      <SidebarMenuText>{section.title}</SidebarMenuText>
                       <ChevronRightIcon
                         aria-hidden="true"
                         size={14}
@@ -143,6 +169,9 @@ export function Sidebar07() {
                       isActive={label === selected}
                       onClick={() => setSelected(label)}
                     >
+                      {navigationIcons.get(label) ?? (
+                        <FileTextIcon aria-hidden="true" size={16} />
+                      )}
                       <SidebarMenuText>{label}</SidebarMenuText>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
