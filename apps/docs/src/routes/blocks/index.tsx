@@ -15,7 +15,10 @@ import * as stylex from "@stylexjs/stylex"
 import { createFileRoute } from "@tanstack/react-router"
 import { z } from "zod"
 
-import { BlockGalleryCode } from "@/catalog/block-gallery-code"
+import {
+  BlockGalleryCode,
+  blockInstallCommand,
+} from "@/catalog/block-gallery-code"
 import { CopyableCode } from "@/catalog/code-block"
 import { DocumentationLayout } from "@/catalog/docs-layout"
 import { SidebarGalleryPreview } from "@/catalog/sidebar-gallery-preview"
@@ -107,7 +110,7 @@ function BlocksPage() {
                               />
                             )}
                             <CopyableCode
-                              code={`bunx --bun @yopem-ui/cli add ${name}`}
+                              code={blockInstallCommand(name)}
                               title="install command"
                               language="sh"
                             />

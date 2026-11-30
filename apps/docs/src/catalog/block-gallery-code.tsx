@@ -14,6 +14,8 @@ import * as stylex from "@stylexjs/stylex"
 import { Await, Link } from "@tanstack/react-router"
 import {
   CodeIcon,
+  CheckIcon,
+  CopyIcon,
   MaximizeIcon,
   ExternalLinkIcon,
   BookOpenIcon,
@@ -21,7 +23,10 @@ import {
 import { useId, useState } from "react"
 import { z } from "zod"
 
+import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
+
 import { CopyableCode } from "./code-block"
+import { usePackageManagerCommand } from "./package-manager"
 
 const blockFiles = z.object({
   files: z.array(z.object({ target: z.string(), content: z.string() })),
@@ -125,7 +130,14 @@ const styles = stylex.create({
   icon: { inlineSize: "1rem", blockSize: "1rem" },
 })
 
+export function blockInstallCommand(name: string) {
+  return `bunx --bun @yopem-ui/cli add ${name}`
+}
+
 export function BlockGalleryCode({ name }: { name: string }) {
+  const command = usePackageManagerCommand(blockInstallCommand(name))
+  const { copyToClipboard, isCopied, copyError } = useCopyToClipboard()
+  const ClipboardIcon = isCopied ? CheckIcon : CopyIcon
   const panelId = useId()
   const [open, setOpen] = useState(false)
   const [ark, setArk] = useState(false)
@@ -143,6 +155,14 @@ export function BlockGalleryCode({ name }: { name: string }) {
         >
           <CodeIcon aria-hidden="true" {...stylex.props(styles.icon)} />
           {open ? "Hide block code" : "View block code"}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => void copyToClipboard(command)}
+        >
+          <ClipboardIcon aria-hidden="true" {...stylex.props(styles.icon)} />
+          {isCopied ? "Command copied" : "Copy CLI command"}
         </Button>
         <Button
           size="sm"
@@ -194,6 +214,7 @@ export function BlockGalleryCode({ name }: { name: string }) {
           Ark UI docs
         </Button>
       </Wrap>
+      {copyError && <Text role="alert">{copyError}</Text>}
       {open && (
         <Stack id={panelId} xstyle={styles.panel}>
           <Wrap xstyle={styles.panelHeader}>
