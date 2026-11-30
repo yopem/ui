@@ -38,7 +38,7 @@ its host.
 4. Check the Oxlint configuration before choosing style overrides.
 
 Yopem UI copies source into the project. It does not provide a component npm
-package. Do not install `@yopem-ui/ui` or substitute shadcn/Radix APIs.
+package. Do not install `@yopem-ui/ui` or substitute other component APIs.
 
 The examples use the default `@/` alias. Shared workspaces use their UI package
 name instead. Follow the project's installed import paths.
