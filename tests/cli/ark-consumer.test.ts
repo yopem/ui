@@ -118,7 +118,7 @@ createRoot(container).render(<App />)
           module: "esnext",
           moduleResolution: "bundler",
           target: "esnext",
-          types: ["vite/client"],
+          types: ["vite/client", "node"],
         },
         include: ["src"],
       }),
@@ -131,6 +131,7 @@ createRoot(container).render(<App />)
       "--prefer-offline",
       "-d",
       ...archives,
+      "@types/node",
       "@types/react@19",
       "@types/react-dom@19",
     )
