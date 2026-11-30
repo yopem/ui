@@ -7,9 +7,9 @@ import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
-  SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
   SidebarMenuSubButton,
@@ -21,6 +21,49 @@ import {
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { useId, useState } from "react"
+
+const sections = [
+  { title: "Getting Started", items: ["Installation", "Project Structure"] },
+  {
+    title: "Build Your Application",
+    items: [
+      "Routing",
+      "Data Fetching",
+      "Rendering",
+      "Caching",
+      "Styling",
+      "Optimizing",
+      "Configuring",
+      "Testing",
+      "Authentication",
+      "Deploying",
+      "Upgrading",
+      "Examples",
+    ],
+  },
+  {
+    title: "API Reference",
+    items: [
+      "Components",
+      "File Conventions",
+      "Functions",
+      "next.config.js Options",
+      "CLI",
+      "Edge Runtime",
+    ],
+  },
+  {
+    title: "Architecture",
+    items: [
+      "Accessibility",
+      "Fast Refresh",
+      "Next.js Compiler",
+      "Supported Browsers",
+      "Turbopack",
+    ],
+  },
+  { title: "Community", items: ["Contribution Guide"] },
+]
 
 const styles = stylex.create({
   frame: {
@@ -49,138 +92,28 @@ export function Sidebar04() {
           <Text>Documentation</Text>
         </SidebarHeader>
         <SidebarContent>
-          <SidebarGroup>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  onClick={() => setSelected("Getting Started")}
-                >
-                  {" "}
-                  Getting Started
-                </SidebarMenuButton>
-                <SidebarMenuSub>
-                  <SidebarMenuSubItem>
-                    <SidebarMenuSubButton
-                      href={`#${contentId}`}
-                      onClick={() => setSelected("Installation")}
-                    >
-                      Installation
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                  <SidebarMenuSubItem>
-                    <SidebarMenuSubButton
-                      href={`#${contentId}`}
-                      onClick={() => setSelected("Project Structure")}
-                    >
-                      Project Structure
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                </SidebarMenuSub>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroup>
-          <SidebarGroup>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  onClick={() => setSelected("Build Your Application")}
-                >
-                  {" "}
-                  Build Your Application
-                </SidebarMenuButton>
-                <SidebarMenuSub>
-                  <SidebarMenuSubItem>
-                    <SidebarMenuSubButton
-                      href={`#${contentId}`}
-                      onClick={() => setSelected("Routing")}
-                    >
-                      Routing
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                  <SidebarMenuSubItem>
-                    <SidebarMenuSubButton
-                      href={`#${contentId}`}
-                      onClick={() => setSelected("Data Fetching")}
-                    >
-                      Data Fetching
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                  <SidebarMenuSubItem>
-                    <SidebarMenuSubButton
-                      href={`#${contentId}`}
-                      onClick={() => setSelected("Rendering")}
-                    >
-                      Rendering
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                  <SidebarMenuSubItem>
-                    <SidebarMenuSubButton
-                      href={`#${contentId}`}
-                      onClick={() => setSelected("Caching")}
-                    >
-                      Caching
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                </SidebarMenuSub>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroup>
-          <SidebarGroup>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton onClick={() => setSelected("Architecture")}>
-                  {" "}
-                  Architecture
-                </SidebarMenuButton>
-                <SidebarMenuSub>
-                  <SidebarMenuSubItem>
-                    <SidebarMenuSubButton
-                      href={`#${contentId}`}
-                      onClick={() => setSelected("Accessibility")}
-                    >
-                      Accessibility
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                  <SidebarMenuSubItem>
-                    <SidebarMenuSubButton
-                      href={`#${contentId}`}
-                      onClick={() => setSelected("Fast Refresh")}
-                    >
-                      Fast Refresh
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                  <SidebarMenuSubItem>
-                    <SidebarMenuSubButton
-                      href={`#${contentId}`}
-                      onClick={() => setSelected("Supported Browsers")}
-                    >
-                      Supported Browsers
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                </SidebarMenuSub>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroup>
-          <SidebarGroup>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton onClick={() => setSelected("Community")}>
-                  {" "}
-                  Community
-                </SidebarMenuButton>
-                <SidebarMenuSub>
-                  <SidebarMenuSubItem>
-                    <SidebarMenuSubButton
-                      href={`#${contentId}`}
-                      onClick={() => setSelected("Contribution Guide")}
-                    >
-                      Contribution Guide
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                </SidebarMenuSub>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroup>
+          {sections.map((section) => (
+            <SidebarGroup key={section.title}>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarGroupLabel>{section.title}</SidebarGroupLabel>
+                  <SidebarMenuSub>
+                    {section.items.map((label) => (
+                      <SidebarMenuSubItem key={label}>
+                        <SidebarMenuSubButton
+                          href={`#${contentId}`}
+                          isActive={selected === label}
+                          onClick={() => setSelected(label)}
+                        >
+                          {label}
+                        </SidebarMenuSubButton>
+                      </SidebarMenuSubItem>
+                    ))}
+                  </SidebarMenuSub>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroup>
+          ))}
         </SidebarContent>
         <SidebarRail />
       </Sidebar>

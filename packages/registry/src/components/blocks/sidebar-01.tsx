@@ -22,6 +22,48 @@ import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { useState } from "react"
 
+const sections = [
+  { title: "Getting Started", items: ["Installation", "Project Structure"] },
+  {
+    title: "Build Your Application",
+    items: [
+      "Routing",
+      "Data Fetching",
+      "Rendering",
+      "Caching",
+      "Styling",
+      "Optimizing",
+      "Configuring",
+      "Testing",
+      "Authentication",
+      "Deploying",
+      "Upgrading",
+      "Examples",
+    ],
+  },
+  {
+    title: "API Reference",
+    items: [
+      "Components",
+      "File Conventions",
+      "Functions",
+      "next.config.js Options",
+      "CLI",
+      "Edge Runtime",
+    ],
+  },
+  {
+    title: "Architecture",
+    items: [
+      "Accessibility",
+      "Fast Refresh",
+      "Next.js Compiler",
+      "Supported Browsers",
+      "Turbopack",
+    ],
+  },
+]
+
 const styles = stylex.create({
   frame: {
     position: "relative",
@@ -51,9 +93,9 @@ export function Sidebar01() {
             {" "}
             Version{" "}
             <select>
-              <option>1.0.0</option>
-              <option>1.1.0</option>
-              <option>2.0.0</option>
+              {["1.0.1", "1.1.0-alpha", "2.0.0-beta1"].map((name) => (
+                <option key={name}>{name}</option>
+              ))}
             </select>
           </label>
           <SidebarInput
@@ -64,28 +106,11 @@ export function Sidebar01() {
           />
         </SidebarHeader>
         <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>Getting Started</SidebarGroupLabel>
-            <SidebarMenu>
-              {["Installation", "Project Structure"].map((label) =>
-                !label.toLowerCase().includes(search.toLowerCase()) ? null : (
-                  <SidebarMenuItem key={label}>
-                    <SidebarMenuButton
-                      isActive={selected === label}
-                      onClick={() => setSelected(label)}
-                    >
-                      <SidebarMenuText>{label}</SidebarMenuText>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ),
-              )}
-            </SidebarMenu>
-          </SidebarGroup>
-          <SidebarGroup>
-            <SidebarGroupLabel>Build Your Application</SidebarGroupLabel>
-            <SidebarMenu>
-              {["Routing", "Data Fetching", "Rendering", "Caching"].map(
-                (label) =>
+          {sections.map((section) => (
+            <SidebarGroup key={section.title}>
+              <SidebarGroupLabel>{section.title}</SidebarGroupLabel>
+              <SidebarMenu>
+                {section.items.map((label) =>
                   !label.toLowerCase().includes(search.toLowerCase()) ? null : (
                     <SidebarMenuItem key={label}>
                       <SidebarMenuButton
@@ -96,44 +121,10 @@ export function Sidebar01() {
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   ),
-              )}
-            </SidebarMenu>
-          </SidebarGroup>
-          <SidebarGroup>
-            <SidebarGroupLabel>Architecture</SidebarGroupLabel>
-            <SidebarMenu>
-              {["Accessibility", "Fast Refresh", "Supported Browsers"].map(
-                (label) =>
-                  !label.toLowerCase().includes(search.toLowerCase()) ? null : (
-                    <SidebarMenuItem key={label}>
-                      <SidebarMenuButton
-                        isActive={selected === label}
-                        onClick={() => setSelected(label)}
-                      >
-                        <SidebarMenuText>{label}</SidebarMenuText>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ),
-              )}
-            </SidebarMenu>
-          </SidebarGroup>
-          <SidebarGroup>
-            <SidebarGroupLabel>Community</SidebarGroupLabel>
-            <SidebarMenu>
-              {["Contribution Guide"].map((label) =>
-                !label.toLowerCase().includes(search.toLowerCase()) ? null : (
-                  <SidebarMenuItem key={label}>
-                    <SidebarMenuButton
-                      isActive={selected === label}
-                      onClick={() => setSelected(label)}
-                    >
-                      <SidebarMenuText>{label}</SidebarMenuText>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ),
-              )}
-            </SidebarMenu>
-          </SidebarGroup>
+                )}
+              </SidebarMenu>
+            </SidebarGroup>
+          ))}
         </SidebarContent>
         <SidebarRail />
       </Sidebar>
