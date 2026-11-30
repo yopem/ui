@@ -115,7 +115,102 @@ const definitions = [
     description: "A simple signup form with social providers.",
     parts: ["stack", "text", "button", "field", "form", "heading", "input"],
   },
-
+  {
+    name: "sidebar-01",
+    title: "Sidebar01",
+    description: "A simple sidebar with navigation grouped by section.",
+    parts: ["sidebar", "stack", "heading", "text"],
+  },
+  {
+    name: "sidebar-02",
+    title: "Sidebar02",
+    description: "A sidebar with collapsible sections.",
+    parts: ["sidebar", "stack", "heading", "text", "collapsible"],
+  },
+  {
+    name: "sidebar-03",
+    title: "Sidebar03",
+    description: "A sidebar with submenus.",
+    parts: ["sidebar", "stack", "heading", "text"],
+  },
+  {
+    name: "sidebar-04",
+    title: "Sidebar04",
+    description: "A floating sidebar with submenus.",
+    parts: ["sidebar", "stack", "heading", "text"],
+  },
+  {
+    name: "sidebar-05",
+    title: "Sidebar05",
+    description: "A sidebar with collapsible submenus.",
+    parts: ["sidebar", "stack", "heading", "text", "collapsible"],
+  },
+  {
+    name: "sidebar-06",
+    title: "Sidebar06",
+    description: "A sidebar with submenus as dropdowns.",
+    parts: ["sidebar", "stack", "heading", "text", "menu", "input", "button"],
+  },
+  {
+    name: "sidebar-07",
+    title: "Sidebar07",
+    description: "A sidebar that collapses to icons.",
+    parts: ["sidebar", "stack", "heading", "text", "menu"],
+  },
+  {
+    name: "sidebar-08",
+    title: "Sidebar08",
+    description: "An inset sidebar with secondary navigation.",
+    parts: ["sidebar", "stack", "heading", "text", "menu"],
+  },
+  {
+    name: "sidebar-09",
+    title: "Sidebar09",
+    description: "Collapsible nested sidebars.",
+    parts: ["sidebar", "stack", "heading", "text", "menu"],
+  },
+  {
+    name: "sidebar-10",
+    title: "Sidebar10",
+    description: "A sidebar in a popover.",
+    parts: ["sidebar", "stack", "heading", "text", "popover"],
+  },
+  {
+    name: "sidebar-11",
+    title: "Sidebar11",
+    description: "A sidebar with a collapsible file tree.",
+    parts: ["sidebar", "stack", "heading", "text", "collapsible"],
+  },
+  {
+    name: "sidebar-12",
+    title: "Sidebar12",
+    description: "A sidebar with a calendar.",
+    parts: ["sidebar", "stack", "heading", "text", "menu", "calendar"],
+  },
+  {
+    name: "sidebar-13",
+    title: "Sidebar13",
+    description: "A sidebar in a dialog.",
+    parts: ["sidebar", "stack", "heading", "text", "dialog"],
+  },
+  {
+    name: "sidebar-14",
+    title: "Sidebar14",
+    description: "A sidebar on the right.",
+    parts: ["sidebar", "stack", "heading", "text"],
+  },
+  {
+    name: "sidebar-15",
+    title: "Sidebar15",
+    description: "A left and right sidebar.",
+    parts: ["sidebar", "stack", "heading", "text", "menu", "calendar"],
+  },
+  {
+    name: "sidebar-16",
+    title: "Sidebar16",
+    description: "A sidebar with a sticky site header.",
+    parts: ["sidebar", "stack", "heading", "text", "menu"],
+  },
 ]
 
 export const blockItems: SourceItem[] = definitions.map(
