@@ -3,6 +3,7 @@
 import {
   sidebarLayoutStyles,
   SidebarWorkspace,
+  SidebarIdentity,
 } from "@registry/components/blocks/sidebar-workspace"
 import { Text } from "@registry/components/ui/text"
 import { Button } from "@registry/providers/base-ui/components/ui/button"
@@ -27,6 +28,7 @@ import {
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
+import { GalleryVerticalEndIcon } from "lucide-react"
 import { useRef, useState } from "react"
 
 const sections = [
@@ -97,7 +99,11 @@ export function Sidebar06() {
     <SidebarProvider xstyle={styles.frame}>
       <Sidebar ref={sidebarRef} xstyle={styles.panel}>
         <SidebarHeader>
-          <Text>Documentation</Text>
+          <SidebarIdentity
+            name="Documentation"
+            detail="v1.0.0"
+            icon={<GalleryVerticalEndIcon size={16} />}
+          />
         </SidebarHeader>
         <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
           {sections.map((section) => (

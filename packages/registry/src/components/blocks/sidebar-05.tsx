@@ -3,8 +3,8 @@
 import {
   sidebarLayoutStyles,
   SidebarWorkspace,
+  SidebarIdentity,
 } from "@registry/components/blocks/sidebar-workspace"
-import { Text } from "@registry/components/ui/text"
 import {
   Collapsible,
   CollapsibleTrigger,
@@ -28,6 +28,7 @@ import {
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
+import { GalleryVerticalEndIcon } from "lucide-react"
 import { ChevronRightIcon } from "lucide-react"
 import { useId, useState } from "react"
 
@@ -101,7 +102,11 @@ export function Sidebar05() {
     <SidebarProvider xstyle={styles.frame}>
       <Sidebar xstyle={styles.panel}>
         <SidebarHeader>
-          <Text>Documentation</Text>
+          <SidebarIdentity
+            name="Documentation"
+            detail="v1.0.0"
+            icon={<GalleryVerticalEndIcon size={16} />}
+          />
           <SidebarInput
             type="search"
             aria-label="Search navigation"
