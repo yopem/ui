@@ -1,0 +1,141 @@
+import type { SourceItem } from "@registry/items/types"
+
+const definitions = [
+  {
+    name: "login-01",
+    title: "Login01",
+    description: "A simple login form.",
+    parts: [
+      "stack",
+      "text",
+      "button",
+      "card",
+      "field",
+      "form",
+      "heading",
+      "input",
+    ],
+  },
+  {
+    name: "login-02",
+    title: "Login02",
+    description: "A two column login page with a cover image.",
+    parts: ["stack", "text", "button", "field", "form", "heading", "input"],
+  },
+  {
+    name: "login-03",
+    title: "Login03",
+    description: "A login page with a muted background color.",
+    parts: [
+      "stack",
+      "text",
+      "button",
+      "card",
+      "field",
+      "form",
+      "heading",
+      "input",
+    ],
+  },
+  {
+    name: "login-04",
+    title: "Login04",
+    description: "A login page with form and image.",
+    parts: [
+      "stack",
+      "text",
+      "button",
+      "card",
+      "field",
+      "form",
+      "heading",
+      "input",
+    ],
+  },
+  {
+    name: "login-05",
+    title: "Login05",
+    description: "A simple email-only login page.",
+    parts: ["stack", "text", "button", "field", "form", "heading", "input"],
+  },
+  {
+    name: "signup-01",
+    title: "Signup01",
+    description: "A simple signup form.",
+    parts: [
+      "stack",
+      "text",
+      "button",
+      "card",
+      "field",
+      "form",
+      "heading",
+      "input",
+    ],
+  },
+  {
+    name: "signup-02",
+    title: "Signup02",
+    description: "A two column signup page with a cover image.",
+    parts: ["stack", "text", "button", "field", "form", "heading", "input"],
+  },
+  {
+    name: "signup-03",
+    title: "Signup03",
+    description: "A signup page with a muted background color.",
+    parts: [
+      "stack",
+      "text",
+      "button",
+      "card",
+      "field",
+      "form",
+      "heading",
+      "input",
+    ],
+  },
+  {
+    name: "signup-04",
+    title: "Signup04",
+    description: "A signup page with form and image.",
+    parts: [
+      "stack",
+      "text",
+      "button",
+      "card",
+      "field",
+      "form",
+      "heading",
+      "input",
+    ],
+  },
+  {
+    name: "signup-05",
+    title: "Signup05",
+    description: "A simple signup form with social providers.",
+    parts: ["stack", "text", "button", "field", "form", "heading", "input"],
+  },
+
+]
+
+export const blockItems: SourceItem[] = definitions.map(
+  ({ name, title, description, parts }) => ({
+    name,
+    title,
+    description,
+    categories: ["blocks"],
+    dependencies: [],
+    devDependencies: [],
+    peerDependencies: ["react@>=18 <20", "react-dom@>=18 <20"],
+    registryDependencies: ["base", ...parts],
+    type: "registry:ui",
+    docs: { api: [title], usage: `Import ${title} from the ${name} module.` },
+    files: [
+      {
+        path: `components/blocks/${name}.tsx`,
+        target: `@/components/blocks/${name}.tsx`,
+        type: "registry:ui",
+      },
+    ],
+  }),
+)

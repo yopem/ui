@@ -119,7 +119,11 @@ export function createComponentDocs(
 
   return catalog.map((item) => {
     const extracted = data.items.find((entry) => entry.name === item.name)
-    const notes = ark ? [item.description] : usageNotes.get(item.name)
+
+    const notes =
+      ark || item.categories.includes("blocks")
+        ? [item.description]
+        : usageNotes.get(item.name)
 
     if (!extracted || !notes)
       throw new Error(`Missing documentation for ${item.name}`)

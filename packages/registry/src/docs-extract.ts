@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url"
 import { format } from "oxfmt"
 import ts from "typescript-api"
 
+import { blockItems } from "./items/blocks"
 import { sourceItems } from "./items/index"
 import { getSourcePath } from "./source-files"
 
@@ -580,9 +581,24 @@ export async function writeDocsData(data: ReturnType<typeof compactDocs>) {
 if (import.meta.main) {
   await writeDocsData(compactDocs(extractDocs()))
   await Promise.all(
-    ["codeblock", "file-upload", "input-group"].map(async (name) => {
+    [
+      "codeblock",
+      "file-upload",
+      "input-group",
+      ...blockItems.map(({ name }) => name),
+    ].map(async (name) => {
       const file = `${name}.tsx`
-      const source = await Bun.file(resolve(root, "components/ui", file)).text()
+
+      const source = await Bun.file(
+        resolve(
+          root,
+          blockItems.some((item) => item.name === name)
+            ? "components/blocks"
+            : "components/ui",
+          file,
+        ),
+      ).text()
+
       await Bun.write(
         resolve(root, "ark-preview-generated", file),
         source.replaceAll(
