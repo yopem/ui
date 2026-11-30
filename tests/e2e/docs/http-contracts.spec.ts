@@ -302,7 +302,18 @@ test("public registry inventory ships source, dependencies, and documentation", 
     expect(docs.status(), path).toBe(200)
     const examples = (await docs.text()).split("## API reference")[0]
     expect(examples, path).not.toContain("@registry/")
-    expect(examples, path).toMatch(/from "@\/(?:components\/ui|hooks)\//)
+
+    const block = registry.items.find(
+      (item) =>
+        item.categories.includes("blocks") &&
+        path === `/components/${item.name}.md`,
+    )
+
+    if (block)
+      expect(examples, path).toContain(
+        `from "@/components/blocks/${block.name}"`,
+      )
+    else expect(examples, path).toMatch(/from "@\/(?:components\/ui|hooks)\//)
   }
 
   for (const name of names.filter((name) => name.startsWith("use-"))) {
