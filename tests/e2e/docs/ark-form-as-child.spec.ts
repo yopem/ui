@@ -5,7 +5,7 @@ import { openDocsPage } from "./helpers"
 test("Ark Checkbox submits both default and consumer-supplied inputs", async ({
   page,
 }) => {
-  await openDocsPage(page, "/components/ark-ui/checkbox")
+  await openDocsPage(page, "/components/ark-ui/form")
   const preview = page.locator('[aria-label$="live preview"]').first()
   await preview.getByRole("button", { name: "Show form example" }).click()
   const form = preview.getByRole("form", { name: "Equipment choices" })
