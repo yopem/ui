@@ -521,6 +521,22 @@ test("expand a gallery block to fullscreen", async ({ page }) => {
       page.evaluate(() => document.fullscreenElement?.getAttribute("title")),
     )
     .toBe("signup-02 preview")
+
+  const content = card
+    .frameLocator("iframe")
+    .getByRole("main")
+    .locator(":scope > :first-child")
+
+  await expect
+    .poll(() =>
+      content.evaluate((node) => {
+        const bounds = node.getBoundingClientRect()
+        const spaceBelow = Math.max(0, window.innerHeight - bounds.bottom)
+
+        return Math.abs(bounds.top - spaceBelow)
+      }),
+    )
+    .toBeLessThan(2)
   await page.evaluate(() => document.exitFullscreen())
   await expect(
     card.getByRole("button", { name: "Fullscreen", exact: true }),
