@@ -122,6 +122,9 @@ const styles = stylex.create({
   },
   search: { marginInlineStart: "auto", maxInlineSize: "18rem" },
   header: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.75rem",
     minBlockSize: "3.5rem",
     paddingInline: "1rem",
     borderBlockEnd: `1px solid ${tokens["--border"]}`,
@@ -141,9 +144,12 @@ export function Sidebar16() {
 
   return (
     <SidebarProvider xstyle={styles.frame}>
-      <HStack xstyle={styles.header}>
+      <section aria-label="Site header" {...stylex.props(styles.header)}>
         <SidebarTrigger />
-        <Text xstyle={styles.trail}>Build Your Application / {selected}</Text>
+        <Text xstyle={styles.trail}>Build Your Application /</Text>
+        <Heading xstyle={styles.pageTitle} id={contentId}>
+          {selected}
+        </Heading>
         <SidebarInput
           controlXstyle={styles.search}
           type="search"
@@ -152,7 +158,7 @@ export function Sidebar16() {
           value={search}
           onChange={(event) => setSearch(event.currentTarget.value)}
         />
-      </HStack>
+      </section>
       <HStack xstyle={styles.row}>
         <Sidebar ref={sidebarRef} variant="inset" xstyle={styles.panel}>
           <SidebarHeader>
@@ -254,15 +260,7 @@ export function Sidebar16() {
           </SidebarFooter>
           <SidebarRail />
         </Sidebar>
-        <SidebarWorkspace
-          title={
-            <Heading xstyle={styles.pageTitle} id={contentId}>
-              {selected}
-            </Heading>
-          }
-          inset
-          hideHeader
-        />
+        <SidebarWorkspace inset />
       </HStack>
     </SidebarProvider>
   )

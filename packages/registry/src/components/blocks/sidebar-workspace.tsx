@@ -78,13 +78,6 @@ const styles = stylex.create({
     borderRadius: tokens["--radius"],
     border: `1px solid ${tokens["--border"]}`,
   },
-  hiddenHeader: {
-    position: "absolute",
-    height: 1,
-    width: 1,
-    overflow: "hidden",
-    clipPath: "inset(50%)",
-  },
   header: {
     position: "sticky",
     insetBlockStart: 0,
@@ -152,15 +145,13 @@ export function SidebarWorkspace({
   actions,
   children,
   inset = false,
-  hideHeader = false,
 }: {
   layout?: Layout
-  title: ReactNode
+  title?: ReactNode
   trail?: string
   trigger?: ReactNode
   actions?: ReactNode
   children?: ReactNode
-  hideHeader?: boolean
   inset?: boolean
 }) {
   const grid = layout === "overview" || layout === "calendar"
@@ -170,12 +161,14 @@ export function SidebarWorkspace({
       aria-label="Workspace"
       {...stylex.props(styles.workspace, inset && styles.inset)}
     >
-      <Stack xstyle={[styles.header, hideHeader && styles.hiddenHeader]}>
-        {trigger}
-        {trail && <Text xstyle={styles.trail}>{trail} /</Text>}
-        {title}
-        {actions && <Stack xstyle={styles.actions}>{actions}</Stack>}
-      </Stack>
+      {title && (
+        <Stack xstyle={styles.header}>
+          {trigger}
+          {trail && <Text xstyle={styles.trail}>{trail} /</Text>}
+          {title}
+          {actions && <Stack xstyle={styles.actions}>{actions}</Stack>}
+        </Stack>
+      )}
       <Stack
         tabIndex={0}
         xstyle={[styles.content, layout === "document" && styles.document]}

@@ -48,7 +48,13 @@ for (const prefix of ["", "ark-ui/"]) {
             ).toBeFocused()
           } else {
             const workspace = preview.getByRole("region", { name: "Workspace" })
-            await expect(workspace.getByRole("heading").first()).toBeVisible()
+
+            const titleArea =
+              number === 16
+                ? preview.getByRole("region", { name: "Site header" })
+                : workspace
+
+            await expect(titleArea.getByRole("heading").first()).toBeVisible()
             const bounds = await workspace.boundingBox()
             expect(bounds?.width).toBeGreaterThan(0)
             expect(
