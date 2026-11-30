@@ -11,6 +11,8 @@ The first release is copy/paste-only and does not publish an npm package.
 Install login, signup, and sidebar blocks by their numbered registry names.
 The CLI puts blocks in the `blocks` directory under the configured components directory.
 Connect authentication forms to your authentication service before use.
+Sidebar blocks share the installed sidebar-workspace.tsx file.
+Sidebar10 and Sidebar13 open their panels by default. Set defaultOpen to false to start with the panel closed.
 
 ## Commands
 
