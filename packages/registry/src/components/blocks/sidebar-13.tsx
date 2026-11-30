@@ -32,9 +32,6 @@ const styles = stylex.create({
     minBlockSize: "32rem",
     backgroundColor: tokens["--background"],
   },
-  panel: {
-    "@media (min-width: 800px)": { position: "absolute", blockSize: "auto" },
-  },
   body: {
     minInlineSize: 0,
     flexGrow: 1,
@@ -51,7 +48,7 @@ export function Sidebar13() {
       <DialogPopup>
         <DialogTitle>Settings</DialogTitle>
         <SidebarProvider xstyle={styles.frame}>
-          <Sidebar collapsible="none" xstyle={styles.panel}>
+          <Sidebar collapsible="none">
             <SidebarHeader>
               <Text>Settings</Text>
             </SidebarHeader>

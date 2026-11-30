@@ -39,6 +39,9 @@ const styles = stylex.create({
   panel: {
     "@media (min-width: 800px)": { position: "absolute", blockSize: "auto" },
   },
+  calendarPanel: {
+    display: { default: "none", "@media (min-width: 64rem)": "flex" },
+  },
   body: {
     minInlineSize: 0,
     flexGrow: 1,
@@ -140,7 +143,7 @@ export function Sidebar15() {
         <Heading>{selected}</Heading>
         <Text>{date?.toLocaleDateString()}</Text>
       </Stack>
-      <Sidebar side="right" collapsible="none">
+      <Sidebar side="right" collapsible="none" xstyle={styles.calendarPanel}>
         <SidebarHeader>
           <Text>Calendar</Text>
         </SidebarHeader>
