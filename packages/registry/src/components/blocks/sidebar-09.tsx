@@ -36,6 +36,89 @@ import {
 } from "lucide-react"
 import { useState } from "react"
 
+const messages = [
+  {
+    name: "William Smith",
+    subject: "Meeting Tomorrow",
+    date: "09:34 AM",
+    teaser:
+      "Hi team, just a reminder about our meeting tomorrow at 10 AM.\nPlease come prepared with your project updates.",
+    folder: "Inbox",
+  },
+  {
+    name: "Alice Smith",
+    subject: "Re: Project Update",
+    date: "Yesterday",
+    teaser:
+      "Thanks for the update. The progress looks great so far.\nLet's schedule a call to discuss the next steps.",
+    folder: "Inbox",
+  },
+  {
+    name: "Bob Johnson",
+    subject: "Weekend Plans",
+    date: "2 days ago",
+    teaser:
+      "Hey everyone! I'm thinking of organizing a team outing this weekend.\nWould you be interested in a hiking trip or a beach day?",
+    folder: "Inbox",
+  },
+  {
+    name: "Emily Davis",
+    subject: "Re: Question about Budget",
+    date: "2 days ago",
+    teaser:
+      "I've reviewed the budget numbers you sent over.\nCan we set up a quick call to discuss some potential adjustments?",
+    folder: "Inbox",
+  },
+  {
+    name: "Michael Wilson",
+    subject: "Important Announcement",
+    date: "1 week ago",
+    teaser:
+      "Please join us for an all-hands meeting this Friday at 3 PM.\nWe have some exciting news to share about the company's future.",
+    folder: "Inbox",
+  },
+  {
+    name: "Sarah Brown",
+    subject: "Re: Feedback on Proposal",
+    date: "1 week ago",
+    teaser:
+      "Thank you for sending over the proposal. I've reviewed it and have some thoughts.\nCould we schedule a meeting to discuss my feedback in detail?",
+    folder: "Drafts",
+  },
+  {
+    name: "David Lee",
+    subject: "New Project Idea",
+    date: "1 week ago",
+    teaser:
+      "I've been brainstorming and came up with an interesting project concept.\nDo you have time this week to discuss its potential impact and feasibility?",
+    folder: "Sent",
+  },
+  {
+    name: "Olivia Wilson",
+    subject: "Vacation Plans",
+    date: "1 week ago",
+    teaser:
+      "Just a heads up that I'll be taking a two-week vacation next month.\nI'll make sure all my projects are up to date before I leave.",
+    folder: "Sent",
+  },
+  {
+    name: "James Martin",
+    subject: "Re: Conference Registration",
+    date: "1 week ago",
+    teaser:
+      "I've completed the registration for the upcoming tech conference.\nLet me know if you need any additional information from my end.",
+    folder: "Junk",
+  },
+  {
+    name: "Sophia White",
+    subject: "Team Dinner",
+    date: "1 week ago",
+    teaser:
+      "To celebrate our recent project success, I'd like to organize a team dinner.\nAre you available next Friday evening? Please let me know your preferences.",
+    folder: "Trash",
+  },
+]
+
 const styles = stylex.create({
   frame: {
     position: "relative",
@@ -57,10 +140,15 @@ const styles = stylex.create({
 
 export function Sidebar09() {
   const [selected, setSelected] = useState("Inbox")
-  const [message, setMessage] = useState("Weekly update")
+  const [open, setOpen] = useState(true)
+  const [subject, setSubject] = useState("")
+  const folderMessages = messages.filter((item) => item.folder === selected)
+
+  const message =
+    folderMessages.find((item) => item.subject === subject) ?? folderMessages[0]
 
   return (
-    <SidebarProvider xstyle={styles.frame}>
+    <SidebarProvider open={open} onOpenChange={setOpen} xstyle={styles.frame}>
       <Sidebar collapsible="icon" xstyle={styles.panel}>
         <HStack xstyle={styles.row}>
           <Sidebar collapsible="none" xstyle={styles.rail}>
@@ -83,7 +171,10 @@ export function Sidebar09() {
                         aria-label={label}
                         title={label}
                         isActive={selected === label}
-                        onClick={() => setSelected(label)}
+                        onClick={() => {
+                          setSelected(label)
+                          setOpen(true)
+                        }}
                       >
                         <Icon aria-hidden="true" size={16} />
                       </SidebarMenuButton>
@@ -119,15 +210,18 @@ export function Sidebar09() {
               <Text>{selected}</Text>
             </SidebarHeader>
             <SidebarContent>
-              <SidebarMenuButton onClick={() => setMessage("Weekly update")}>
-                Weekly update
-              </SidebarMenuButton>
-              <SidebarMenuButton onClick={() => setMessage("Team meeting")}>
-                Team meeting
-              </SidebarMenuButton>
-              <SidebarMenuButton onClick={() => setMessage("Project notes")}>
-                Project notes
-              </SidebarMenuButton>
+              <SidebarMenu>
+                {folderMessages.map((item) => (
+                  <SidebarMenuItem key={item.subject}>
+                    <SidebarMenuButton
+                      isActive={message?.subject === item.subject}
+                      onClick={() => setSubject(item.subject)}
+                    >
+                      {item.subject}
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
             </SidebarContent>
           </Sidebar>
         </HStack>
@@ -136,7 +230,15 @@ export function Sidebar09() {
       <Stack xstyle={styles.body}>
         <SidebarTrigger />
         <Heading>{selected}</Heading>
-        <Text>{message}</Text>
+        {message && (
+          <Stack>
+            <Text>
+              {message.name} · {message.date}
+            </Text>
+            <Heading>{message.subject}</Heading>
+            <Text>{message.teaser}</Text>
+          </Stack>
+        )}
       </Stack>
     </SidebarProvider>
   )
