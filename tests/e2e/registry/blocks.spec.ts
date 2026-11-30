@@ -53,9 +53,15 @@ for (const prefix of ["", "ark-ui/"]) {
               await panel
                 .getByRole("button", { name: "Getting Started", exact: true })
                 .click()
-              await page
-                .getByRole("menuitemradio", { name: "Project Structure" })
-                .click()
+
+              const choice = page.getByRole("menuitemradio", {
+                name: "Project Structure",
+              })
+
+              await choice.click()
+
+              if (await choice.isVisible()) await page.keyboard.press("Escape")
+              await expect(choice).toBeHidden()
             } else if (number === 11) {
               await panel
                 .getByRole("button", { name: "api", exact: true })
