@@ -1,7 +1,6 @@
 "use client"
 
 import {
-  sidebarLayoutStyles,
   SidebarWorkspace,
   SidebarIdentity,
 } from "@registry/components/blocks/sidebar-workspace"
@@ -102,7 +101,7 @@ export function Sidebar04() {
             icon={<GalleryVerticalEndIcon size={16} />}
           />
         </SidebarHeader>
-        <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
+        <SidebarContent>
           {sections.map((section) => (
             <SidebarGroup key={section.title}>
               <SidebarMenu>

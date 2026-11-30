@@ -115,7 +115,7 @@ export function Sidebar05() {
             onChange={(event) => setSearch(event.currentTarget.value)}
           />
         </SidebarHeader>
-        <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
+        <SidebarContent>
           {sections.map((section) => (
             <SidebarGroup key={section.title}>
               <SidebarMenu>

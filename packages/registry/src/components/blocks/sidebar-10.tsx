@@ -178,7 +178,7 @@ export function Sidebar10({
             }
           />
         </SidebarHeader>
-        <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
+        <SidebarContent>
           <SidebarGroup>
             <SidebarGroupLabel>Workspaces</SidebarGroupLabel>
             {workspaces.map((workspace) => (
@@ -245,7 +245,7 @@ export function Sidebar10({
             </PopoverTrigger>
             <PopoverPopup {...popupProps}>
               <Sidebar collapsible="none">
-                <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
+                <SidebarContent>
                   <SidebarMenu>
                     {[
                       "Customize Page",

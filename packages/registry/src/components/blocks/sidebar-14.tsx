@@ -1,9 +1,6 @@
 "use client"
 
-import {
-  sidebarLayoutStyles,
-  SidebarWorkspace,
-} from "@registry/components/blocks/sidebar-workspace"
+import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import {
   Sidebar,
@@ -97,7 +94,7 @@ export function Sidebar14() {
         trail="Build Your Application"
       />
       <Sidebar side="right" xstyle={styles.panel}>
-        <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
+        <SidebarContent>
           <SidebarGroup>
             <SidebarGroupLabel>Table of Contents</SidebarGroupLabel>
             <SidebarMenu>

@@ -97,7 +97,7 @@ export function Sidebar12() {
             }
           />
         </SidebarHeader>
-        <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
+        <SidebarContent>
           {calendars.map((calendar, index) => (
             <SidebarGroup key={calendar.name}>
               <Collapsible defaultOpen={index === 0}>

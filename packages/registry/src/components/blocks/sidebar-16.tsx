@@ -168,7 +168,7 @@ export function Sidebar16() {
               icon={<CommandIcon size={16} />}
             />
           </SidebarHeader>
-          <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
+          <SidebarContent>
             {sections.map((section) => (
               <SidebarGroup key={section.title}>
                 <SidebarMenu>

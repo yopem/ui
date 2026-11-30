@@ -2,10 +2,7 @@
 
 import type { ComponentProps, ReactNode } from "react"
 
-import {
-  sidebarLayoutStyles,
-  SidebarWorkspace,
-} from "@registry/components/blocks/sidebar-workspace"
+import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
 import { NativeSelect } from "@registry/components/ui/native-select"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
@@ -135,7 +132,7 @@ export function Sidebar13({
               <SidebarHeader>
                 <Text>Settings</Text>
               </SidebarHeader>
-              <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
+              <SidebarContent>
                 {groups.map((group) => (
                   <SidebarGroup key={group.title}>
                     <SidebarGroupLabel>{group.title}</SidebarGroupLabel>

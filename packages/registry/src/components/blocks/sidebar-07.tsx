@@ -126,7 +126,7 @@ export function Sidebar07() {
             }
           />
         </SidebarHeader>
-        <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
+        <SidebarContent>
           {sections.map((section) => (
             <SidebarGroup key={section.title}>
               <SidebarMenu>

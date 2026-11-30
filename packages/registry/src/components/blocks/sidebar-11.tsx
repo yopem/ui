@@ -158,7 +158,7 @@ export function Sidebar11() {
         <SidebarHeader>
           <Text>Files</Text>
         </SidebarHeader>
-        <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
+        <SidebarContent>
           <SidebarGroup>
             <SidebarGroupLabel>Changes</SidebarGroupLabel>
             <Files

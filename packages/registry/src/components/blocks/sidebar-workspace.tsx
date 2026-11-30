@@ -14,12 +14,6 @@ export const sidebarLayoutStyles = stylex.create({
     borderWidth: 0,
     paddingInlineStart: 0,
   },
-  scroll: {
-    minBlockSize: 0,
-    flex: "1 1 0",
-    overflowY: "auto",
-    overflowX: "hidden",
-  },
   row: {
     display: "flex",
     alignItems: "center",

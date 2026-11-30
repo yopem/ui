@@ -189,7 +189,7 @@ export function Sidebar15() {
             }
           />
         </SidebarHeader>
-        <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
+        <SidebarContent>
           <SidebarGroup>
             <SidebarGroupLabel>Workspaces</SidebarGroupLabel>
             {workspaces.map((workspace) => (
@@ -275,7 +275,7 @@ export function Sidebar15() {
         <SidebarHeader>
           <Text>Calendar</Text>
         </SidebarHeader>
-        <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
+        <SidebarContent>
           <Calendar mode="single" selected={date} onSelect={setDate} />
           {calendars.map((calendar, index) => (
             <SidebarGroup key={calendar.name}>

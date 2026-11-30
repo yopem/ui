@@ -187,7 +187,7 @@ export function Sidebar09() {
             <SidebarHeader>
               <Text>Mail</Text>
             </SidebarHeader>
-            <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
+            <SidebarContent>
               <SidebarGroup>
                 <SidebarGroupLabel>Mail</SidebarGroupLabel>
                 <SidebarMenu>
@@ -244,7 +244,7 @@ export function Sidebar09() {
             <SidebarHeader>
               <Text>{selected}</Text>
             </SidebarHeader>
-            <SidebarContent xstyle={sidebarLayoutStyles.scroll}>
+            <SidebarContent>
               <SidebarMenu>
                 {folderMessages.map((item) => (
                   <SidebarMenuItem key={item.subject}>
