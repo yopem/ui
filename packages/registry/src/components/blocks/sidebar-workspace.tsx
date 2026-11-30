@@ -5,6 +5,35 @@ import { Text } from "@registry/components/ui/text"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 
+export const sidebarLayoutStyles = stylex.create({
+  scroll: {
+    minBlockSize: 0,
+    flex: "1 1 0",
+    overflowY: "auto",
+    overflowX: "hidden",
+  },
+  row: {
+    display: "flex",
+    alignItems: "center",
+    gap: "0.5rem",
+    inlineSize: "100%",
+    minInlineSize: 0,
+    minBlockSize: "2rem",
+    paddingInline: "0.5rem",
+    backgroundColor: {
+      default: "transparent",
+      ":hover": tokens["--sidebar-accent"],
+    },
+    color: tokens["--sidebar-foreground"],
+    borderWidth: 0,
+    borderRadius: tokens["--radius-sm"],
+    textAlign: "start",
+    fontSize: "0.875rem",
+    cursor: "pointer",
+  },
+  chevron: { marginInlineStart: "auto", flexShrink: 0 },
+})
+
 const styles = stylex.create({
   workspace: {
     display: "flex",
