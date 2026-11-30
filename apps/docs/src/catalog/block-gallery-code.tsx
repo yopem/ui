@@ -1,8 +1,14 @@
-import { NativeSelect } from "@registry/components/ui/native-select"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import { Wrap } from "@registry/components/ui/wrap"
 import { Button } from "@registry/providers/base-ui/components/ui/button"
+import {
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from "@registry/providers/base-ui/components/ui/select"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { Await, Link } from "@tanstack/react-router"
@@ -39,19 +45,32 @@ function FileViewer({ files }: { files: z.infer<typeof blockFiles>["files"] }) {
 
   if (!file) return <Text role="alert">No source files available.</Text>
 
+  const items = files.map(({ target: value }) => ({
+    label: value.split("/").pop() ?? value,
+    value,
+  }))
+
   return (
     <Stack xstyle={styles.files}>
-      <NativeSelect
-        aria-label="Source file"
+      <Select
+        items={items}
         value={file.target}
-        onChange={(event) => setTarget(event.currentTarget.value)}
+        onValueChange={(value) => {
+          if (value !== null) setTarget(value)
+        }}
       >
-        {files.map((entry) => (
-          <option key={entry.target} value={entry.target}>
-            {entry.target.split("/").pop()}
-          </option>
-        ))}
-      </NativeSelect>
+        <SelectTrigger aria-label="Source file">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectPopup>
+          {items.map(({ label, value }) => (
+            <SelectItem key={value} value={value}>
+              {label}
+            </SelectItem>
+          ))}
+        </SelectPopup>
+      </Select>
+
       <CopyableCode
         title={file.target}
         header={file.target}
