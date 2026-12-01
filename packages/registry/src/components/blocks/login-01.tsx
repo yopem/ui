@@ -76,11 +76,16 @@ export function Login01({
                       required
                     />
                   </Field>
-                  <a href={resetHref}>Forgot your password?</a>
-                  <Button type="submit">Login</Button>
+                  <a data-block-hover="link" href={resetHref}>
+                    Forgot your password?
+                  </a>
+                  <Button data-block-hover="control" type="submit">
+                    Login
+                  </Button>
                 </Stack>
               </Form>
               <Button
+                data-block-hover={onProvider ? "control" : undefined}
                 type="button"
                 variant="outline"
                 onClick={handleGoogleClick}
@@ -88,7 +93,9 @@ export function Login01({
                 <GoogleIcon />
                 Continue with Google
               </Button>
-              <a href={signupHref}>Sign up</a>
+              <a data-block-hover="link" href={signupHref}>
+                Sign up
+              </a>
             </Stack>
           </CardPanel>
         </Card>

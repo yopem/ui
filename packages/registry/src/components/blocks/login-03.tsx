@@ -64,6 +64,7 @@ export function Login03({
               <Heading>Welcome back</Heading>
               <Text>Enter your account details below.</Text>
               <Button
+                data-block-hover={onProvider ? "control" : undefined}
                 type="button"
                 variant="outline"
                 onClick={handleAppleClick}
@@ -72,6 +73,7 @@ export function Login03({
                 Continue with Apple
               </Button>
               <Button
+                data-block-hover={onProvider ? "control" : undefined}
                 type="button"
                 variant="outline"
                 onClick={handleGoogleClick}
@@ -99,18 +101,30 @@ export function Login03({
                       required
                     />
                   </Field>
-                  <a href={resetHref}>Forgot your password?</a>
-                  <Button type="submit">Login</Button>
+                  <a data-block-hover="link" href={resetHref}>
+                    Forgot your password?
+                  </a>
+                  <Button data-block-hover="control" type="submit">
+                    Login
+                  </Button>
                 </Stack>
               </Form>
-              <a href={signupHref}>Sign up</a>
+              <a data-block-hover="link" href={signupHref}>
+                Sign up
+              </a>
             </Stack>
           </CardPanel>
         </Card>
         <Text>
           By continuing, you agree to our{" "}
-          <a href={termsHref}>Terms of Service</a> and{" "}
-          <a href={privacyHref}>Privacy Policy</a>.
+          <a data-block-hover="link" href={termsHref}>
+            Terms of Service
+          </a>{" "}
+          and{" "}
+          <a data-block-hover="link" href={privacyHref}>
+            Privacy Policy
+          </a>
+          .
         </Text>
       </Stack>
     </Stack>

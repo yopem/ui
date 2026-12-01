@@ -94,17 +94,27 @@ export function Signup03({
                       minLength={8}
                     />
                   </Field>
-                  <Button type="submit">Create account</Button>
+                  <Button data-block-hover="control" type="submit">
+                    Create account
+                  </Button>
                 </Stack>
               </Form>
-              <a href={loginHref}>Sign in</a>
+              <a data-block-hover="link" href={loginHref}>
+                Sign in
+              </a>
             </Stack>
           </CardPanel>
         </Card>
         <Text>
           By continuing, you agree to our{" "}
-          <a href={termsHref}>Terms of Service</a> and{" "}
-          <a href={privacyHref}>Privacy Policy</a>.
+          <a data-block-hover="link" href={termsHref}>
+            Terms of Service
+          </a>{" "}
+          and{" "}
+          <a data-block-hover="link" href={privacyHref}>
+            Privacy Policy
+          </a>
+          .
         </Text>
       </Stack>
     </Stack>

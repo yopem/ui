@@ -123,11 +123,14 @@ export function Signup04({
                       minLength={8}
                     />
                   </Field>
-                  <Button type="submit">Create account</Button>
+                  <Button data-block-hover="control" type="submit">
+                    Create account
+                  </Button>
                 </Stack>
               </Form>
               <Stack xstyle={styles.providers}>
                 <Button
+                  data-block-hover={onProvider ? "control" : undefined}
                   type="button"
                   variant="outline"
                   aria-label="Continue with Apple"
@@ -136,6 +139,7 @@ export function Signup04({
                   <AppleIcon />
                 </Button>
                 <Button
+                  data-block-hover={onProvider ? "control" : undefined}
                   type="button"
                   variant="outline"
                   aria-label="Continue with Google"
@@ -144,6 +148,7 @@ export function Signup04({
                   <GoogleIcon />
                 </Button>
                 <Button
+                  data-block-hover={onProvider ? "control" : undefined}
                   type="button"
                   variant="outline"
                   aria-label="Continue with Facebook"
@@ -152,15 +157,24 @@ export function Signup04({
                   <FacebookIcon />
                 </Button>
               </Stack>
-              <a href={loginHref}>Sign in</a>
+              <a data-block-hover="link" href={loginHref}>
+                Sign in
+              </a>
             </Stack>
             <Stack aria-hidden="true" xstyle={styles.cover} />
           </Stack>
         </CardPanel>
       </Card>
       <Text>
-        By continuing, you agree to our <a href={termsHref}>Terms of Service</a>{" "}
-        and <a href={privacyHref}>Privacy Policy</a>.
+        By continuing, you agree to our{" "}
+        <a data-block-hover="link" href={termsHref}>
+          Terms of Service
+        </a>{" "}
+        and{" "}
+        <a data-block-hover="link" href={privacyHref}>
+          Privacy Policy
+        </a>
+        .
       </Text>
     </Stack>
   )

@@ -103,14 +103,23 @@ export function Signup02({
                     minLength={8}
                   />
                 </Field>
-                <Button type="submit">Create account</Button>
+                <Button data-block-hover="control" type="submit">
+                  Create account
+                </Button>
               </Stack>
             </Form>
-            <Button type="button" variant="outline" onClick={handleGitHubClick}>
+            <Button
+              data-block-hover={onProvider ? "control" : undefined}
+              type="button"
+              variant="outline"
+              onClick={handleGitHubClick}
+            >
               <GitHubIcon />
               Continue with GitHub
             </Button>
-            <a href={loginHref}>Sign in</a>
+            <a data-block-hover="link" href={loginHref}>
+              Sign in
+            </a>
           </Stack>
         </Stack>
         <Stack aria-hidden="true" xstyle={styles.cover} />

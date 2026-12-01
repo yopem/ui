@@ -94,10 +94,13 @@ export function Signup01({
                       minLength={8}
                     />
                   </Field>
-                  <Button type="submit">Create account</Button>
+                  <Button data-block-hover="control" type="submit">
+                    Create account
+                  </Button>
                 </Stack>
               </Form>
               <Button
+                data-block-hover={onProvider ? "control" : undefined}
                 type="button"
                 variant="outline"
                 onClick={handleGoogleClick}
@@ -105,7 +108,9 @@ export function Signup01({
                 <GoogleIcon />
                 Continue with Google
               </Button>
-              <a href={loginHref}>Sign in</a>
+              <a data-block-hover="link" href={loginHref}>
+                Sign in
+              </a>
             </Stack>
           </CardPanel>
         </Card>

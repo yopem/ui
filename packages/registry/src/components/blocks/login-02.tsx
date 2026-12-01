@@ -90,15 +90,26 @@ export function Login02({
                     required
                   />
                 </Field>
-                <a href={resetHref}>Forgot your password?</a>
-                <Button type="submit">Login</Button>
+                <a data-block-hover="link" href={resetHref}>
+                  Forgot your password?
+                </a>
+                <Button data-block-hover="control" type="submit">
+                  Login
+                </Button>
               </Stack>
             </Form>
-            <Button type="button" variant="outline" onClick={handleGitHubClick}>
+            <Button
+              data-block-hover={onProvider ? "control" : undefined}
+              type="button"
+              variant="outline"
+              onClick={handleGitHubClick}
+            >
               <GitHubIcon />
               Continue with GitHub
             </Button>
-            <a href={signupHref}>Sign up</a>
+            <a data-block-hover="link" href={signupHref}>
+              Sign up
+            </a>
           </Stack>
         </Stack>
         <Stack aria-hidden="true" xstyle={styles.cover} />

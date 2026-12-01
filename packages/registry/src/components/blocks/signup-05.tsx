@@ -68,23 +68,43 @@ export function Signup05({
                   required
                 />
               </Field>
-              <Button type="submit">Create account</Button>
+              <Button data-block-hover="control" type="submit">
+                Create account
+              </Button>
             </Stack>
           </Form>
-          <Button type="button" variant="outline" onClick={handleAppleClick}>
+          <Button
+            data-block-hover={onProvider ? "control" : undefined}
+            type="button"
+            variant="outline"
+            onClick={handleAppleClick}
+          >
             <AppleIcon />
             Continue with Apple
           </Button>
-          <Button type="button" variant="outline" onClick={handleGoogleClick}>
+          <Button
+            data-block-hover={onProvider ? "control" : undefined}
+            type="button"
+            variant="outline"
+            onClick={handleGoogleClick}
+          >
             <GoogleIcon />
             Continue with Google
           </Button>
-          <a href={loginHref}>Sign in</a>
+          <a data-block-hover="link" href={loginHref}>
+            Sign in
+          </a>
         </Stack>
         <Text>
           By continuing, you agree to our{" "}
-          <a href={termsHref}>Terms of Service</a> and{" "}
-          <a href={privacyHref}>Privacy Policy</a>.
+          <a data-block-hover="link" href={termsHref}>
+            Terms of Service
+          </a>{" "}
+          and{" "}
+          <a data-block-hover="link" href={privacyHref}>
+            Privacy Policy
+          </a>
+          .
         </Text>
       </Stack>
     </Stack>

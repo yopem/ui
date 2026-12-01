@@ -114,12 +114,17 @@ export function Login04({
                       required
                     />
                   </Field>
-                  <a href={resetHref}>Forgot your password?</a>
-                  <Button type="submit">Login</Button>
+                  <a data-block-hover="link" href={resetHref}>
+                    Forgot your password?
+                  </a>
+                  <Button data-block-hover="control" type="submit">
+                    Login
+                  </Button>
                 </Stack>
               </Form>
               <Stack xstyle={styles.providers}>
                 <Button
+                  data-block-hover={onProvider ? "control" : undefined}
                   type="button"
                   variant="outline"
                   aria-label="Continue with Apple"
@@ -128,6 +133,7 @@ export function Login04({
                   <AppleIcon />
                 </Button>
                 <Button
+                  data-block-hover={onProvider ? "control" : undefined}
                   type="button"
                   variant="outline"
                   aria-label="Continue with Google"
@@ -136,6 +142,7 @@ export function Login04({
                   <GoogleIcon />
                 </Button>
                 <Button
+                  data-block-hover={onProvider ? "control" : undefined}
                   type="button"
                   variant="outline"
                   aria-label="Continue with Facebook"
@@ -144,15 +151,24 @@ export function Login04({
                   <FacebookIcon />
                 </Button>
               </Stack>
-              <a href={signupHref}>Sign up</a>
+              <a data-block-hover="link" href={signupHref}>
+                Sign up
+              </a>
             </Stack>
             <Stack aria-hidden="true" xstyle={styles.cover} />
           </Stack>
         </CardPanel>
       </Card>
       <Text>
-        By continuing, you agree to our <a href={termsHref}>Terms of Service</a>{" "}
-        and <a href={privacyHref}>Privacy Policy</a>.
+        By continuing, you agree to our{" "}
+        <a data-block-hover="link" href={termsHref}>
+          Terms of Service
+        </a>{" "}
+        and{" "}
+        <a data-block-hover="link" href={privacyHref}>
+          Privacy Policy
+        </a>
+        .
       </Text>
     </Stack>
   )
