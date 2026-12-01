@@ -50,6 +50,11 @@ const SIDEBAR_WIDTH_ICON = "3rem"
 
 const SIDEBAR_KEYBOARD_SHORTCUT = "b"
 
+const sidebarTooltipPositioning = {
+  placement: "right",
+  gutter: 4,
+} satisfies NonNullable<ComponentProps<typeof Tooltip>["positioning"]>
+
 export const sidebarSlotStyles = stylex.create({
   icon: { blockSize: "1rem", inlineSize: "1rem", flexShrink: 0 },
   labelIcon: { flexShrink: 0 },
@@ -714,6 +719,12 @@ export function Sidebar({
 
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
 
+  const handleMobileOpenChange = useEventCallback(function updateMobileOpen({
+    open,
+  }: Parameters<NonNullable<ComponentProps<typeof Sheet>["onOpenChange"]>>[0]) {
+    setOpenMobile(open)
+  })
+
   if (collapsible === "none")
     return (
       <div
@@ -729,7 +740,7 @@ export function Sidebar({
 
   if (isMobile)
     return (
-      <Sheet onOpenChange={({ open }) => setOpenMobile(open)} open={openMobile}>
+      <Sheet onOpenChange={handleMobileOpenChange} open={openMobile}>
         <SheetPopup
           className={className}
           xstyle={[styles.mobilePopup, styles.mobileWidth, xstyle]}
@@ -1124,7 +1135,7 @@ export function SidebarMenuButton({
   const popupProps = isString(tooltip) ? { children: tooltip } : tooltip
 
   return (
-    <Tooltip positioning={{ placement: "right", gutter: 4 }}>
+    <Tooltip positioning={sidebarTooltipPositioning}>
       <TooltipTrigger asChild>{buttonElement}</TooltipTrigger>
       <TooltipPopup
         hidden={state !== "collapsed" || isMobile}

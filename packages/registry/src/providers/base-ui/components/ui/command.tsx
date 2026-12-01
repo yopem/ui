@@ -225,6 +225,14 @@ export function Command({
   )
 }
 
+function getCommandControlStyle(
+  controlXstyle: ComponentProps<typeof AutocompleteInput>["controlXstyle"],
+) {
+  return controlXstyle
+    ? [styles.inputControl, controlXstyle]
+    : styles.inputControl
+}
+
 export function CommandInput({
   xstyle: consumerXstyle,
   controlXstyle,
@@ -235,17 +243,13 @@ export function CommandInput({
   const props = restProps
   const xstyle = consumerXstyle
 
-  const controlStyles = controlXstyle
-    ? [styles.inputControl, controlXstyle]
-    : styles.inputControl
-
   return (
     <div data-slot="command-input-wrapper" {...stylex.props(styles.inputWrap)}>
       <AutocompleteInput
         // oxlint-disable-next-line jsx-a11y/no-autofocus, react-doctor/no-autofocus -- command palettes intentionally focus their search input
         autoFocus
         className={className}
-        controlXstyle={controlStyles}
+        controlXstyle={getCommandControlStyle(controlXstyle)}
         xstyle={[styles.commandInput, xstyle]}
         placeholder={placeholder}
         size="lg"

@@ -85,10 +85,22 @@ const styles = stylex.create({
   description: { color: tokens["--muted-foreground"], fontSize: "0.875rem" },
 })
 
+const defaultPositioning = { gutter: 4 } satisfies NonNullable<
+  PopoverPrimitive.RootProps["positioning"]
+>
+
+function resolvePositioning(
+  positioning: PopoverPrimitive.RootProps["positioning"],
+) {
+  return positioning
+    ? { ...defaultPositioning, ...positioning }
+    : defaultPositioning
+}
+
 export function Popover({ positioning, ...props }: PopoverPrimitive.RootProps) {
   return (
     <PopoverPrimitive.Root
-      positioning={{ gutter: 4, ...positioning }}
+      positioning={resolvePositioning(positioning)}
       {...props}
     />
   )

@@ -145,7 +145,7 @@ export function Slider({
   return (
     <SliderPrimitive.Root
       asChild={asChild}
-      defaultValue={defaultValue ?? [min]}
+      defaultValue={defaultValue}
       max={max}
       min={min}
       thumbAlignment="contain"

@@ -228,6 +228,14 @@ export function Command<Item>(
   )
 }
 
+function getCommandControlStyle(
+  controlXstyle: ComponentProps<typeof AutocompleteInput>["controlXstyle"],
+) {
+  return controlXstyle
+    ? [styles.inputControl, controlXstyle]
+    : styles.inputControl
+}
+
 export function CommandInput({
   xstyle: consumerXstyle,
   controlXstyle,
@@ -253,10 +261,6 @@ export function CommandInput({
     )
   }
 
-  const controlStyles = controlXstyle
-    ? [styles.inputControl, controlXstyle]
-    : styles.inputControl
-
   return (
     <div data-slot="command-input-wrapper" {...stylex.props(styles.inputWrap)}>
       <AutocompleteInput
@@ -264,7 +268,7 @@ export function CommandInput({
         autoFocus
         className={className}
         data-slot="command-input"
-        controlXstyle={controlStyles}
+        controlXstyle={getCommandControlStyle(controlXstyle)}
         xstyle={inputStyles}
         placeholder={placeholder}
         size="lg"

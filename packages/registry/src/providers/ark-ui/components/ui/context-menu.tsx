@@ -189,13 +189,25 @@ const styles = stylex.create({
   },
 })
 
+const defaultPositioning = { gutter: 4 } satisfies NonNullable<
+  ContextMenuPrimitive.RootProps["positioning"]
+>
+
+function resolvePositioning(
+  positioning: ContextMenuPrimitive.RootProps["positioning"],
+) {
+  return positioning
+    ? { ...defaultPositioning, ...positioning }
+    : defaultPositioning
+}
+
 export function ContextMenu({
   positioning,
   ...props
 }: ContextMenuPrimitive.RootProps) {
   return (
     <ContextMenuPrimitive.Root
-      positioning={{ gutter: 4, ...positioning }}
+      positioning={resolvePositioning(positioning)}
       {...props}
     />
   )

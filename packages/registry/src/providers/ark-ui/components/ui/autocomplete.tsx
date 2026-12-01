@@ -181,13 +181,28 @@ const styles = stylex.create({
   },
 })
 
+const defaultPositioning = {
+  placement: "bottom-start",
+  gutter: 4,
+} satisfies NonNullable<
+  ComponentProps<typeof AutocompletePrimitive.Root>["positioning"]
+>
+
+function resolvePositioning(
+  positioning: ComponentProps<typeof AutocompletePrimitive.Root>["positioning"],
+) {
+  return positioning
+    ? { ...defaultPositioning, ...positioning }
+    : defaultPositioning
+}
+
 export function Autocomplete<Item>({
   positioning,
   ...props
 }: ComponentProps<typeof AutocompletePrimitive.Root<Item>>) {
   return (
     <AutocompletePrimitive.Root
-      positioning={{ placement: "bottom-start", gutter: 4, ...positioning }}
+      positioning={resolvePositioning(positioning)}
       {...mergeStylexProps(stylex.props(styles.root), props)}
     />
   )
@@ -205,6 +220,45 @@ type AutocompleteInputProps = StyleXComponentProps<
     clearProps?: ComponentProps<typeof AutocompletePrimitive.ClearTrigger>
   }
 >
+
+function AutocompleteInputActions({
+  showTrigger,
+  showClear,
+  triggerProps,
+  clearProps,
+  size,
+}: Pick<
+  AutocompleteInputProps,
+  "showTrigger" | "showClear" | "triggerProps" | "clearProps" | "size"
+>) {
+  const controlStyles = stylex.props(
+    styles.control,
+    size === "sm" ? styles.controlSmall : styles.controlDefault,
+  )
+
+  return (
+    <>
+      {showTrigger ? (
+        <AutocompleteTrigger {...controlStyles} {...triggerProps}>
+          {triggerProps?.children ?? (
+            <ark.span data-slot="autocomplete-icon">
+              <ChevronsUpDownIcon
+                {...stylex.props(autocompleteSlotStyles.icon)}
+              />
+            </ark.span>
+          )}
+        </AutocompleteTrigger>
+      ) : null}
+      {showClear ? (
+        <AutocompleteClear {...controlStyles} {...clearProps}>
+          {clearProps?.children ?? (
+            <XIcon {...stylex.props(autocompleteSlotStyles.icon)} />
+          )}
+        </AutocompleteClear>
+      ) : null}
+    </>
+  )
+}
 
 export const AutocompleteInput = forwardRef<
   HTMLInputElement,
@@ -276,36 +330,13 @@ export const AutocompleteInput = forwardRef<
           xstyle={[styles.inputPadding, xstyle]}
         />
       </AutocompletePrimitive.Input>
-      {showTrigger ? (
-        <AutocompleteTrigger
-          {...stylex.props(
-            styles.control,
-            sizeValue === "sm" ? styles.controlSmall : styles.controlDefault,
-          )}
-          {...triggerProps}
-        >
-          {triggerProps?.children ?? (
-            <ark.span data-slot="autocomplete-icon">
-              <ChevronsUpDownIcon
-                {...stylex.props(autocompleteSlotStyles.icon)}
-              />
-            </ark.span>
-          )}
-        </AutocompleteTrigger>
-      ) : null}
-      {showClear ? (
-        <AutocompleteClear
-          {...stylex.props(
-            styles.control,
-            sizeValue === "sm" ? styles.controlSmall : styles.controlDefault,
-          )}
-          {...clearProps}
-        >
-          {clearProps?.children ?? (
-            <XIcon {...stylex.props(autocompleteSlotStyles.icon)} />
-          )}
-        </AutocompleteClear>
-      ) : null}
+      <AutocompleteInputActions
+        showTrigger={showTrigger}
+        showClear={showClear}
+        triggerProps={triggerProps}
+        clearProps={clearProps}
+        size={sizeValue}
+      />
     </AutocompletePrimitive.Control>
   )
 })

@@ -242,6 +242,21 @@ const sizeStyles = {
 
 type SelectSize = keyof typeof sizeStyles
 
+const defaultPositioning = {
+  placement: "bottom-start",
+  gutter: 4,
+} satisfies NonNullable<
+  ComponentProps<typeof SelectPrimitive.Root>["positioning"]
+>
+
+function resolvePositioning(
+  positioning: ComponentProps<typeof SelectPrimitive.Root>["positioning"],
+) {
+  return positioning
+    ? { ...defaultPositioning, ...positioning }
+    : defaultPositioning
+}
+
 export function Select<Item>({
   asChild,
   children,
@@ -251,7 +266,7 @@ export function Select<Item>({
   return (
     <SelectPrimitive.Root
       asChild={asChild}
-      positioning={{ placement: "bottom-start", gutter: 4, ...positioning }}
+      positioning={resolvePositioning(positioning)}
       {...mergeStylexProps(stylex.props(styles.root), props)}
     >
       {asChild ? (

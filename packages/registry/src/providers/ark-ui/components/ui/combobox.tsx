@@ -294,13 +294,28 @@ const styles = stylex.create({
 
 export const ComboboxContext = ComboboxPrimitive.Context
 
+const defaultPositioning = {
+  placement: "bottom-start",
+  gutter: 4,
+} satisfies NonNullable<
+  ComponentProps<typeof ComboboxPrimitive.Root>["positioning"]
+>
+
+function resolvePositioning(
+  positioning: ComponentProps<typeof ComboboxPrimitive.Root>["positioning"],
+) {
+  return positioning
+    ? { ...defaultPositioning, ...positioning }
+    : defaultPositioning
+}
+
 export function Combobox<Item>({
   positioning,
   ...props
 }: ComponentProps<typeof ComboboxPrimitive.Root<Item>>) {
   return (
     <ComboboxPrimitive.Root
-      positioning={{ placement: "bottom-start", gutter: 4, ...positioning }}
+      positioning={resolvePositioning(positioning)}
       {...mergeStylexProps(stylex.props(styles.root), props)}
     />
   )
@@ -352,6 +367,43 @@ type ComboboxControlInputProps = ComboboxInputProps & {
   startAddon?: ReactNode
   triggerProps?: ComponentProps<typeof ComboboxPrimitive.Trigger>
   clearProps?: ComponentProps<typeof ComboboxPrimitive.ClearTrigger>
+}
+
+function ComboboxInputActions({
+  showTrigger,
+  showClear,
+  triggerProps,
+  clearProps,
+  size,
+}: Pick<
+  ComboboxControlInputProps,
+  "showTrigger" | "showClear" | "triggerProps" | "clearProps" | "size"
+>) {
+  const controlStyles = stylex.props(
+    styles.control,
+    size === "sm" ? styles.controlSmall : styles.controlDefault,
+  )
+
+  return (
+    <>
+      {showTrigger ? (
+        <ComboboxTrigger {...controlStyles} {...triggerProps}>
+          {triggerProps?.children ?? (
+            <ark.span data-slot="combobox-icon">
+              <ChevronsUpDownIcon {...stylex.props(comboboxSlotStyles.icon)} />
+            </ark.span>
+          )}
+        </ComboboxTrigger>
+      ) : null}
+      {showClear ? (
+        <ComboboxClear {...controlStyles} {...clearProps}>
+          {clearProps?.children ?? (
+            <XIcon {...stylex.props(comboboxSlotStyles.icon)} />
+          )}
+        </ComboboxClear>
+      ) : null}
+    </>
+  )
 }
 
 export const ComboboxInput = forwardRef<
@@ -422,34 +474,13 @@ export const ComboboxInput = forwardRef<
           xstyle={[styles.inputPadding, xstyle]}
         />
       </ComboboxPrimitive.Input>
-      {showTrigger ? (
-        <ComboboxTrigger
-          {...stylex.props(
-            styles.control,
-            sizeValue === "sm" ? styles.controlSmall : styles.controlDefault,
-          )}
-          {...triggerProps}
-        >
-          {triggerProps?.children ?? (
-            <ark.span data-slot="combobox-icon">
-              <ChevronsUpDownIcon {...stylex.props(comboboxSlotStyles.icon)} />
-            </ark.span>
-          )}
-        </ComboboxTrigger>
-      ) : null}
-      {showClear ? (
-        <ComboboxClear
-          {...stylex.props(
-            styles.control,
-            sizeValue === "sm" ? styles.controlSmall : styles.controlDefault,
-          )}
-          {...clearProps}
-        >
-          {clearProps?.children ?? (
-            <XIcon {...stylex.props(comboboxSlotStyles.icon)} />
-          )}
-        </ComboboxClear>
-      ) : null}
+      <ComboboxInputActions
+        showTrigger={showTrigger}
+        showClear={showClear}
+        triggerProps={triggerProps}
+        clearProps={clearProps}
+        size={sizeValue}
+      />
     </ComboboxPrimitive.Control>
   )
 })
@@ -777,6 +808,18 @@ export function ComboboxChips({
   )
 }
 
+function getChipRemoveProps(
+  combobox: { clearValue: (value: string) => void },
+  value: string,
+  removeProps: ComponentProps<typeof ark.button> | undefined,
+) {
+  function handleRemove() {
+    combobox.clearValue(value)
+  }
+
+  return { onClick: handleRemove, ...removeProps }
+}
+
 export function ComboboxChip({
   className,
   xstyle: consumerXstyle,
@@ -809,8 +852,7 @@ export function ComboboxChip({
           <ComboboxPrimitive.Context>
             {(combobox) => (
               <ComboboxChipRemove
-                onClick={() => combobox.clearValue(value)}
-                {...removeProps}
+                {...getChipRemoveProps(combobox, value, removeProps)}
               />
             )}
           </ComboboxPrimitive.Context>

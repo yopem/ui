@@ -163,20 +163,33 @@ function navigateToolbar(event: KeyboardEvent<HTMLDivElement>) {
   next?.focus()
 }
 
-export function Toolbar({
-  xstyle,
-  className,
-  "aria-orientation": ariaOrientation,
-  orientation = ariaOrientation ?? "horizontal",
+function attachToolbar(
+  element: HTMLDivElement,
+  ref: ComponentProps<typeof ToolbarPrimitive.Root>["ref"],
+) {
+  const stopObserving = observeToolbar(element)
+  const cleanup = ref instanceof Function ? ref(element) : undefined
+
+  if (ref && !(ref instanceof Function)) ref.current = element
+
+  return function detachToolbar() {
+    stopObserving()
+
+    if (cleanup) cleanup()
+    else if (ref instanceof Function) ref(null)
+    else if (ref) ref.current = null
+  }
+}
+
+function useToolbarHandlers({
   onClickCapture,
   onFocus,
   onKeyDown,
   onKeyDownCapture,
   ref,
-  ...props
-}: StyleXComponentProps<
+}: Pick<
   ComponentProps<typeof ToolbarPrimitive.Root>,
-  { orientation?: "horizontal" | "vertical" }
+  "onClickCapture" | "onFocus" | "onKeyDown" | "onKeyDownCapture" | "ref"
 >) {
   const detach = useRef<() => void>(undefined)
 
@@ -188,18 +201,7 @@ export function Toolbar({
       return
     }
 
-    const stopObserving = observeToolbar(element)
-    const cleanup = ref instanceof Function ? ref(element) : undefined
-
-    if (ref && !(ref instanceof Function)) ref.current = element
-
-    detach.current = () => {
-      stopObserving()
-
-      if (cleanup) cleanup()
-      else if (ref instanceof Function) ref(null)
-      else if (ref) ref.current = null
-    }
+    detach.current = attachToolbar(element, ref)
   }
 
   function handleClickCapture(event: MouseEvent<HTMLDivElement>) {
@@ -238,6 +240,44 @@ export function Toolbar({
     )
       navigateToolbar(event)
   }
+
+  return {
+    setToolbar,
+    handleClickCapture,
+    handleFocus,
+    handleKeyDown,
+    handleKeyDownCapture,
+  }
+}
+
+export function Toolbar({
+  xstyle,
+  className,
+  "aria-orientation": ariaOrientation,
+  orientation = ariaOrientation ?? "horizontal",
+  onClickCapture,
+  onFocus,
+  onKeyDown,
+  onKeyDownCapture,
+  ref,
+  ...props
+}: StyleXComponentProps<
+  ComponentProps<typeof ToolbarPrimitive.Root>,
+  { orientation?: "horizontal" | "vertical" }
+>) {
+  const {
+    setToolbar,
+    handleClickCapture,
+    handleFocus,
+    handleKeyDown,
+    handleKeyDownCapture,
+  } = useToolbarHandlers({
+    onClickCapture,
+    onFocus,
+    onKeyDown,
+    onKeyDownCapture,
+    ref,
+  })
 
   return (
     <ToolbarPrimitive.Root

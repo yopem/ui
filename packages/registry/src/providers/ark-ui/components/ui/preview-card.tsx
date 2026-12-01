@@ -56,13 +56,25 @@ const styles = stylex.create({
   },
 })
 
+const defaultPositioning = { gutter: 4 } satisfies NonNullable<
+  PreviewCardPrimitive.RootProps["positioning"]
+>
+
+function resolvePositioning(
+  positioning: PreviewCardPrimitive.RootProps["positioning"],
+) {
+  return positioning
+    ? { ...defaultPositioning, ...positioning }
+    : defaultPositioning
+}
+
 export function PreviewCard({
   positioning,
   ...props
 }: PreviewCardPrimitive.RootProps) {
   return (
     <PreviewCardPrimitive.Root
-      positioning={{ gutter: 4, ...positioning }}
+      positioning={resolvePositioning(positioning)}
       {...props}
     />
   )

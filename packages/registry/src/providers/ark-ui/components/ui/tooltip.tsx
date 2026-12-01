@@ -61,10 +61,22 @@ const styles = stylex.create({
   },
 })
 
+const defaultPositioning = { gutter: 4 } satisfies NonNullable<
+  TooltipPrimitive.RootProps["positioning"]
+>
+
+function resolvePositioning(
+  positioning: TooltipPrimitive.RootProps["positioning"],
+) {
+  return positioning
+    ? { ...defaultPositioning, ...positioning }
+    : defaultPositioning
+}
+
 export function Tooltip({ positioning, ...props }: TooltipPrimitive.RootProps) {
   return (
     <TooltipPrimitive.Root
-      positioning={{ gutter: 4, ...positioning }}
+      positioning={resolvePositioning(positioning)}
       {...props}
     />
   )
