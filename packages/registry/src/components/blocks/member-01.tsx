@@ -14,10 +14,10 @@ import type { MemberDirectoryProps, MemberEntry } from "./member-shared"
 
 import {
   DirectoryFrame,
-  DirectoryList,
   DirectorySearch,
   directoryStyles,
   matchesDirectory,
+  renderDirectoryList,
 } from "./member-directory-shared"
 import { MemberAvailability, memberEntries } from "./member-shared"
 
@@ -72,11 +72,11 @@ export function Member01({
         onChange={setQuery}
         count={matches.length}
       />
-      <DirectoryList
-        entries={matches}
-        xstyle={directoryStyles.grid}
-        renderEntry={renderMember}
-      />
+      {renderDirectoryList({
+        entries: matches,
+        xstyle: directoryStyles.grid,
+        renderEntry: renderMember,
+      })}
     </DirectoryFrame>
   )
 }
