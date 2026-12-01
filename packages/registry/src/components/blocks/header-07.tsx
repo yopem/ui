@@ -2,7 +2,7 @@
 
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { MoveUpRightIcon, OrbitIcon } from "lucide-react"
+import { MoveUpRightIcon } from "lucide-react"
 
 import type { HeaderProps } from "./header-navigation"
 
@@ -44,7 +44,7 @@ const styles = stylex.create({
 })
 
 export function Header07({
-  brand = "Orbit Studio",
+  brand = "Acme Inc.",
   homeHref,
   links: items = links,
   action: primary = action,
@@ -55,7 +55,6 @@ export function Header07({
       surfaceXstyle={styles.surface}
     >
       <HeaderBrand href={homeHref} xstyle={styles.pill}>
-        <OrbitIcon aria-hidden="true" size={21} />
         {brand}
       </HeaderBrand>
       <HeaderMenuButton />

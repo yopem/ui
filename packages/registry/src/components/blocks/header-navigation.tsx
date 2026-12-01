@@ -7,7 +7,7 @@ import { Flex } from "@registry/components/ui/flex"
 import { Grid } from "@registry/components/ui/grid"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { MenuIcon, XIcon } from "lucide-react"
+import { GalleryVerticalEndIcon, MenuIcon, XIcon } from "lucide-react"
 import { createContext, use, useId, useRef, useState } from "react"
 
 export interface HeaderLink {
@@ -237,6 +237,7 @@ export function HeaderBrand({
       href={href}
       {...stylex.props(styles.control, styles.link, styles.brand, xstyle)}
     >
+      <GalleryVerticalEndIcon aria-hidden="true" size={16} />
       {children}
     </a>
   )

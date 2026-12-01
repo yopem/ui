@@ -2,7 +2,6 @@
 
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { ApertureIcon } from "lucide-react"
 
 import type { HeaderProps } from "./header-navigation"
 
@@ -33,17 +32,14 @@ const styles = stylex.create({
 })
 
 export function Header01({
-  brand = "Aperture",
+  brand = "Acme Inc.",
   homeHref,
   links: items = links,
   action: primary = action,
 }: HeaderProps = {}) {
   return (
     <HeaderFrame xstyle={headerLayouts.bar} surfaceXstyle={styles.surface}>
-      <HeaderBrand href={homeHref}>
-        <ApertureIcon aria-hidden="true" size={20} />
-        {brand}
-      </HeaderBrand>
+      <HeaderBrand href={homeHref}>{brand}</HeaderBrand>
       <HeaderMenuButton />
       <HeaderNavigation>
         <HeaderLinks links={items} xstyle={headerLayouts.centered} />

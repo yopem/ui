@@ -3,7 +3,6 @@
 import { Flex } from "@registry/components/ui/flex"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { LandmarkIcon } from "lucide-react"
 
 import type { HeaderLink, HeaderProps } from "./header-navigation"
 
@@ -55,11 +54,10 @@ const styles = stylex.create({
   },
   utilityLinks: { justifyContent: "end", flexWrap: "wrap" },
   utilityLink: { color: tokens["--muted-foreground"], fontSize: "0.8125rem" },
-  crest: { flexShrink: 0 },
 })
 
 export function Header08({
-  brand = "City of Fairhaven",
+  brand = "Acme Inc.",
   homeHref,
   links: items = links,
   action: primary = action,
@@ -80,14 +78,7 @@ export function Header08({
           </Flex>
         </nav>
       )}
-      <HeaderBrand href={homeHref}>
-        <LandmarkIcon
-          aria-hidden="true"
-          size={23}
-          {...stylex.props(styles.crest)}
-        />
-        {brand}
-      </HeaderBrand>
+      <HeaderBrand href={homeHref}>{brand}</HeaderBrand>
       <HeaderMenuButton />
       <HeaderNavigation>
         <HeaderLinks links={items} />

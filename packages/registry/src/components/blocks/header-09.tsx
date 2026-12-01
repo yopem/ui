@@ -71,7 +71,7 @@ const styles = stylex.create({
 })
 
 export function Header09({
-  brand = "Open Air Sessions",
+  brand = "Acme Inc.",
   homeHref,
   links: items = links,
   action: primary = action,

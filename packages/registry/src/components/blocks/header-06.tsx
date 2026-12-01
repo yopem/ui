@@ -4,7 +4,6 @@ import { Flex } from "@registry/components/ui/flex"
 import { Text } from "@registry/components/ui/text"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { BookOpenIcon } from "lucide-react"
 
 import type { HeaderProps } from "./header-navigation"
 
@@ -53,7 +52,7 @@ const styles = stylex.create({
 })
 
 export function Header06({
-  brand = "Scribe Docs",
+  brand = "Acme Inc.",
   homeHref,
   links: items = links,
   action: primary = action,
@@ -62,10 +61,7 @@ export function Header06({
   return (
     <HeaderFrame xstyle={headerLayouts.band}>
       <Flex xstyle={styles.identity}>
-        <HeaderBrand href={homeHref}>
-          <BookOpenIcon aria-hidden="true" size={18} />
-          {brand}
-        </HeaderBrand>
+        <HeaderBrand href={homeHref}>{brand}</HeaderBrand>
         {version && <Text xstyle={styles.version}>{version}</Text>}
       </Flex>
       <HeaderAction link={primary} xstyle={headerLayouts.end} />

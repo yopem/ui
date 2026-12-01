@@ -5,7 +5,7 @@ import { Grid } from "@registry/components/ui/grid"
 import { Text } from "@registry/components/ui/text"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { ArrowUpRightIcon, LayersIcon } from "lucide-react"
+import { ArrowUpRightIcon } from "lucide-react"
 
 import type { HeaderLink, HeaderProps } from "./header-navigation"
 
@@ -68,17 +68,14 @@ const styles = stylex.create({
 })
 
 export function Header04({
-  brand = "Assembly",
+  brand = "Acme Inc.",
   homeHref,
   links: items = links,
   action: primary = action,
 }: Omit<HeaderProps, "links"> & { links?: readonly FeatureLink[] } = {}) {
   return (
     <HeaderFrame xstyle={headerLayouts.band}>
-      <HeaderBrand href={homeHref}>
-        <LayersIcon aria-hidden="true" size={20} />
-        {brand}
-      </HeaderBrand>
+      <HeaderBrand href={homeHref}>{brand}</HeaderBrand>
       <HeaderAction link={primary} xstyle={headerLayouts.end} />
       <HeaderMenuButton />
       <HeaderNavigation>

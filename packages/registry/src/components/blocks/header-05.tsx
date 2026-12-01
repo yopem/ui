@@ -47,7 +47,7 @@ const styles = stylex.create({
 })
 
 export function Header05({
-  brand = "Daymark",
+  brand = "Acme Inc.",
   homeHref,
   links: items = links,
   action: primary = action,

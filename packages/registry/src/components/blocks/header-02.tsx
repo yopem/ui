@@ -61,7 +61,7 @@ const styles = stylex.create({
 })
 
 export function Header02({
-  brand = "Field Notes",
+  brand = "Acme Inc.",
   homeHref,
   links: items = links,
   action: primary = action,

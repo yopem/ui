@@ -3,7 +3,7 @@
 import { Text } from "@registry/components/ui/text"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { ActivityIcon, RadioIcon } from "lucide-react"
+import { RadioIcon } from "lucide-react"
 
 import type { HeaderProps } from "./header-navigation"
 
@@ -51,7 +51,7 @@ const styles = stylex.create({
 })
 
 export function Header03({
-  brand = "Relay",
+  brand = "Acme Inc.",
   homeHref,
   links: items = links,
   action: primary = action,
@@ -67,10 +67,7 @@ export function Header03({
         />
         {notice}
       </Text>
-      <HeaderBrand href={homeHref}>
-        <ActivityIcon aria-hidden="true" size={20} />
-        {brand}
-      </HeaderBrand>
+      <HeaderBrand href={homeHref}>{brand}</HeaderBrand>
       <HeaderMenuButton />
       <HeaderNavigation>
         <HeaderLinks links={items} xstyle={headerLayouts.centered} />

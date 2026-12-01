@@ -68,6 +68,10 @@ for (const provider of ["base-ui", "ark-ui"]) {
       expect(demo?.status()).toBe(200)
       const block = page.getByRole("main", { name: `${slug} preview` })
 
+      await expect(
+        block.getByRole("link", { name: "Acme Inc.", exact: true }),
+      ).toBeVisible()
+
       const nav = block.getByRole("navigation", {
         name: "Primary",
         exact: true,
