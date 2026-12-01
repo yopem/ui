@@ -326,7 +326,7 @@ test("public registry inventory ships source, dependencies, and documentation", 
   })
 })
 
-test("numbered blocks no longer publish component documentation", async ({
+test("numbered blocks publish previews, not component documentation", async ({
   request,
 }, testInfo) => {
   test.setTimeout(120_000)
@@ -366,6 +366,12 @@ test("numbered blocks no longer publish component documentation", async ({
       .parse(await docsIndexResponse.json())
 
     for (const { name } of blocks) {
+      if (!prefix) {
+        const preview = `${siteUrl}/blocks/${name}`
+        expect(llms, preview).toContain(`](${preview})`)
+        expect(sitemap, preview).toContain(`<loc>${preview}</loc>`)
+      }
+
       const page = `/components/${prefix}${name}`
       expect(markdown).not.toContain(`](${page}.md)`)
       expect(llms).not.toContain(`](${siteUrl}${page}.md)`)

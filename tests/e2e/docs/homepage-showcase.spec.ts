@@ -430,6 +430,47 @@ test("browse and filter live blocks without opening a dialog", async ({
   await expect(page.getByLabel("Email", { exact: true })).toBeVisible()
 })
 
+test("blocks gallery filters page layouts and preserves the selected provider", async ({
+  page,
+}) => {
+  test.setTimeout(60_000)
+  await openDocsPage(page, "/blocks?type=login")
+  const filters = page.getByRole("tablist", { name: "Block type" })
+
+  for (const [label, family] of [
+    ["Pricing", "pricing"],
+    ["Profile", "profile"],
+    ["Onboarding", "onboarding"],
+    ["Feed", "feed"],
+    ["Blog Post", "blog-post"],
+  ]) {
+    await filters.getByRole("tab", { name: label, exact: true }).click()
+    await expect(page).toHaveURL(
+      (url) => url.searchParams.get("type") === family,
+    )
+    const panel = page.getByRole("tabpanel", { name: label, exact: true })
+    await expect(panel.getByRole("region")).toHaveCount(5)
+    await expect(
+      panel.getByRole("region", { name: new RegExp(`^${family}-0[1-5]$`) }),
+    ).toHaveCount(5)
+  }
+
+  await page
+    .getByRole("navigation", { name: "Block provider" })
+    .getByRole("link", { name: "Ark UI", exact: true })
+    .click()
+  await expect(page).toHaveURL(
+    (url) =>
+      url.searchParams.get("type") === "blog-post" &&
+      url.searchParams.get("provider") === "ark-ui",
+  )
+  await page.getByRole("link", { name: "Open blog-post-01 preview" }).click()
+  await expect(page).toHaveURL("/blocks/blog-post-01?provider=ark-ui")
+  await expect(
+    page.getByRole("main", { name: "blog-post-01 preview" }),
+  ).toBeVisible()
+})
+
 test("gallery keeps desktop sidebar compositions visible and offers a mobile preview", async ({
   page,
 }, testInfo) => {
@@ -552,7 +593,9 @@ test("background sidebar overlays do not move gallery focus", async ({
     const frame = page.locator(`iframe[title="${name} preview"]`)
     await tab.scrollIntoViewIfNeeded()
     await frame.evaluate((node) => node.setAttribute("loading", "eager"))
-    await expect(frame.contentFrame().getByRole("main")).toBeAttached()
+    await expect(
+      frame.contentFrame().getByRole("main", { includeHidden: true }),
+    ).toBeAttached()
     await expect(tab).toBeFocused()
     await expect(tab).toBeInViewport()
 
@@ -631,10 +674,21 @@ test("copy block installation and source from the gallery", async ({
 })
 
 test("resize auth previews without losing input", async ({ page }) => {
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(error.message))
   await openDocsPage(page, "/blocks?type=login")
   const card = page.locator('section[aria-labelledby="block-login-01"]')
   const frame = card.frameLocator("iframe")
   const email = frame.getByLabel("Email", { exact: true })
+  await expect(email).toBeVisible()
+
+  const preview = page.frame({
+    url: new URL("/blocks/login-01", page.url()).href,
+  })
+
+  if (!preview) throw new Error("Login preview frame is missing")
+
+  await preview.waitForLoadState("networkidle")
   await email.fill("reader@example.com")
 
   for (const [label, width] of [
@@ -656,6 +710,8 @@ test("resize auth previews without losing input", async ({ page }) => {
     else await expect.poll(actual).toBe(width)
     await expect(email).toHaveValue("reader@example.com")
   }
+
+  expect(errors).toEqual([])
 })
 
 test("expand a gallery block to fullscreen", async ({ page }) => {

@@ -14,7 +14,7 @@ import {
 } from "@registry/providers/base-ui/components/ui/tabs"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { createFileRoute, Link } from "@tanstack/react-router"
+import { createFileRoute, Link, useHydrated } from "@tanstack/react-router"
 import { useState, type ComponentProps } from "react"
 import { z } from "zod"
 
@@ -116,7 +116,8 @@ const styles = stylex.create({
 })
 
 function BlocksPage() {
-  const { type, provider: queryProvider } = Route.useSearch()
+  const routeSearch = Route.useSearch()
+  const { type, provider: queryProvider } = useHydrated() ? routeSearch : {}
   const provider = queryProvider ?? "base-ui"
   const navigate = Route.useNavigate()
 
@@ -170,7 +171,7 @@ function BlocksPage() {
                       key={id}
                       from="/blocks/"
                       to="/blocks"
-                      search={search}
+                      search={search({ type })}
                       resetScroll={false}
                       aria-current={provider === id ? "page" : undefined}
                       {...stylex.props(
