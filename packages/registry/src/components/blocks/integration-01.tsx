@@ -1,9 +1,6 @@
 "use client"
 
-import type { ChangeEvent } from "react"
-
 import { Grid } from "@registry/components/ui/grid"
-import { NativeSelect } from "@registry/components/ui/native-select"
 import { Stack } from "@registry/components/ui/stack"
 import { Strong } from "@registry/components/ui/strong"
 import { Text } from "@registry/components/ui/text"
@@ -14,6 +11,7 @@ import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { useId, useState } from "react"
 
+import { BlockSelect } from "./block-select"
 import { integrationStyles } from "./integration-shared"
 
 const examples = [
@@ -64,18 +62,22 @@ export function Integration01({
   const categoryId = useId()
   const [category, setCategory] = useState("")
 
-  const categories = [...new Set(entries.map((entry) => entry.category))]
-  const activeCategory = categories.includes(category) ? category : ""
+  const categories = new Set(["", ...entries.map((entry) => entry.category)])
+
+  const categoryOptions = Array.from(categories, (value) => ({
+    value,
+    label: value || "All categories",
+  }))
+
+  const activeCategory = categories.has(category) ? category : ""
 
   const visible = activeCategory
     ? entries.filter((entry) => entry.category === activeCategory)
     : entries
 
-  const changeCategory = useEventCallback(
-    (event: ChangeEvent<HTMLSelectElement>) => {
-      setCategory(event.currentTarget.value)
-    },
-  )
+  const changeCategory = useEventCallback((value: string) => {
+    setCategory(value)
+  })
 
   return (
     <Stack xstyle={integrationStyles.root}>
@@ -88,18 +90,12 @@ export function Integration01({
       </Stack>
       <Stack xstyle={[integrationStyles.tight, styles.filters]}>
         <Label htmlFor={categoryId}>Integration category</Label>
-        <NativeSelect
+        <BlockSelect
           id={categoryId}
           value={activeCategory}
-          onChange={changeCategory}
-        >
-          <option value="">All categories</option>
-          {categories.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </NativeSelect>
+          onValueChange={changeCategory}
+          options={categoryOptions}
+        />
       </Stack>
       <output
         {...stylex.props(integrationStyles.muted, integrationStyles.small)}

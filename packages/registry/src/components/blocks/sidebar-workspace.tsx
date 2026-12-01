@@ -5,15 +5,19 @@ import { Text } from "@registry/components/ui/text"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 
+export const sidebarVersionOptions = [
+  "1.0.1",
+  "1.1.0-alpha",
+  "2.0.0-beta1",
+].map((label) => ({ value: label, label }))
+
+export const sidebarWorkspaceOptions = [
+  "Acme Inc",
+  "Acme Corp.",
+  "Evil Corp.",
+].map((label) => ({ value: label, label }))
+
 export const sidebarLayoutStyles = stylex.create({
-  picker: {
-    fontSize: "0.75rem",
-    minBlockSize: 0,
-    blockSize: "1.5rem",
-    backgroundColor: "transparent",
-    borderWidth: 0,
-    paddingInlineStart: 0,
-  },
   row: {
     display: "flex",
     alignItems: "center",

@@ -1,8 +1,5 @@
 "use client"
 
-import type { ChangeEvent } from "react"
-
-import { NativeSelect } from "@registry/components/ui/native-select"
 import { Stack } from "@registry/components/ui/stack"
 import { Strong } from "@registry/components/ui/strong"
 import { Text } from "@registry/components/ui/text"
@@ -13,6 +10,7 @@ import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { useId, useState } from "react"
 
+import { BlockSelect } from "./block-select"
 import { integrationStyles } from "./integration-shared"
 
 interface ActivityRun {
@@ -44,6 +42,12 @@ const examples: readonly ActivityRun[] = [
   },
 ]
 
+const outcomeOptions = [
+  { value: "", label: "All outcomes" },
+  { value: "Completed", label: "Completed" },
+  { value: "Needs attention", label: "Needs attention" },
+]
+
 const styles = stylex.create({
   filter: { maxInlineSize: "16rem" },
   summary: {
@@ -66,11 +70,9 @@ export function Integration04({
   const [filter, setFilter] = useState("")
   const visible = filter ? runs.filter((run) => run.outcome === filter) : runs
 
-  const changeFilter = useEventCallback(
-    (event: ChangeEvent<HTMLSelectElement>) => {
-      setFilter(event.currentTarget.value)
-    },
-  )
+  const changeFilter = useEventCallback((value: string) => {
+    setFilter(value)
+  })
 
   return (
     <Stack xstyle={[integrationStyles.root, integrationStyles.narrow]}>
@@ -84,11 +86,12 @@ export function Integration04({
       </Stack>
       <Stack xstyle={[integrationStyles.tight, styles.filter]}>
         <Label htmlFor={filterId}>Run outcome</Label>
-        <NativeSelect id={filterId} value={filter} onChange={changeFilter}>
-          <option value="">All outcomes</option>
-          <option value="Completed">Completed</option>
-          <option value="Needs attention">Needs attention</option>
-        </NativeSelect>
+        <BlockSelect
+          id={filterId}
+          value={filter}
+          onValueChange={changeFilter}
+          options={outcomeOptions}
+        />
       </Stack>
       <output
         {...stylex.props(integrationStyles.small, integrationStyles.muted)}

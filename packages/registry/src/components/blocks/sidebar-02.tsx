@@ -6,8 +6,8 @@ import {
   sidebarLayoutStyles,
   SidebarIdentity,
   SidebarWorkspace,
+  sidebarVersionOptions,
 } from "@registry/components/blocks/sidebar-workspace"
-import { NativeSelect } from "@registry/components/ui/native-select"
 import { useEventCallback } from "@registry/hooks/use-event-callback"
 import {
   Collapsible,
@@ -34,6 +34,8 @@ import * as stylex from "@stylexjs/stylex"
 import { GalleryVerticalEndIcon } from "lucide-react"
 import { ChevronRightIcon } from "lucide-react"
 import { useState } from "react"
+
+import { BlockSelect } from "./block-select"
 
 const sections = [
   { title: "Getting Started", items: ["Installation", "Project Structure"] },
@@ -122,14 +124,10 @@ export function Sidebar02() {
             name="Documentation"
             icon={<GalleryVerticalEndIcon size={16} />}
             detail={
-              <NativeSelect
-                xstyle={sidebarLayoutStyles.picker}
+              <BlockSelect
                 aria-label="Version"
-              >
-                {["1.0.1", "1.1.0-alpha", "2.0.0-beta1"].map((name) => (
-                  <option key={name}>{name}</option>
-                ))}
-              </NativeSelect>
+                options={sidebarVersionOptions}
+              />
             }
           />
           <SidebarInput

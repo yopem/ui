@@ -6,8 +6,8 @@ import {
   sidebarLayoutStyles,
   SidebarIdentity,
   SidebarWorkspace,
+  sidebarWorkspaceOptions,
 } from "@registry/components/blocks/sidebar-workspace"
-import { NativeSelect } from "@registry/components/ui/native-select"
 import { useEventCallback } from "@registry/hooks/use-event-callback"
 import {
   Collapsible,
@@ -55,6 +55,8 @@ import {
   SquareTerminalIcon,
 } from "lucide-react"
 import { useRef, useId, useState } from "react"
+
+import { BlockSelect } from "./block-select"
 
 const sections = [
   { title: "Playground", items: ["History", "Starred", "Settings"] },
@@ -126,14 +128,10 @@ export function Sidebar07() {
             name="Acme Inc."
             icon={<GalleryVerticalEndIcon size={16} />}
             detail={
-              <NativeSelect
-                xstyle={sidebarLayoutStyles.picker}
+              <BlockSelect
                 aria-label="Workspace"
-              >
-                {["Acme Inc", "Acme Corp.", "Evil Corp."].map((name) => (
-                  <option key={name}>{name}</option>
-                ))}
-              </NativeSelect>
+                options={sidebarWorkspaceOptions}
+              />
             }
           />
         </SidebarHeader>

@@ -1,9 +1,8 @@
 "use client"
 
-import type { ChangeEvent, ComponentProps, MouseEvent, ReactNode } from "react"
+import type { ComponentProps, MouseEvent, ReactNode } from "react"
 
 import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
-import { NativeSelect } from "@registry/components/ui/native-select"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import { useEventCallback } from "@registry/hooks/use-event-callback"
@@ -45,6 +44,8 @@ import {
 } from "lucide-react"
 import { useState } from "react"
 
+import { BlockSelect } from "./block-select"
+
 const groups = [
   {
     title: "Settings",
@@ -64,6 +65,10 @@ const groups = [
     ],
   },
 ]
+
+const sectionOptions = groups.flatMap((group) =>
+  group.items.map((label) => ({ value: label, label })),
+)
 
 const navigationIcons = new Map<string, ReactNode>(
   Object.entries({
@@ -118,8 +123,8 @@ export function Sidebar13({
 } = {}) {
   const [selected, setSelected] = useState("Notifications")
 
-  function sectionChange(event: ChangeEvent<HTMLSelectElement>) {
-    setSelected(event.currentTarget.value)
+  function sectionChange(value: string) {
+    setSelected(value)
   }
 
   const handleSectionChange = useEventCallback(sectionChange)
@@ -178,17 +183,12 @@ export function Sidebar13({
               layout="settings"
               actions={
                 <Stack xstyle={styles.mobilePicker}>
-                  <NativeSelect
+                  <BlockSelect
                     aria-label="Settings section"
                     value={selected}
-                    onChange={handleSectionChange}
-                  >
-                    {groups
-                      .flatMap((group) => group.items)
-                      .map((label) => (
-                        <option key={label}>{label}</option>
-                      ))}
-                  </NativeSelect>
+                    onValueChange={handleSectionChange}
+                    options={sectionOptions}
+                  />
                 </Stack>
               }
             />

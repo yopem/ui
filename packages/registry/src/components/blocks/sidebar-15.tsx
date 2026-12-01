@@ -6,10 +6,10 @@ import {
   sidebarLayoutStyles,
   SidebarIdentity,
   SidebarWorkspace,
+  sidebarWorkspaceOptions,
 } from "@registry/components/blocks/sidebar-workspace"
 import { Calendar } from "@registry/components/ui/calendar"
 import { HStack } from "@registry/components/ui/hstack"
-import { NativeSelect } from "@registry/components/ui/native-select"
 import { Text } from "@registry/components/ui/text"
 import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { Checkbox } from "@registry/providers/base-ui/components/ui/checkbox"
@@ -58,6 +58,8 @@ import {
   Trash2Icon,
 } from "lucide-react"
 import { useRef, useState } from "react"
+
+import { BlockSelect } from "./block-select"
 
 const workspaces = [
   {
@@ -189,14 +191,10 @@ export function Sidebar15() {
             name="Workspace"
             icon={<GalleryVerticalEndIcon size={16} />}
             detail={
-              <NativeSelect
-                xstyle={sidebarLayoutStyles.picker}
+              <BlockSelect
                 aria-label="Workspace"
-              >
-                {["Acme Inc", "Acme Corp.", "Evil Corp."].map((name) => (
-                  <option key={name}>{name}</option>
-                ))}
-              </NativeSelect>
+                options={sidebarWorkspaceOptions}
+              />
             }
           />
         </SidebarHeader>

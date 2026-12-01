@@ -3,7 +3,6 @@
 import type { FormEvent } from "react"
 
 import { Grid } from "@registry/components/ui/grid"
-import { NativeSelect } from "@registry/components/ui/native-select"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import { useEventCallback } from "@registry/hooks/use-event-callback"
@@ -19,6 +18,14 @@ import { Textarea } from "@registry/providers/base-ui/components/ui/textarea"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { useId, useState } from "react"
+
+import { BlockSelect } from "./block-select"
+
+const availabilityOptions = [
+  { value: "available", label: "Available" },
+  { value: "focus", label: "Focus time" },
+  { value: "away", label: "Away" },
+]
 
 const styles = stylex.create({
   layout: {
@@ -59,15 +66,12 @@ export function Account04() {
                 <FieldLabel htmlFor={`${id}-availability`}>
                   Availability status
                 </FieldLabel>
-                <NativeSelect
+                <BlockSelect
                   id={`${id}-availability`}
                   name="availability"
                   defaultValue="available"
-                >
-                  <option value="available">Available</option>
-                  <option value="focus">Focus time</option>
-                  <option value="away">Away</option>
-                </NativeSelect>
+                  options={availabilityOptions}
+                />
               </Field>
               <Field>
                 <FieldLabel htmlFor={`${id}-message`}>

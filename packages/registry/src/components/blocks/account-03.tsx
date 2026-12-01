@@ -2,7 +2,6 @@
 
 import type { FormEvent } from "react"
 
-import { NativeSelect } from "@registry/components/ui/native-select"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import { useEventCallback } from "@registry/hooks/use-event-callback"
@@ -17,6 +16,20 @@ import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { useId, useState } from "react"
+
+import { BlockSelect } from "./block-select"
+
+const languageOptions = [
+  { value: "en", label: "English" },
+  { value: "es", label: "Spanish" },
+  { value: "fr", label: "French" },
+]
+
+const timeZoneOptions = [
+  { value: "America/Los_Angeles", label: "Los Angeles" },
+  { value: "Europe/Paris", label: "Paris" },
+  { value: "UTC", label: "UTC" },
+]
 
 const styles = stylex.create({
   card: { marginInline: "auto", maxInlineSize: "42rem" },
@@ -47,27 +60,21 @@ export function Account03() {
             <Stack>
               <Field>
                 <FieldLabel htmlFor={`${id}-language`}>Language</FieldLabel>
-                <NativeSelect
+                <BlockSelect
                   id={`${id}-language`}
                   name="language"
                   defaultValue="en"
-                >
-                  <option value="en">English</option>
-                  <option value="es">Spanish</option>
-                  <option value="fr">French</option>
-                </NativeSelect>
+                  options={languageOptions}
+                />
               </Field>
               <Field>
                 <FieldLabel htmlFor={`${id}-time-zone`}>Time zone</FieldLabel>
-                <NativeSelect
+                <BlockSelect
                   id={`${id}-time-zone`}
                   name="time-zone"
                   defaultValue="America/Los_Angeles"
-                >
-                  <option value="America/Los_Angeles">Los Angeles</option>
-                  <option value="Europe/Paris">Paris</option>
-                  <option value="UTC">UTC</option>
-                </NativeSelect>
+                  options={timeZoneOptions}
+                />
               </Field>
               <Button type="submit" xstyle={styles.action}>
                 Save preview
