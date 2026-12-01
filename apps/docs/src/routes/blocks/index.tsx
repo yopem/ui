@@ -25,12 +25,12 @@ import { DocumentationLayout } from "@/catalog/docs-layout"
 import { docsStyles } from "@/catalog/docs-styles"
 import { createSeo } from "@/lib/seo"
 
-const category = z.enum(["login", "signup", "sidebar"])
+const category = z.enum(["header", "login", "signup", "sidebar"])
 
 const filters = ["all", ...category.options]
 
 const description =
-  "Browse live login, signup, and sidebar layouts. Open a preview or view its source and installation instructions."
+  "Browse live header, login, signup, and sidebar layouts. Open a preview or view its source and installation instructions."
 
 export const Route = createFileRoute("/blocks/")({
   validateSearch: z.object({

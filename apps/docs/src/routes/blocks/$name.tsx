@@ -1,5 +1,6 @@
 import { blockItems } from "@registry/items/blocks"
 import { Box } from "@registry/providers/base-ui/components/ui/box"
+import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import * as stylex from "@stylexjs/stylex"
 import {
   createFileRoute,
@@ -49,6 +50,14 @@ const styles = stylex.create({
     display: "grid",
     minBlockSize: "100dvh",
   },
+  visuallyHidden: {
+    blockSize: 1,
+    clipPath: "inset(50%)",
+    inlineSize: 1,
+    overflow: "hidden",
+    position: "absolute",
+    whiteSpace: "nowrap",
+  },
 })
 
 function BlockPreview() {
@@ -68,8 +77,14 @@ function BlockPreview() {
   return (
     <Box
       render={<main aria-label={`${name} preview`} />}
-      xstyle={!name.startsWith("sidebar-") && styles.authPage}
+      xstyle={/^(login|signup)-/.test(name) && styles.authPage}
     >
+      {name.startsWith("header-") && (
+        <Heading
+          render={<h1>{name} preview</h1>}
+          xstyle={styles.visuallyHidden}
+        />
+      )}
       <Suspense fallback={null}>
         <Preview />
       </Suspense>

@@ -69,7 +69,7 @@ for (const theme of ["light", "dark"] as const) {
         page.locator("section[aria-labelledby^='showcase-']"),
       ).toHaveCount(showcaseSlugs.length)
 
-      for (const group of ["Components", "Layout", "Typography"]) {
+      for (const group of ["Components", "Layout", "Typography", "Headers"]) {
         await expect(
           page.getByRole("heading", { name: group, level: 2, exact: true }),
         ).toBeVisible()

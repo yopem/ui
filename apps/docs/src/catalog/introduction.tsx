@@ -155,24 +155,33 @@ const featuredSlugs = new Map(
   ["form", "calendar", "card"].map((slug, index) => [slug, index]),
 )
 
-const showcaseGroups = navigationGroups
-  .filter((group) =>
-    ["Components", "Layout", "Typography"].includes(group.name),
-  )
-  .map((group) => ({
-    title: group.name,
-    id: group.name.toLowerCase(),
+const showcaseGroups = [
+  ...navigationGroups
+    .filter((group) =>
+      ["Components", "Layout", "Typography"].includes(group.name),
+    )
+    .map((group) => ({
+      title: group.name,
+      id: group.name.toLowerCase(),
+      items: catalog
+        .filter((item) =>
+          group.pages.some((page) => page.url === `/components/${item.slug}`),
+        )
+        .map((item) => ({ ...item, params: { name: item.slug } }))
+        .toSorted(
+          (left, right) =>
+            (featuredSlugs.get(left.slug) ?? featuredSlugs.size) -
+            (featuredSlugs.get(right.slug) ?? featuredSlugs.size),
+        ),
+    })),
+  {
+    title: "Headers",
+    id: "headers",
     items: catalog
-      .filter((item) =>
-        group.pages.some((page) => page.url === `/components/${item.slug}`),
-      )
-      .map((item) => ({ ...item, params: { name: item.slug } }))
-      .toSorted(
-        (left, right) =>
-          (featuredSlugs.get(left.slug) ?? featuredSlugs.size) -
-          (featuredSlugs.get(right.slug) ?? featuredSlugs.size),
-      ),
-  }))
+      .filter((item) => item.slug.startsWith("header-"))
+      .map((item) => ({ ...item, params: { name: item.slug } })),
+  },
+]
 
 export function ShowcaseCard({ item }: { item: ShowcaseItem }) {
   const id = `showcase-${item.slug}`

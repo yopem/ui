@@ -178,6 +178,8 @@ See the lint guide for rule defaults, options, and file overrides.
 
 ${guideLinks}
 - [Blocks](${url("/blocks")}): Browse live block previews
+- [Base UI headers](${url("/blocks?type=header")}): Browse header layouts
+- [Ark UI headers](${url("/blocks?type=header&provider=ark-ui")}): Browse header layouts
 - [Components](${url("/components.md")}): Browse all components
 
 ## Components

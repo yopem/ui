@@ -1,6 +1,7 @@
 import type { RouteComponent } from "@tanstack/react-router"
 import type { FunctionComponent } from "react"
 
+import { blockItems } from "@registry/items/blocks"
 import { lazyRouteComponent } from "@tanstack/react-router"
 import { lazy } from "react"
 
@@ -145,7 +146,15 @@ const previewDescriptionValues = {
   vstack: "Vertical equipment status",
 }
 
-const previewDescriptions = new Map(Object.entries(previewDescriptionValues))
+const previewDescriptions = new Map([
+  ...Object.entries(previewDescriptionValues),
+  ...blockItems
+    .filter(({ name }) => name.startsWith("header-"))
+    .map(
+      ({ name, description }) =>
+        [name, description.replace(/\.$/, "")] as const,
+    ),
+])
 
 export function createCatalogPreview(
   load: () => Promise<{ Preview: FunctionComponent }>,
