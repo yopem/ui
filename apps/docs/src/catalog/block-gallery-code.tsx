@@ -22,7 +22,6 @@ import {
   TabletIcon,
   SmartphoneIcon,
   ExternalLinkIcon,
-  BookOpenIcon,
 } from "lucide-react"
 import { useId, useState } from "react"
 import { z } from "zod"
@@ -223,23 +222,6 @@ export function BlockGalleryCode({
           <ExternalLinkIcon aria-hidden="true" {...stylex.props(styles.icon)} />
           <Box render={<span />} xstyle={styles.label}>
             Open preview
-          </Box>
-        </Button>
-        <Button
-          size="sm"
-          xstyle={styles.action}
-          variant="ghost"
-          render={
-            <Link
-              aria-label="Documentation"
-              to={ark ? "/components/ark-ui/$name" : "/components/$name"}
-              params={{ name }}
-            />
-          }
-        >
-          <BookOpenIcon aria-hidden="true" {...stylex.props(styles.icon)} />
-          <Box render={<span />} xstyle={styles.label}>
-            Documentation
           </Box>
         </Button>
         <Box xstyle={styles.devices}>
