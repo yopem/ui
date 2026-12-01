@@ -10,6 +10,7 @@ test("chart registry item exposes consumer sources and dependencies", async ({
   const item = registryItemSchema.parse(await response.json())
   expect(item.name).toBe("chart")
   expect(item.type).toBe("registry:ui")
+  expect(item.registryDependencies).toContain("use-event-callback")
   expect(
     item.dependencies.some((dependency) =>
       /^@tanstack\/charts(?:@|$)/.test(dependency),

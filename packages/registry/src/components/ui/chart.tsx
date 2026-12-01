@@ -4,6 +4,8 @@ import type { StyleXComponentProps } from "@registry/lib/stylex"
 import type {
   ChartBuildContext,
   ChartInteractionController,
+  ChartPoint,
+  ChartRenderContext,
   ChartTheme,
   ChartTooltipRow,
   ChartValue,
@@ -14,6 +16,7 @@ import type {
 } from "@tanstack/charts/react/tooltip"
 import type { ComponentProps, ComponentType, ReactNode } from "react"
 
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { isString, stylexProps } from "@registry/lib/stylex"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
@@ -161,6 +164,26 @@ function getStringField<Value>(
   return isString(field) ? field : undefined
 }
 
+function themeChartDefinition<
+  TDatum,
+  TXValue extends ChartValue,
+  TYValue extends ChartValue,
+>(definition: TanStackChartProps<TDatum, TXValue, TYValue>["definition"]) {
+  return "chart" in definition
+    ? {
+        ...definition,
+        chart(context: ChartBuildContext) {
+          return withChartTheme(
+            definition.chart({
+              ...context,
+              defaultTheme: { ...context.defaultTheme, ...chartTheme },
+            }),
+          )
+        },
+      }
+    : withChartTheme(definition)
+}
+
 export function Chart<
   TDatum,
   TXValue extends ChartValue = ChartValue,
@@ -190,7 +213,7 @@ export function Chart<
   const applyingFocus = useRef(false)
   const focusTrigger = useRef<Element | null>(null)
 
-  function setChartRef(node: HTMLDivElement | null) {
+  const setChartRef = useEventCallback((node: HTMLDivElement | null) => {
     cleanup.current?.()
     cleanup.current = null
 
@@ -212,79 +235,73 @@ export function Chart<
 
     doc.addEventListener("keydown", handleKeyDown)
     cleanup.current = () => doc.removeEventListener("keydown", handleKeyDown)
-  }
+  })
 
-  const themedDefinition =
-    "chart" in definition
-      ? {
-          ...definition,
-          chart(context: ChartBuildContext) {
-            return withChartTheme(
-              definition.chart({
-                ...context,
-                defaultTheme: { ...context.defaultTheme, ...chartTheme },
-              }),
-            )
-          },
+  const handleFocusChange = useEventCallback(
+    (point: ChartPoint<TDatum, TXValue, TYValue> | null) => {
+      if (applyingFocus.current) {
+        if (point) {
+          initialFocusApplied.current = true
+          initialFocusActive.current = true
         }
-      : withChartTheme(definition)
+      } else {
+        if (point) initialFocusApplied.current = true
+
+        initialFocusActive.current = false
+      }
+
+      onFocusChange?.(point)
+    },
+  )
+
+  const handleRender = useEventCallback(
+    (context: ChartRenderContext<TDatum, TXValue, TYValue>) => {
+      const recreated =
+        interaction.current !== null &&
+        interaction.current !== context.interaction
+
+      const index = initialIndex.current
+
+      interaction.current = context.interaction
+
+      if (
+        (!initialFocusApplied.current ||
+          (recreated && initialFocusActive.current)) &&
+        index !== undefined &&
+        Number.isInteger(index) &&
+        index >= 0
+      ) {
+        const point = context.scene.points[index]
+
+        if (point) {
+          if (!initialFocusApplied.current)
+            focusTrigger.current = context.container.ownerDocument.activeElement
+
+          applyingFocus.current = true
+
+          try {
+            context.interaction.setControlledFocus(point, {
+              source: "programmatic",
+            })
+          } finally {
+            applyingFocus.current = false
+          }
+        }
+      }
+
+      onRender?.(context)
+    },
+  )
+
+  const themedDefinition = themeChartDefinition(definition)
 
   return (
     <div ref={setChartRef} data-slot="chart">
       <TanStackChart
         {...props}
         definition={themedDefinition}
-        onFocusChange={(point) => {
-          if (applyingFocus.current) {
-            if (point) {
-              initialFocusApplied.current = true
-              initialFocusActive.current = true
-            }
-          } else {
-            if (point) initialFocusApplied.current = true
-
-            initialFocusActive.current = false
-          }
-
-          onFocusChange?.(point)
-        }}
-        onRender={(context) => {
-          const recreated =
-            interaction.current !== null &&
-            interaction.current !== context.interaction
-
-          const index = initialIndex.current
-
-          interaction.current = context.interaction
-
-          if (
-            (!initialFocusApplied.current ||
-              (recreated && initialFocusActive.current)) &&
-            index !== undefined &&
-            Number.isInteger(index) &&
-            index >= 0
-          ) {
-            const point = context.scene.points[index]
-
-            if (point) {
-              if (!initialFocusApplied.current)
-                focusTrigger.current =
-                  context.container.ownerDocument.activeElement
-
-              applyingFocus.current = true
-
-              try {
-                context.interaction.setControlledFocus(point, {
-                  source: "programmatic",
-                })
-              } finally {
-                applyingFocus.current = false
-              }
-            }
-          }
-
-          onRender?.(context)
-        }}
+        onFocusChange={handleFocusChange}
+        onRender={handleRender}
         {...stylexProps(className, styles.chart, xstyle)}
       />
     </div>

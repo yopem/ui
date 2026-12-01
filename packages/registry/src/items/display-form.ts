@@ -25,6 +25,7 @@ const definitions: Definition[] = [
     description:
       "Displays responsive TanStack charts with themed colors, tooltips, and legends.",
     name: "chart",
+    registryDependencies: ["use-event-callback"],
     title: "Chart",
   },
   {
