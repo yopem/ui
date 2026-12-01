@@ -14,6 +14,17 @@ for (const provider of ["base-ui", "ark-ui"]) {
     ["onboarding", 5],
     ["feed", 5],
     ["blog-post", 5],
+    ["dashboard", 5],
+    ["account", 5],
+    ["notification", 5],
+    ["security", 5],
+    ["billing", 5],
+    ["team", 5],
+    ["member", 5],
+    ["customer", 5],
+    ["project", 5],
+    ["file", 5],
+    ["integration", 5],
   ] as const) {
     test(`published ${provider} ${group} blocks provide installable source`, async () => {
       for (let number = 1; number <= count; number++) {

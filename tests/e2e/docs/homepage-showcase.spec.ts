@@ -443,6 +443,17 @@ test("blocks gallery filters page layouts and preserves the selected provider", 
     ["Onboarding", "onboarding"],
     ["Feed", "feed"],
     ["Blog Post", "blog-post"],
+    ["Dashboard", "dashboard"],
+    ["Account", "account"],
+    ["Notification", "notification"],
+    ["Security", "security"],
+    ["Billing", "billing"],
+    ["Team", "team"],
+    ["Member", "member"],
+    ["Customer", "customer"],
+    ["Project", "project"],
+    ["File", "file"],
+    ["Integration", "integration"],
   ]) {
     await filters.getByRole("tab", { name: label, exact: true }).click()
     await expect(page).toHaveURL(

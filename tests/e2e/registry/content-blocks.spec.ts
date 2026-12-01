@@ -7,6 +7,17 @@ for (const family of [
   "onboarding",
   "feed",
   "blog-post",
+  "dashboard",
+  "account",
+  "notification",
+  "security",
+  "billing",
+  "team",
+  "member",
+  "customer",
+  "project",
+  "file",
+  "integration",
 ]) {
   for (const provider of ["base-ui", "ark-ui"]) {
     test(`${provider} ${family} blocks render without overflow @a11y`, async ({

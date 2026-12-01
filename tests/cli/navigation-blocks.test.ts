@@ -64,6 +64,17 @@ for (const [provider, excluded] of [
     ["onboarding", "Onboarding", 5],
     ["feed", "Feed", 5],
     ["blog-post", "BlogPost", 5],
+    ["dashboard", "Dashboard", 5],
+    ["account", "Account", 5],
+    ["notification", "Notification", 5],
+    ["security", "Security", 5],
+    ["billing", "Billing", 5],
+    ["team", "Team", 5],
+    ["member", "Member", 5],
+    ["customer", "Customer", 5],
+    ["project", "Project", 5],
+    ["file", "File", 5],
+    ["integration", "Integration", 5],
   ] as const) {
     test(`packed CLI installs and builds all ${count} ${provider} ${name} blocks`, async () => {
       const numbers = Array.from({ length: count }, (_, index) =>
