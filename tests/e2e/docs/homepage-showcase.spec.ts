@@ -443,7 +443,6 @@ test("blocks gallery filters page layouts and preserves the selected provider", 
     ["Onboarding", "onboarding"],
     ["Feed", "feed"],
     ["Blog Post", "blog-post"],
-    ["Dashboard", "dashboard"],
     ["Account", "account"],
     ["Notification", "notification"],
     ["Security", "security"],
@@ -480,6 +479,36 @@ test("blocks gallery filters page layouts and preserves the selected provider", 
   await expect(
     page.getByRole("main", { name: "integration-01 preview" }),
   ).toBeVisible()
+})
+
+test("blocks gallery ignores the retired dashboard filter for both providers", async ({
+  page,
+}) => {
+  for (const [provider, query] of [
+    ["Base UI", ""],
+    ["Ark UI", "&provider=ark-ui"],
+  ]) {
+    await openDocsPage(page, `/blocks?type=dashboard${query}`)
+    await expect(
+      page
+        .getByRole("navigation", { name: "Block provider" })
+        .getByRole("link", { name: provider, exact: true }),
+    ).toHaveAttribute("aria-current", "page")
+    const filters = page.getByRole("tablist", { name: "Block type" })
+    await expect(
+      filters.getByRole("tab", { name: "All", exact: true }),
+    ).toHaveAttribute("aria-selected", "true")
+    await expect(
+      filters.getByRole("tab", { name: "Dashboard", exact: true }),
+    ).toHaveCount(0)
+    const panel = page.getByRole("tabpanel", { name: "All", exact: true })
+    await expect(
+      panel.getByRole("region", { name: "account-01", exact: true }),
+    ).toBeVisible()
+    await expect(
+      panel.getByRole("region", { name: /^dashboard-0[1-5]$/ }),
+    ).toHaveCount(0)
+  }
 })
 
 test("gallery keeps desktop sidebar compositions visible and offers a mobile preview", async ({

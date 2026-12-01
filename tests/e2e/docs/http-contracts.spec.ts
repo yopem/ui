@@ -396,6 +396,58 @@ test("numbered blocks publish previews, not component documentation", async ({
   })
 })
 
+test("retired dashboard blocks are not published", async ({
+  request,
+}, testInfo) => {
+  const names = Array.from(
+    { length: 5 },
+    (_, index) => `dashboard-0${index + 1}`,
+  )
+
+  const checkedPaths: string[] = []
+
+  for (const path of ["/llms.txt", "/sitemap.xml"]) {
+    const response = await request.get(path)
+    expect(response.status(), path).toBe(200)
+    const body = await response.text()
+
+    for (const name of names)
+      expect(body, path).not.toContain(`/blocks/${name}`)
+    checkedPaths.push(path)
+  }
+
+  for (const [prefix, query] of [
+    ["", ""],
+    ["ark-ui/", "?provider=ark-ui"],
+  ]) {
+    const inventoryPath = `/r/${prefix}registry.json`
+    const response = await request.get(inventoryPath)
+    expect(response.status(), inventoryPath).toBe(200)
+    const { items, version } = registrySchema.parse(await response.json())
+    const publishedNames = items.map(({ name }) => name)
+    checkedPaths.push(inventoryPath)
+
+    for (const name of names) {
+      expect(publishedNames, inventoryPath).not.toContain(name)
+
+      for (const path of [
+        `/r/${prefix}${name}.json`,
+        `/r/${version}/${prefix}${name}.json`,
+        `/blocks/${name}${query}`,
+      ]) {
+        const missing = await request.get(path, { maxRedirects: 0 })
+        expect(missing.status(), path).toBe(404)
+        checkedPaths.push(path)
+      }
+    }
+  }
+
+  await testInfo.attach("retired-dashboard-paths", {
+    body: JSON.stringify(checkedPaths, null, 2),
+    contentType: "application/json",
+  })
+})
+
 test("dynamic documentation routes return real 404 responses", async ({
   request,
 }) => {

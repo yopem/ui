@@ -64,7 +64,6 @@ for (const [provider, excluded] of [
     ["onboarding", "Onboarding", 5],
     ["feed", "Feed", 5],
     ["blog-post", "BlogPost", 5],
-    ["dashboard", "Dashboard", 5],
     ["account", "Account", 5],
     ["notification", "Notification", 5],
     ["security", "Security", 5],

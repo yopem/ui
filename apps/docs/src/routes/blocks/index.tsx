@@ -38,7 +38,6 @@ const category = z.enum([
   "onboarding",
   "feed",
   "blog-post",
-  "dashboard",
   "account",
   "notification",
   "security",
@@ -80,7 +79,7 @@ const providerLinks = [
 ] as const
 
 const description =
-  "Browse live blocks for dashboards, settings, directories, and page sections. Open a preview or view its source and install command."
+  "Browse live blocks for settings, directories, and page sections. Open a preview or view its source and install command."
 
 export const Route = createFileRoute("/blocks/")({
   validateSearch: z.object({

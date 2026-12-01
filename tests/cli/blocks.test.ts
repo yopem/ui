@@ -14,7 +14,6 @@ for (const provider of ["base-ui", "ark-ui"]) {
     ["onboarding", 5],
     ["feed", 5],
     ["blog-post", 5],
-    ["dashboard", 5],
     ["account", 5],
     ["notification", 5],
     ["security", 5],

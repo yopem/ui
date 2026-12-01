@@ -61,7 +61,7 @@ for (const provider of ["ark-ui", "base-ui"] as const) {
 }
 
 for (const { name } of blockItems.filter(({ name }) =>
-  /^(account|billing|blog-post|customer|dashboard|feed|file|integration|member|notification|onboarding|pricing|profile|project|security|team)-/.test(
+  /^(account|billing|blog-post|customer|feed|file|integration|member|notification|onboarding|pricing|profile|project|security|team)-/.test(
     name,
   ),
 )) {

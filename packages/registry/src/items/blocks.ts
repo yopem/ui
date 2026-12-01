@@ -420,32 +420,6 @@ const contentBlocks = [
     ],
   },
   {
-    family: "dashboard",
-    title: "Dashboard",
-    parts: [
-      "button",
-      "fieldset",
-      "heading",
-      "stack",
-      "text",
-      "wrap",
-      "use-event-callback",
-    ],
-    items: [
-      [
-        "Compare orders, revenue, and open requests for two periods.",
-        ["card", "grid"],
-      ],
-      ["Show project completion by team.", ["card", "meter"]],
-      ["Filter a work queue by request status.", ["card", "table"]],
-      ["Filter a workspace activity list by event type.", ["list"]],
-      [
-        "Compare scheduled team capacity for two weeks.",
-        ["card", "grid", "meter"],
-      ],
-    ],
-  },
-  {
     family: "account",
     title: "Account",
     parts: [

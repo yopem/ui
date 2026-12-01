@@ -7,7 +7,6 @@ for (const family of [
   "onboarding",
   "feed",
   "blog-post",
-  "dashboard",
   "account",
   "notification",
   "security",
