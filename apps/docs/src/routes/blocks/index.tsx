@@ -43,9 +43,12 @@ export const Route = createFileRoute("/blocks/")({
 })
 
 const styles = stylex.create({
-  page: { paddingBlock: "3rem" },
+  page: { paddingBlock: `calc(${tokens["--spacing"]} * 8)` },
+  intro: { gap: `calc(${tokens["--spacing"]} * 2)` },
   current: { fontWeight: 600, color: tokens["--foreground"] },
-  gallery: { gap: "3rem" },
+  filters: { gap: `calc(${tokens["--spacing"]} * 6)` },
+  gallery: { gap: `calc(${tokens["--spacing"]} * 12)` },
+  blockIntro: { gap: tokens["--spacing"] },
 })
 
 function BlocksPage() {
@@ -59,8 +62,10 @@ function BlocksPage() {
     <DocumentationLayout navigation={false}>
       <Container xstyle={styles.page}>
         <Stack>
-          <Heading render={<h1>Blocks</h1>} />
-          <Text>{description}</Text>
+          <Stack xstyle={styles.intro}>
+            <Heading render={<h1>Blocks</h1>} />
+            <Text>{description}</Text>
+          </Stack>
           <Box render={<nav aria-label="Block provider" />}>
             <HStack>
               {(
@@ -86,6 +91,7 @@ function BlocksPage() {
             </HStack>
           </Box>
           <Tabs
+            xstyle={styles.filters}
             value={selected}
             onValueChange={(value) => {
               void navigate({
@@ -124,8 +130,10 @@ function BlocksPage() {
                             }
                           >
                             <Stack>
-                              <Heading id={`block-${name}`}>{name}</Heading>
-                              <Text>{summary}</Text>
+                              <Stack xstyle={styles.blockIntro}>
+                                <Heading id={`block-${name}`}>{name}</Heading>
+                                <Text>{summary}</Text>
+                              </Stack>
                               <BlockGalleryCode
                                 name={name}
                                 provider={provider}
