@@ -1,8 +1,11 @@
 "use client"
 
+import type { MouseEvent } from "react"
+
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import { Wrap } from "@registry/components/ui/wrap"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { Button } from "@registry/providers/base-ui/components/ui/button"
 import { Fieldset } from "@registry/providers/base-ui/components/ui/fieldset"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
@@ -51,6 +54,14 @@ export function Dashboard04() {
     ({ category }) => filter === "All activity" || category === filter,
   )
 
+  const selectFilter = useEventCallback(
+    (event: MouseEvent<HTMLButtonElement>) => {
+      const option = filters.find((item) => item === event.currentTarget.value)
+
+      if (option !== undefined) setFilter(option)
+    },
+  )
+
   return (
     <Stack xstyle={styles.card}>
       <Heading>Workspace activity</Heading>
@@ -64,7 +75,8 @@ export function Dashboard04() {
               type="button"
               variant={filter === option ? "default" : "outline"}
               aria-pressed={filter === option}
-              onClick={() => setFilter(option)}
+              value={option}
+              onClick={selectFilter}
             >
               {option}
             </Button>
