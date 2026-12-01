@@ -5,6 +5,7 @@ import type { FormEvent } from "react"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import { Wrap } from "@registry/components/ui/wrap"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { Button } from "@registry/providers/base-ui/components/ui/button"
 import { Card, CardPanel } from "@registry/providers/base-ui/components/ui/card"
 import { Form } from "@registry/providers/base-ui/components/ui/form"
@@ -24,10 +25,12 @@ const styles = stylex.create({
 export function Account05() {
   const [saved, setSaved] = useState(false)
 
-  function saveSettings(event: FormEvent<HTMLFormElement>) {
+  const saveSettings = useEventCallback((event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setSaved(true)
-  }
+  })
+
+  const clearSaved = useEventCallback(() => setSaved(false))
 
   return (
     <Card xstyle={styles.card}>
@@ -37,11 +40,7 @@ export function Account05() {
           <Text xstyle={styles.muted}>
             Choose which profile details appear in an example directory.
           </Text>
-          <Form
-            method="dialog"
-            onSubmit={saveSettings}
-            onChange={() => setSaved(false)}
-          >
+          <Form method="dialog" onSubmit={saveSettings} onChange={clearSaved}>
             <Stack>
               <Wrap xstyle={styles.row}>
                 <Text>Show my profile in the directory</Text>
