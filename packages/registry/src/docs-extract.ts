@@ -585,19 +585,24 @@ export async function writeDocsData(data: ReturnType<typeof compactDocs>) {
 if (import.meta.main) {
   await writeDocsData(compactDocs(extractDocs()))
 
-  const arkPreviewSources = new Set([
-    "components/ui/codeblock.tsx",
-    "components/ui/file-upload.tsx",
-    "components/ui/input-group.tsx",
-    ...blockItems
-      .filter(({ name }) => !/^(header|footer|pricing)-/.test(name))
-      .flatMap(({ files }) => files.map(({ path }) => path))
-      .filter((path) => path.startsWith("components/blocks/")),
+  const arkPreviewSources = new Map<string, string>([
+    ["components/ui/codeblock.tsx", "components/ui/codeblock.tsx"],
+    ["components/ui/file-upload.tsx", "components/ui/file-upload.tsx"],
+    ["components/ui/input-group.tsx", "components/ui/input-group.tsx"],
   ])
 
+  for (const { name, files } of blockItems) {
+    if (/^(header|footer|pricing)-/.test(name)) continue
+
+    for (const file of files) {
+      if (file.path.startsWith("components/blocks/"))
+        arkPreviewSources.set(file.path, getSourcePath(file, "ark-ui"))
+    }
+  }
+
   await Promise.all(
-    [...arkPreviewSources].map(async (path) => {
-      const source = await Bun.file(resolve(root, path)).text()
+    [...arkPreviewSources].map(async ([path, sourcePath]) => {
+      const source = await Bun.file(resolve(root, sourcePath)).text()
 
       await Bun.write(
         resolve(root, "ark-preview-generated", basename(path)),

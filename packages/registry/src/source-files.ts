@@ -6,6 +6,8 @@ export function getSourcePath(
   file: SourceFile,
   provider: Provider = "base-ui",
 ) {
+  if (provider === "ark-ui" && file.arkPath) return file.arkPath
+
   return file.providerSpecific
     ? `providers/${provider}/${file.path}`
     : file.path

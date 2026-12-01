@@ -1,4 +1,11 @@
-import type { SourceItem } from "@registry/items/types"
+import type { SourceFile, SourceItem } from "@registry/items/types"
+
+const blockSelectFile: SourceFile = {
+  arkPath: "providers/ark-ui/components/blocks/block-select.tsx",
+  path: "components/blocks/block-select.tsx",
+  target: "@/components/blocks/block-select.tsx",
+  type: "registry:ui",
+}
 
 const definitions = [
   {
@@ -119,20 +126,13 @@ const definitions = [
     name: "sidebar-01",
     title: "Sidebar01",
     description: "A simple sidebar with navigation grouped by section.",
-    parts: ["native-select", "sidebar", "stack", "heading", "text"],
+    parts: ["select", "sidebar", "stack", "heading", "text"],
   },
   {
     name: "sidebar-02",
     title: "Sidebar02",
     description: "A sidebar with collapsible sections.",
-    parts: [
-      "native-select",
-      "sidebar",
-      "stack",
-      "heading",
-      "text",
-      "collapsible",
-    ],
+    parts: ["select", "sidebar", "stack", "heading", "text", "collapsible"],
   },
   {
     name: "sidebar-03",
@@ -163,7 +163,7 @@ const definitions = [
     title: "Sidebar07",
     description: "A sidebar that collapses to icons.",
     parts: [
-      "native-select",
+      "select",
       "collapsible",
       "sidebar",
       "stack",
@@ -189,7 +189,7 @@ const definitions = [
     title: "Sidebar10",
     description: "A sidebar in a popover.",
     parts: [
-      "native-select",
+      "select",
       "collapsible",
       "sidebar",
       "stack",
@@ -224,7 +224,7 @@ const definitions = [
     name: "sidebar-13",
     title: "Sidebar13",
     description: "A sidebar in a dialog.",
-    parts: ["native-select", "sidebar", "stack", "heading", "text", "dialog"],
+    parts: ["select", "sidebar", "stack", "heading", "text", "dialog"],
   },
   {
     name: "sidebar-14",
@@ -237,7 +237,7 @@ const definitions = [
     title: "Sidebar15",
     description: "A left and right sidebar.",
     parts: [
-      "native-select",
+      "select",
       "checkbox",
       "collapsible",
       "hstack",
@@ -442,11 +442,11 @@ const contentBlocks = [
       ],
       [
         "Choose how an example account displays dates and times.",
-        ["field", "native-select"],
+        ["field", "select"],
       ],
       [
         "Set an example away status and a short message.",
-        ["field", "grid", "native-select", "textarea"],
+        ["field", "grid", "select", "textarea"],
       ],
       [
         "Choose which profile details appear in an example directory.",
@@ -658,14 +658,14 @@ const contentBlocks = [
     items: [
       [
         "Filter an integration catalog by category.",
-        ["grid", "label", "native-select"],
+        ["grid", "label", "select"],
       ],
       ["Change notification preferences in a local plan.", ["grid", "switch"]],
       [
         "Draft and copy an event route.",
-        ["clipboard", "grid", "label", "native-select", "pre"],
+        ["clipboard", "grid", "label", "select", "pre"],
       ],
-      ["Filter sample runs and read run details.", ["label", "native-select"]],
+      ["Filter sample runs and read run details.", ["label", "select"]],
       [
         "Track the checks for integration setup.",
         ["checkbox", "grid", "steps"],
@@ -740,6 +740,7 @@ const existingBlocks: SourceItem[] = [
         target: `@/components/blocks/${name}.tsx`,
         type: "registry:ui",
       },
+      ...(parts.includes("select") ? [blockSelectFile] : []),
       ...(sharedPath
         ? [
             {
@@ -784,11 +785,14 @@ export const blockItems: SourceItem[] = [
           peerDependencies: ["react@>=19 <20", "react-dom@>=19 <20"],
           registryDependencies: ["base", ...parts, ...extraParts],
           type: "registry:ui",
-          files: [name, ...shared].map((file) => ({
-            path: `components/blocks/${file}.tsx`,
-            target: `@/components/blocks/${file}.tsx`,
-            type: "registry:ui",
-          })),
+          files: [
+            ...[name, ...shared].map((file) => ({
+              path: `components/blocks/${file}.tsx`,
+              target: `@/components/blocks/${file}.tsx`,
+              type: "registry:ui" as const,
+            })),
+            ...(extraParts.includes("select") ? [blockSelectFile] : []),
+          ],
         }
       },
     ),

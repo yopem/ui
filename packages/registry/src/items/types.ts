@@ -1,6 +1,7 @@
 import type { RegistryItem } from "@registry/schema"
 
 export interface SourceFile {
+  arkPath?: string
   path: string
   providerSpecific?: boolean
   target: string
