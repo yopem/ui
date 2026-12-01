@@ -1,3 +1,5 @@
+import { blockItems } from "@registry/items/blocks"
+
 import type { getDocumentation } from "@/catalog/docs.functions"
 import type { ComponentProvider } from "@/catalog/provider"
 
@@ -31,6 +33,13 @@ export function createLlms(
 
       return `- [${page.title}](${url(path)}): ${page.content}`
     })
+    .join("\n")
+
+  const blockLinks = blockItems
+    .map(
+      ({ name, description }) =>
+        `- [${name}](${url(`/blocks/${name}`)}): ${description}`,
+    )
     .join("\n")
 
   const componentLinks = catalog
@@ -179,6 +188,10 @@ See the lint guide for rule defaults, options, and file overrides.
 ${guideLinks}
 - [Blocks](${url("/blocks")}): Browse live block previews
 - [Components](${url("/components.md")}): Browse all components
+
+## Block previews
+
+${blockLinks}
 
 ## Components
 

@@ -108,7 +108,7 @@ function BlockPreview() {
         render={<main aria-label={`${name} preview`} />}
         xstyle={/^(login|signup)-/.test(name) && styles.authPage}
       >
-        {/^(header|footer)-/.test(name) && (
+        {!/^(login|signup|sidebar)-/.test(name) && (
           <Heading
             render={<h1>{name} preview</h1>}
             xstyle={styles.visuallyHidden}

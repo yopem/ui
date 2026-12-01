@@ -27,7 +27,18 @@ import { DocumentationLayout } from "@/catalog/docs-layout"
 import { docsStyles } from "@/catalog/docs-styles"
 import { createSeo } from "@/lib/seo"
 
-const category = z.enum(["header", "footer", "login", "signup", "sidebar"])
+const category = z.enum([
+  "header",
+  "footer",
+  "login",
+  "signup",
+  "sidebar",
+  "pricing",
+  "profile",
+  "onboarding",
+  "feed",
+  "blog-post",
+])
 
 const filters = ["all", ...category.options]
 
@@ -58,7 +69,7 @@ const providerLinks = [
 ] as const
 
 const description =
-  "Browse live header, footer, login, signup, and sidebar layouts. Open a preview or view its source and installation instructions."
+  "Browse live blocks for navigation, accounts, pricing, feeds, and blog posts. Open a preview or view its source and install command."
 
 export const Route = createFileRoute("/blocks/")({
   validateSearch: z.object({
@@ -82,6 +93,11 @@ const styles = stylex.create({
     rowGap: `calc(${tokens["--spacing"]} * 3)`,
     paddingBlockEnd: `calc(${tokens["--spacing"]} * 5)`,
     borderBlockEnd: `1px solid ${tokens["--border"]}`,
+  },
+  categoryList: {
+    flexWrap: "wrap",
+    justifyContent: "flex-start",
+    maxInlineSize: "100%",
   },
   provider: {
     borderInlineStart: {
@@ -132,10 +148,12 @@ function BlocksPage() {
             onValueChange={tabEvents.onValueChange}
           >
             <Wrap xstyle={styles.controls}>
-              <TabsList aria-label="Block type">
+              <TabsList aria-label="Block type" xstyle={styles.categoryList}>
                 {filters.map((filter) => (
                   <TabsTab key={filter} value={filter}>
-                    {filter.charAt(0).toUpperCase() + filter.slice(1)}
+                    {filter === "blog-post"
+                      ? "Blog Post"
+                      : filter.charAt(0).toUpperCase() + filter.slice(1)}
                   </TabsTab>
                 ))}
               </TabsList>
