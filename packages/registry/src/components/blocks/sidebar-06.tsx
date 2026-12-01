@@ -125,7 +125,10 @@ export function Sidebar06() {
           {sections.map((section) => (
             <SidebarGroup key={section.title}>
               <Menu>
-                <MenuTrigger xstyle={sidebarLayoutStyles.row}>
+                <MenuTrigger
+                  data-block-hover="control"
+                  xstyle={sidebarLayoutStyles.row}
+                >
                   {section.title}
                 </MenuTrigger>
                 <MenuPopup portalProps={sidebarPortalProps}>
@@ -150,14 +153,16 @@ export function Sidebar06() {
           <form onSubmit={preventSubscribeNavigation}>
             <Text>Subscribe to updates</Text>
             <Input type="email" aria-label="Email" required />
-            <Button type="submit">Subscribe</Button>
+            <Button data-block-hover="control" type="submit">
+              Subscribe
+            </Button>
           </form>
         </SidebarFooter>
         <SidebarRail />
       </Sidebar>
       <SidebarWorkspace
         title={<Heading xstyle={styles.pageTitle}>{selected}</Heading>}
-        trigger={<SidebarTrigger />}
+        trigger={<SidebarTrigger data-block-hover="control" />}
         trail="Build Your Application"
       />
     </SidebarProvider>

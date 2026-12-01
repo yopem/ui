@@ -190,7 +190,10 @@ export function Sidebar10({
             <SidebarGroupLabel>Workspaces</SidebarGroupLabel>
             {workspaces.map((workspace) => (
               <Collapsible key={workspace.name}>
-                <CollapsibleTrigger xstyle={sidebarLayoutStyles.row}>
+                <CollapsibleTrigger
+                  data-block-hover="control"
+                  xstyle={sidebarLayoutStyles.row}
+                >
                   {workspace.name}
                   <ChevronRightIcon
                     aria-hidden="true"
@@ -203,6 +206,7 @@ export function Sidebar10({
                     {workspace.pages.map((label) => (
                       <SidebarMenuItem key={label}>
                         <SidebarMenuButton
+                          data-block-hover="control"
                           isActive={label === selected}
                           data-selection={label}
                           onClick={handleSelection}
@@ -226,6 +230,7 @@ export function Sidebar10({
                 {group.items.map((label) => (
                   <SidebarMenuItem key={label}>
                     <SidebarMenuButton
+                      data-block-hover="control"
                       isActive={label === selected}
                       data-selection={label}
                       onClick={handleSelection}
@@ -245,11 +250,14 @@ export function Sidebar10({
       </Sidebar>
       <SidebarWorkspace
         title={<Heading xstyle={styles.pageTitle}>{selected}</Heading>}
-        trigger={<SidebarTrigger />}
+        trigger={<SidebarTrigger data-block-hover="control" />}
         layout="document"
         actions={
           <Popover defaultOpen={defaultOpen}>
-            <PopoverTrigger aria-label="Page actions">
+            <PopoverTrigger
+              data-block-hover="control"
+              aria-label="Page actions"
+            >
               <EllipsisIcon aria-hidden="true" size={18} />
             </PopoverTrigger>
             <PopoverPopup {...popupProps}>
@@ -273,6 +281,7 @@ export function Sidebar10({
                     ].map((action) => (
                       <SidebarMenuItem key={action}>
                         <SidebarMenuButton
+                          data-block-hover="control"
                           data-selection={action}
                           onClick={handleSelection}
                         >

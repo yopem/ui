@@ -203,7 +203,10 @@ export function Sidebar15() {
             <SidebarGroupLabel>Workspaces</SidebarGroupLabel>
             {workspaces.map((workspace) => (
               <Collapsible key={workspace.name}>
-                <CollapsibleTrigger xstyle={sidebarLayoutStyles.row}>
+                <CollapsibleTrigger
+                  data-block-hover="control"
+                  xstyle={sidebarLayoutStyles.row}
+                >
                   {workspace.name}
                   <ChevronRightIcon
                     aria-hidden="true"
@@ -216,6 +219,7 @@ export function Sidebar15() {
                     {workspace.pages.map((label) => (
                       <SidebarMenuItem key={label}>
                         <SidebarMenuButton
+                          data-block-hover="control"
                           isActive={label === selected}
                           data-selection={label}
                           onClick={handleSelection}
@@ -239,6 +243,7 @@ export function Sidebar15() {
                 {group.items.map((label) => (
                   <SidebarMenuItem key={label}>
                     <SidebarMenuButton
+                      data-block-hover="control"
                       isActive={label === selected}
                       data-selection={label}
                       onClick={handleSelection}
@@ -256,7 +261,12 @@ export function Sidebar15() {
         </SidebarContent>
         <SidebarFooter>
           <Menu>
-            <MenuTrigger xstyle={sidebarLayoutStyles.row}>Account</MenuTrigger>
+            <MenuTrigger
+              data-block-hover="control"
+              xstyle={sidebarLayoutStyles.row}
+            >
+              Account
+            </MenuTrigger>
             <MenuPopup portalProps={sidebarPortalProps}>
               <MenuRadioGroup value={selected}>
                 <MenuRadioItem
@@ -281,7 +291,7 @@ export function Sidebar15() {
       </Sidebar>
       <SidebarWorkspace
         title={<Heading xstyle={styles.pageTitle}>{selected}</Heading>}
-        trigger={<SidebarTrigger />}
+        trigger={<SidebarTrigger data-block-hover="control" />}
         layout="document"
       />
       <Sidebar side="right" collapsible="none" xstyle={styles.calendarPanel}>
@@ -293,7 +303,10 @@ export function Sidebar15() {
           {calendars.map((calendar, index) => (
             <SidebarGroup key={calendar.name}>
               <Collapsible defaultOpen={index === 0}>
-                <CollapsibleTrigger xstyle={sidebarLayoutStyles.row}>
+                <CollapsibleTrigger
+                  data-block-hover="control"
+                  xstyle={sidebarLayoutStyles.row}
+                >
                   {calendar.name}
                   <ChevronRightIcon
                     aria-hidden="true"
@@ -306,7 +319,11 @@ export function Sidebar15() {
                     {calendar.items.map((label) => (
                       <SidebarMenuItem key={label}>
                         <HStack>
-                          <Checkbox aria-label={label} defaultChecked />
+                          <Checkbox
+                            data-block-hover="control"
+                            aria-label={label}
+                            defaultChecked
+                          />
                           <Text>{label}</Text>
                         </HStack>
                       </SidebarMenuItem>

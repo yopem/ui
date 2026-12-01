@@ -162,7 +162,7 @@ export function Sidebar16() {
   return (
     <SidebarProvider xstyle={styles.frame}>
       <section aria-label="Site header" {...stylex.props(styles.header)}>
-        <SidebarTrigger />
+        <SidebarTrigger data-block-hover="control" />
         <Text xstyle={styles.trail}>Build Your Application /</Text>
         <Heading xstyle={styles.pageTitle} id={contentId}>
           {selected}
@@ -194,6 +194,7 @@ export function Sidebar16() {
                       defaultOpen={section.title === sections[0]?.title}
                     >
                       <CollapsibleTrigger
+                        data-block-hover="control"
                         xstyle={sidebarLayoutStyles.row}
                         aria-label={section.title}
                       >
@@ -215,6 +216,7 @@ export function Sidebar16() {
                               .includes(search.toLowerCase()) ? null : (
                               <SidebarMenuSubItem key={label}>
                                 <SidebarMenuSubButton
+                                  data-block-hover="control"
                                   href={`#${contentId}`}
                                   isActive={selected === label}
                                   data-selection={label}
@@ -239,6 +241,7 @@ export function Sidebar16() {
                   {group.items.map((label) => (
                     <SidebarMenuItem key={label}>
                       <SidebarMenuButton
+                        data-block-hover="control"
                         isActive={label === selected}
                         data-selection={label}
                         onClick={handleSelection}
@@ -256,7 +259,10 @@ export function Sidebar16() {
           </SidebarContent>
           <SidebarFooter>
             <Menu>
-              <MenuTrigger xstyle={sidebarLayoutStyles.row}>
+              <MenuTrigger
+                data-block-hover="control"
+                xstyle={sidebarLayoutStyles.row}
+              >
                 Account
               </MenuTrigger>
               <MenuPopup portalProps={sidebarPortalProps}>

@@ -140,6 +140,7 @@ export function Sidebar01() {
                   !label.toLowerCase().includes(search.toLowerCase()) ? null : (
                     <SidebarMenuItem key={label}>
                       <SidebarMenuButton
+                        data-block-hover="control"
                         isActive={selected === label}
                         data-selection={label}
                         onClick={handleSelection}
@@ -157,7 +158,7 @@ export function Sidebar01() {
       </Sidebar>
       <SidebarWorkspace
         title={<Heading xstyle={styles.pageTitle}>{selected}</Heading>}
-        trigger={<SidebarTrigger />}
+        trigger={<SidebarTrigger data-block-hover="control" />}
         trail="Build Your Application"
       />
     </SidebarProvider>

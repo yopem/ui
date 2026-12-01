@@ -122,6 +122,7 @@ export function Sidebar04() {
                     {section.items.map((label) => (
                       <SidebarMenuSubItem key={label}>
                         <SidebarMenuSubButton
+                          data-block-hover="control"
                           href={`#${contentId}`}
                           isActive={selected === label}
                           data-selection={label}
@@ -145,7 +146,7 @@ export function Sidebar04() {
             {selected}
           </Heading>
         }
-        trigger={<SidebarTrigger />}
+        trigger={<SidebarTrigger data-block-hover="control" />}
         trail="Build Your Application"
       />
     </SidebarProvider>

@@ -140,7 +140,7 @@ export function Sidebar13({
   return (
     <Stack xstyle={styles.launcher}>
       <Dialog defaultOpen={defaultOpen}>
-        <DialogTrigger>Open settings</DialogTrigger>
+        <DialogTrigger data-block-hover="control">Open settings</DialogTrigger>
         <DialogPopup
           frameTitle="Settings"
           aria-label="Settings"
@@ -160,6 +160,7 @@ export function Sidebar13({
                       {group.items.map((label) => (
                         <SidebarMenuItem key={label}>
                           <SidebarMenuButton
+                            data-block-hover="control"
                             isActive={label === selected}
                             data-selection={label}
                             onClick={handleSelection}

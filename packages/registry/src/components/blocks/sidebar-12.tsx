@@ -114,7 +114,10 @@ export function Sidebar12() {
           {calendars.map((calendar, index) => (
             <SidebarGroup key={calendar.name}>
               <Collapsible defaultOpen={index === 0}>
-                <CollapsibleTrigger xstyle={sidebarLayoutStyles.row}>
+                <CollapsibleTrigger
+                  data-block-hover="control"
+                  xstyle={sidebarLayoutStyles.row}
+                >
                   {calendar.name}
                   <ChevronRightIcon
                     aria-hidden="true"
@@ -127,7 +130,11 @@ export function Sidebar12() {
                     {calendar.items.map((label) => (
                       <SidebarMenuItem key={label}>
                         <HStack>
-                          <Checkbox aria-label={label} defaultChecked />
+                          <Checkbox
+                            data-block-hover="control"
+                            aria-label={label}
+                            defaultChecked
+                          />
                           <Text>{label}</Text>
                         </HStack>
                       </SidebarMenuItem>
@@ -140,7 +147,12 @@ export function Sidebar12() {
         </SidebarContent>
         <SidebarFooter>
           <Menu>
-            <MenuTrigger xstyle={sidebarLayoutStyles.row}>Account</MenuTrigger>
+            <MenuTrigger
+              data-block-hover="control"
+              xstyle={sidebarLayoutStyles.row}
+            >
+              Account
+            </MenuTrigger>
             <MenuPopup portalProps={sidebarPortalProps}>
               <MenuRadioGroup value={selected}>
                 <MenuRadioItem
@@ -165,7 +177,7 @@ export function Sidebar12() {
       </Sidebar>
       <SidebarWorkspace
         title={<Heading xstyle={styles.pageTitle}>{selected}</Heading>}
-        trigger={<SidebarTrigger />}
+        trigger={<SidebarTrigger data-block-hover="control" />}
         layout="calendar"
       />
     </SidebarProvider>

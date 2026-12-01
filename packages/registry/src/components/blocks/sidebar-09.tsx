@@ -225,6 +225,7 @@ export function Sidebar09() {
                   ].map(({ label, icon: Icon }) => (
                     <SidebarMenuItem key={label}>
                       <SidebarMenuButton
+                        data-block-hover="control"
                         aria-label={label}
                         title={label}
                         isActive={selected === label}
@@ -240,7 +241,10 @@ export function Sidebar09() {
             </SidebarContent>
             <SidebarFooter>
               <Menu>
-                <MenuTrigger xstyle={sidebarLayoutStyles.row}>
+                <MenuTrigger
+                  data-block-hover="control"
+                  xstyle={sidebarLayoutStyles.row}
+                >
                   Account
                 </MenuTrigger>
                 <MenuPopup portalProps={sidebarPortalProps}>
@@ -273,6 +277,7 @@ export function Sidebar09() {
                 {folderMessages.map((item) => (
                   <SidebarMenuItem key={item.subject}>
                     <SidebarMenuButton
+                      data-block-hover="control"
                       xstyle={styles.mail}
                       isActive={message?.subject === item.subject}
                       data-subject={item.subject}
@@ -297,7 +302,7 @@ export function Sidebar09() {
       </Sidebar>
       <SidebarWorkspace
         title={<Heading xstyle={styles.pageTitle}>{selected}</Heading>}
-        trigger={<SidebarTrigger />}
+        trigger={<SidebarTrigger data-block-hover="control" />}
         trail="All Inboxes"
         layout="feed"
       >

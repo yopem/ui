@@ -101,7 +101,7 @@ export function Sidebar14() {
     <SidebarProvider xstyle={styles.frame}>
       <SidebarWorkspace
         title={<Heading xstyle={styles.pageTitle}>{selected}</Heading>}
-        actions={<SidebarTrigger />}
+        actions={<SidebarTrigger data-block-hover="control" />}
         trail="Build Your Application"
       />
       <Sidebar side="right" xstyle={styles.panel}>
@@ -112,6 +112,7 @@ export function Sidebar14() {
               {sections.map((section) => (
                 <SidebarMenuItem key={section.title}>
                   <SidebarMenuButton
+                    data-block-hover="control"
                     data-selection={section.title}
                     onClick={handleSelection}
                   >
@@ -121,6 +122,7 @@ export function Sidebar14() {
                     {section.items.map((label) => (
                       <SidebarMenuSubItem key={label}>
                         <SidebarMenuSubButton
+                          data-block-hover="control"
                           href={`#${contentId}`}
                           isActive={selected === label}
                           data-selection={label}

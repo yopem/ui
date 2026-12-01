@@ -141,6 +141,7 @@ export function Sidebar05() {
                     defaultOpen={section.title === sections[1]?.title}
                   >
                     <CollapsibleTrigger
+                      data-block-hover="control"
                       xstyle={sidebarLayoutStyles.row}
                       aria-label={section.title}
                     >
@@ -159,6 +160,7 @@ export function Sidebar05() {
                             .includes(search.toLowerCase()) ? null : (
                             <SidebarMenuSubItem key={label}>
                               <SidebarMenuSubButton
+                                data-block-hover="control"
                                 href={`#${contentId}`}
                                 isActive={selected === label}
                                 data-selection={label}
@@ -185,7 +187,7 @@ export function Sidebar05() {
             {selected}
           </Heading>
         }
-        trigger={<SidebarTrigger />}
+        trigger={<SidebarTrigger data-block-hover="control" />}
         trail="Build Your Application"
       />
     </SidebarProvider>

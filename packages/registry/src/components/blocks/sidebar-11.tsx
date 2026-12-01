@@ -124,6 +124,7 @@ function Files({
           return (
             <SidebarMenuItem key={file}>
               <SidebarMenuButton
+                data-block-hover="control"
                 isActive={selected === file}
                 data-file={file}
                 onClick={handleFileSelection}
@@ -142,7 +143,10 @@ function Files({
             <Collapsible
               defaultOpen={folder === "components" || folder === "ui"}
             >
-              <CollapsibleTrigger xstyle={sidebarLayoutStyles.row}>
+              <CollapsibleTrigger
+                data-block-hover="control"
+                xstyle={sidebarLayoutStyles.row}
+              >
                 <FolderIcon aria-hidden="true" size={16} />
                 {folder}
                 <ChevronRightIcon
@@ -200,7 +204,7 @@ export function Sidebar11() {
       </Sidebar>
       <SidebarWorkspace
         title={<Heading xstyle={styles.pageTitle}>{selected}</Heading>}
-        trigger={<SidebarTrigger />}
+        trigger={<SidebarTrigger data-block-hover="control" />}
         trail="components / ui"
       />
     </SidebarProvider>
