@@ -8,8 +8,8 @@ import { CustomerHealth, customerEntries } from "./customer-shared"
 import {
   DirectoryFrame,
   DirectorySearch,
-  DirectoryTable,
   matchesDirectory,
+  renderDirectoryTable,
 } from "./member-directory-shared"
 
 const columns = [
@@ -39,7 +39,7 @@ export function Customer01({
         onChange={setQuery}
         count={matches.length}
       />
-      <DirectoryTable title={title} entries={matches} columns={columns} />
+      {renderDirectoryTable({ title, entries: matches, columns })}
     </DirectoryFrame>
   )
 }
