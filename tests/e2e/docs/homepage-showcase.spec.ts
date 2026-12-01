@@ -453,6 +453,78 @@ test("gallery keeps desktop sidebar compositions visible and offers a mobile pre
   await expect(embedded.getByRole("dialog")).toBeVisible()
 })
 
+test("blocks gallery separates filters and groups preview actions", async ({
+  page,
+}, testInfo) => {
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" })
+  await openDocsPage(page, "/blocks")
+  const intro = page.getByRole("heading", { name: "Blocks", exact: true })
+  const filters = page.getByRole("tablist", { name: "Block type" })
+  const providers = page.getByRole("navigation", { name: "Block provider" })
+  const block = page.getByRole("region", { name: "login-01", exact: true })
+  const heading = block.getByRole("heading", { name: "login-01", exact: true })
+  const summary = block.locator("p").first()
+  const action = block.getByRole("button", { name: "View block code" })
+  const preview = block.locator('iframe[title="login-01 preview"]')
+  await expect(preview.contentFrame().getByRole("main")).toBeVisible()
+
+  const [
+    introBox,
+    filterBox,
+    providerBox,
+    headingBox,
+    summaryBox,
+    actionBox,
+    previewBox,
+  ] = await Promise.all(
+    [intro, filters, providers, heading, summary, action, preview].map((item) =>
+      item.boundingBox(),
+    ),
+  )
+
+  if (
+    !introBox ||
+    !filterBox ||
+    !providerBox ||
+    !headingBox ||
+    !summaryBox ||
+    !actionBox ||
+    !previewBox
+  )
+    throw new Error("Expected visible heading, filters, and first block parts")
+
+  if (testInfo.project.use.isMobile) {
+    expect(providerBox.y).toBeGreaterThan(filterBox.y + filterBox.height)
+    expect(providerBox.x).toBeCloseTo(filterBox.x, 0)
+  } else {
+    expect(providerBox.x).toBeGreaterThan(filterBox.x + filterBox.width)
+    expect(providerBox.y + providerBox.height / 2).toBeCloseTo(
+      filterBox.y + filterBox.height / 2,
+      0,
+    )
+  }
+
+  const filtersBottom = Math.max(
+    filterBox.y + filterBox.height,
+    providerBox.y + providerBox.height,
+  )
+
+  const gapAfterFilters = headingBox.y - filtersBottom
+  const gapAfterTitle = summaryBox.y - (headingBox.y + headingBox.height)
+  const gapAfterActions = previewBox.y - (actionBox.y + actionBox.height)
+
+  expect(gapAfterFilters).toBeGreaterThan(gapAfterTitle)
+  expect(gapAfterActions).toBeGreaterThanOrEqual(0)
+  expect(gapAfterActions).toBeLessThan(gapAfterFilters)
+  expect(headingBox.x).toBeCloseTo(introBox.x, 0)
+  expect(headingBox.x).toBeCloseTo(filterBox.x, 0)
+  expect(Math.abs(previewBox.x - headingBox.x)).toBeLessThanOrEqual(2)
+  await page.screenshot({
+    path: testInfo.outputPath("blocks-gallery.png"),
+    scale: "css",
+  })
+})
+
 test("background sidebar overlays do not move gallery focus", async ({
   page,
 }) => {

@@ -2,6 +2,7 @@ import { Container } from "@registry/components/ui/container"
 import { HStack } from "@registry/components/ui/hstack"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
+import { Wrap } from "@registry/components/ui/wrap"
 import { blockItems } from "@registry/items/blocks"
 import { Box } from "@registry/providers/base-ui/components/ui/box"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
@@ -43,9 +44,32 @@ export const Route = createFileRoute("/blocks/")({
 })
 
 const styles = stylex.create({
-  page: { paddingBlock: "3rem" },
+  page: { paddingBlock: `calc(${tokens["--spacing"]} * 8)` },
+  pageContent: { gap: `calc(${tokens["--spacing"]} * 7)` },
+  intro: { gap: `calc(${tokens["--spacing"]} * 2)` },
+  description: { maxInlineSize: "62ch" },
+  filters: { gap: `calc(${tokens["--spacing"]} * 6)` },
+  controls: {
+    alignItems: "center",
+    columnGap: `calc(${tokens["--spacing"]} * 6)`,
+    rowGap: `calc(${tokens["--spacing"]} * 3)`,
+    paddingBlockEnd: `calc(${tokens["--spacing"]} * 5)`,
+    borderBlockEnd: `1px solid ${tokens["--border"]}`,
+  },
+  provider: {
+    borderInlineStart: {
+      default: null,
+      "@media (min-width: 640px)": `1px solid ${tokens["--border"]}`,
+    },
+    paddingInlineStart: {
+      default: null,
+      "@media (min-width: 640px)": `calc(${tokens["--spacing"]} * 6)`,
+    },
+  },
+  providerLabel: { color: tokens["--muted-foreground"], fontSize: "0.875rem" },
   current: { fontWeight: 600, color: tokens["--foreground"] },
-  gallery: { gap: "3rem" },
+  gallery: { gap: `calc(${tokens["--spacing"]} * 12)` },
+  blockIntro: { gap: tokens["--spacing"] },
 })
 
 function BlocksPage() {
@@ -58,34 +82,13 @@ function BlocksPage() {
   return (
     <DocumentationLayout navigation={false}>
       <Container xstyle={styles.page}>
-        <Stack>
-          <Heading render={<h1>Blocks</h1>} />
-          <Text>{description}</Text>
-          <Box render={<nav aria-label="Block provider" />}>
-            <HStack>
-              {(
-                [
-                  ["base-ui", "Base UI"],
-                  ["ark-ui", "Ark UI"],
-                ] as const
-              ).map(([id, label]) => (
-                <Link
-                  key={id}
-                  to="/blocks"
-                  search={{ type, provider: id === "ark-ui" ? id : undefined }}
-                  resetScroll={false}
-                  aria-current={provider === id ? "page" : undefined}
-                  {...stylex.props(
-                    docsStyles.link,
-                    provider === id && styles.current,
-                  )}
-                >
-                  {label}
-                </Link>
-              ))}
-            </HStack>
-          </Box>
+        <Stack xstyle={styles.pageContent}>
+          <Stack xstyle={styles.intro}>
+            <Heading render={<h1>Blocks</h1>} />
+            <Text xstyle={styles.description}>{description}</Text>
+          </Stack>
           <Tabs
+            xstyle={styles.filters}
             value={selected}
             onValueChange={(value) => {
               void navigate({
@@ -97,13 +100,48 @@ function BlocksPage() {
               })
             }}
           >
-            <TabsList aria-label="Block type">
-              {filters.map((filter) => (
-                <TabsTab key={filter} value={filter}>
-                  {filter.charAt(0).toUpperCase() + filter.slice(1)}
-                </TabsTab>
-              ))}
-            </TabsList>
+            <Wrap xstyle={styles.controls}>
+              <TabsList aria-label="Block type">
+                {filters.map((filter) => (
+                  <TabsTab key={filter} value={filter}>
+                    {filter.charAt(0).toUpperCase() + filter.slice(1)}
+                  </TabsTab>
+                ))}
+              </TabsList>
+              <Box
+                render={<nav aria-label="Block provider" />}
+                xstyle={styles.provider}
+              >
+                <HStack>
+                  <Box render={<span />} xstyle={styles.providerLabel}>
+                    Provider
+                  </Box>
+                  {(
+                    [
+                      ["base-ui", "Base UI"],
+                      ["ark-ui", "Ark UI"],
+                    ] as const
+                  ).map(([id, label]) => (
+                    <Link
+                      key={id}
+                      to="/blocks"
+                      search={{
+                        type,
+                        provider: id === "ark-ui" ? id : undefined,
+                      }}
+                      resetScroll={false}
+                      aria-current={provider === id ? "page" : undefined}
+                      {...stylex.props(
+                        docsStyles.link,
+                        provider === id && styles.current,
+                      )}
+                    >
+                      {label}
+                    </Link>
+                  ))}
+                </HStack>
+              </Box>
+            </Wrap>
             {filters.map((filter) => (
               <TabsPanel key={filter} value={filter}>
                 {selected === filter && (
@@ -124,8 +162,10 @@ function BlocksPage() {
                             }
                           >
                             <Stack>
-                              <Heading id={`block-${name}`}>{name}</Heading>
-                              <Text>{summary}</Text>
+                              <Stack xstyle={styles.blockIntro}>
+                                <Heading id={`block-${name}`}>{name}</Heading>
+                                <Text>{summary}</Text>
+                              </Stack>
                               <BlockGalleryCode
                                 name={name}
                                 provider={provider}

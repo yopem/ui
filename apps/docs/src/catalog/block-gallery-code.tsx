@@ -113,6 +113,7 @@ function SourceFiles({ url }: { url: string }) {
 }
 
 const styles = stylex.create({
+  previewGroup: { gap: `calc(${tokens["--spacing"]} * 2)` },
   panel: {
     gap: "0.75rem",
     padding: "0.75rem",
@@ -148,7 +149,7 @@ const styles = stylex.create({
     overflowX: "auto",
     gap: { default: "0.125rem", "@media (min-width: 54rem)": "0.5rem" },
     alignItems: "center",
-    paddingBlock: "0.5rem",
+    paddingBlockStart: `calc(${tokens["--spacing"]} * 2)`,
     borderBlockStart: `1px solid ${tokens["--border"]}`,
   },
   icon: { inlineSize: "1rem", blockSize: "1rem" },
@@ -177,7 +178,7 @@ export function BlockGalleryCode({
   const url = `/r/${ark ? "ark-ui/" : ""}${name}.json`
 
   return (
-    <Stack>
+    <Stack xstyle={styles.previewGroup}>
       <Wrap aria-label="Block actions" xstyle={styles.toolbar}>
         <Button
           size="sm"
