@@ -30,7 +30,7 @@ const styles = stylex.create({
     insetInlineStart: 0,
     inlineSize: `${width}px`,
     blockSize: `${100 / scale}%`,
-    transform: `scale(${scale})`,
+    transform: { default: `scale(${scale})`, ":fullscreen": "none" },
     transformOrigin: "top left",
   }),
 })

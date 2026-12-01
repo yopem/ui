@@ -1,6 +1,8 @@
+import { Container } from "@registry/components/ui/container"
 import { blockItems } from "@registry/items/blocks"
 import { Box } from "@registry/providers/base-ui/components/ui/box"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
+import { tokens } from "@registry/styles/tokens.stylex"
 import { useTheme } from "@registry/theme/theme-provider"
 import * as stylex from "@stylexjs/stylex"
 import {
@@ -52,6 +54,12 @@ const styles = stylex.create({
     display: "grid",
     minBlockSize: "100dvh",
   },
+  sectionPage: {
+    display: "grid",
+    alignContent: "safe center",
+    minBlockSize: "100dvh",
+    paddingBlock: `calc(${tokens["--spacing"]} * 4)`,
+  },
   visuallyHidden: {
     blockSize: 1,
     clipPath: "inset(50%)",
@@ -61,6 +69,22 @@ const styles = stylex.create({
     whiteSpace: "nowrap",
   },
 })
+
+function getPreviewLayout(name: string) {
+  const [family] = name.split("-", 1)
+
+  switch (family) {
+    case "login":
+    case "signup":
+      return "auth"
+    case "sidebar":
+    case "header":
+    case "footer":
+      return family
+    default:
+      return "section"
+  }
+}
 
 function BlockPreview() {
   const { name } = Route.useLoaderData()
@@ -96,7 +120,7 @@ function BlockPreview() {
 
   if (!Preview) throw notFound()
 
-  const footer = name.startsWith("footer-")
+  const layout = getPreviewLayout(name)
 
   const preview = (
     <Suspense fallback={null}>
@@ -108,17 +132,24 @@ function BlockPreview() {
     <>
       <Box
         render={<main aria-label={`${name} preview`} />}
-        xstyle={/^(login|signup)-/.test(name) && styles.authPage}
+        xstyle={[
+          layout === "auth" && styles.authPage,
+          layout === "section" && styles.sectionPage,
+        ]}
       >
-        {!/^(login|signup|sidebar)-/.test(name) && (
+        {layout !== "auth" && layout !== "sidebar" && (
           <Heading
             render={<h1>{name} preview</h1>}
             xstyle={styles.visuallyHidden}
           />
         )}
-        {!footer && preview}
+        {layout === "section" ? (
+          <Container>{preview}</Container>
+        ) : (
+          layout !== "footer" && preview
+        )}
       </Box>
-      {footer && preview}
+      {layout === "footer" && preview}
     </>
   )
 }
