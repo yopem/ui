@@ -472,13 +472,13 @@ test("blocks gallery filters page layouts and preserves the selected provider", 
     .click()
   await expect(page).toHaveURL(
     (url) =>
-      url.searchParams.get("type") === "blog-post" &&
+      url.searchParams.get("type") === "integration" &&
       url.searchParams.get("provider") === "ark-ui",
   )
-  await page.getByRole("link", { name: "Open blog-post-01 preview" }).click()
-  await expect(page).toHaveURL("/blocks/blog-post-01?provider=ark-ui")
+  await page.getByRole("link", { name: "Open integration-01 preview" }).click()
+  await expect(page).toHaveURL("/blocks/integration-01?provider=ark-ui")
   await expect(
-    page.getByRole("main", { name: "blog-post-01 preview" }),
+    page.getByRole("main", { name: "integration-01 preview" }),
   ).toBeVisible()
 })
 
