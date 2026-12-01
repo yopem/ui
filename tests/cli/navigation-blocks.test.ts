@@ -14,10 +14,6 @@ const directory = mkdtempSync(join(tmpdir(), "yopem-navigation-blocks-"))
 
 const logs: string[] = []
 
-const numbers = Array.from({ length: 10 }, (_, index) =>
-  String(index + 1).padStart(2, "0"),
-)
-
 const registryUrl = process.env.YOPEM_TEST_REGISTRY
 
 const server = registryUrl
@@ -60,11 +56,20 @@ for (const [provider, excluded] of [
   ["base-ui", "@ark-ui/react"],
   ["ark-ui", "@base-ui/react"],
 ] as const) {
-  for (const [name, component] of [
-    ["header", "Header"],
-    ["footer", "Footer"],
+  for (const [name, component, count] of [
+    ["header", "Header", 10],
+    ["footer", "Footer", 10],
+    ["pricing", "Pricing", 5],
+    ["profile", "Profile", 5],
+    ["onboarding", "Onboarding", 5],
+    ["feed", "Feed", 5],
+    ["blog-post", "BlogPost", 5],
   ] as const) {
-    test(`packed CLI installs and builds all ten ${provider} ${name} blocks`, async () => {
+    test(`packed CLI installs and builds all ${count} ${provider} ${name} blocks`, async () => {
+      const numbers = Array.from({ length: count }, (_, index) =>
+        String(index + 1).padStart(2, "0"),
+      )
+
       if (!registry) throw new Error("Missing test registry")
       const registryArgs = ["--registry", registry]
       const project = join(directory, `${provider}-${name}`)
