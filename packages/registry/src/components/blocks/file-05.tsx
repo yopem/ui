@@ -40,6 +40,7 @@ export function File05() {
       </Stack>
       <Grid xstyle={fileStyles.split}>
         <FileUpload
+          data-block-hover="file"
           label="Manifest files"
           maxFiles={10}
           multiple
@@ -59,6 +60,7 @@ export function File05() {
             />
           </Stack>
           <Clipboard
+            data-block-hover="control"
             aria-label="Copy manifest"
             disabled={files.length === 0}
             value={manifest}

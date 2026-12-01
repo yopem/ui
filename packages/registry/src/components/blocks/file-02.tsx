@@ -36,6 +36,7 @@ export function File02() {
       </Stack>
       <Grid xstyle={[fileStyles.split, styles.columns]}>
         <FileUpload
+          data-block-hover="file"
           label="Batch files"
           maxFiles={8}
           maxSize={10 * 1024 * 1024}

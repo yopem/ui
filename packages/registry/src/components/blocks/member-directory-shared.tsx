@@ -226,7 +226,11 @@ export function DirectoryLink({
   children: ReactNode
 }) {
   return (
-    <a {...stylex.props(styles.action, styles.link)} href={href}>
+    <a
+      data-block-hover="link"
+      {...stylex.props(styles.action, styles.link)}
+      href={href}
+    >
       {children}
     </a>
   )
@@ -241,7 +245,12 @@ export function DirectoryDisclosure({
 }) {
   return (
     <details>
-      <summary {...stylex.props(styles.action, styles.summary)}>{name}</summary>
+      <summary
+        data-block-hover="control"
+        {...stylex.props(styles.action, styles.summary)}
+      >
+        {name}
+      </summary>
       <Stack xstyle={[directoryStyles.tight, styles.detailsBody]}>
         {children}
       </Stack>

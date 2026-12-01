@@ -35,6 +35,7 @@ export function File03() {
       </Stack>
       <Grid xstyle={fileStyles.split}>
         <FileUpload
+          data-block-hover="file"
           accept=".png,.jpg,.jpeg,.webp"
           label="Source image"
           onValueChange={setSource}
@@ -42,6 +43,7 @@ export function File03() {
           Choose the image you plan to edit.
         </FileUpload>
         <FileUpload
+          data-block-hover="file"
           accept=".png,.jpg,.jpeg,.webp"
           label="Reference image"
           onValueChange={setReference}

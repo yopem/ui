@@ -68,6 +68,7 @@ function SetupCheckbox({
 
   return (
     <Checkbox
+      data-block-hover="control"
       aria-labelledby={labelId}
       checked={checked}
       onCheckedChange={changeCheck}

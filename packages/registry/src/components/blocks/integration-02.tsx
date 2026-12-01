@@ -77,6 +77,7 @@ function PreferenceRow({
         </Text>
       </Stack>
       <Switch
+        data-block-hover="control"
         aria-labelledby={labelId}
         checked={checked}
         onCheckedChange={changePreference}

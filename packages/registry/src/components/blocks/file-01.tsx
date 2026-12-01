@@ -34,6 +34,7 @@ export function File01({
         </Text>
       </Stack>
       <FileUpload
+        data-block-hover="file"
         accept=".pdf"
         label="Review PDF"
         maxSize={5 * 1024 * 1024}

@@ -46,6 +46,7 @@ export function File04() {
         </Text>
       </Stack>
       <FileUpload
+        data-block-hover="file"
         label="Inventory files"
         maxFiles={12}
         multiple

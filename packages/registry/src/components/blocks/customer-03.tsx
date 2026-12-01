@@ -76,6 +76,7 @@ export function Customer03({
         <Flex xstyle={directoryStyles.wrap}>
           {filters.map((option) => (
             <Button
+              data-block-hover="control"
               key={option}
               type="button"
               size="sm"

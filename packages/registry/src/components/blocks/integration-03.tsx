@@ -83,6 +83,7 @@ export function Integration03() {
             {draft}
           </Pre>
           <Clipboard
+            data-block-hover="control"
             aria-label="Copy route draft"
             value={draft}
             xstyle={integrationStyles.end}

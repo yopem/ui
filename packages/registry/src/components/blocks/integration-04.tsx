@@ -103,7 +103,10 @@ export function Integration04({
       <Stack xstyle={integrationStyles.tight}>
         {visible.map((run) => (
           <details key={run.id} {...stylex.props(integrationStyles.panel)}>
-            <summary {...stylex.props(styles.summary)}>
+            <summary
+              data-block-hover="control"
+              {...stylex.props(styles.summary)}
+            >
               <Strong>{run.operation}</Strong> — {run.outcome}
             </summary>
             <Text xstyle={[integrationStyles.muted, styles.details]}>
