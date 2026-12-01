@@ -2,20 +2,27 @@ import { registryItemSchema } from "@registry/schema"
 import { expect, test } from "bun:test"
 import { resolve } from "node:path"
 
-for (const provider of ["", "ark-ui/"]) {
-  test(`published ${provider || "base-ui"} blocks provide installable source`, async () => {
-    for (const [group, count] of [
-      ["login", 5],
-      ["signup", 5],
-      ["sidebar", 16],
-    ] as const) {
+for (const provider of ["base-ui", "ark-ui"]) {
+  const prefix = provider === "ark-ui" ? "ark-ui/" : ""
+
+  for (const [group, count] of [
+    ["login", 5],
+    ["signup", 5],
+    ["sidebar", 16],
+    ["pricing", 5],
+    ["profile", 5],
+    ["onboarding", 5],
+    ["feed", 5],
+    ["blog-post", 5],
+  ] as const) {
+    test(`published ${provider} ${group} blocks provide installable source`, async () => {
       for (let number = 1; number <= count; number++) {
         const name = `${group}-${String(number).padStart(2, "0")}`
 
         const file = Bun.file(
           resolve(
             import.meta.dirname,
-            `../../apps/docs/public/r/${provider}${name}.json`,
+            `../../apps/docs/public/r/${prefix}${name}.json`,
           ),
         )
 
@@ -26,17 +33,28 @@ for (const provider of ["", "ark-ui/"]) {
             ({ target }) => target === `@/components/blocks/${name}.tsx`,
           ),
         ).toBe(true)
-        const hasSocialButtons = group !== "sidebar" && name !== "signup-03"
+
+        const hasSocialButtons =
+          (group === "login" || group === "signup") && name !== "signup-03"
+
         expect(
           item.files.some(
             ({ target }) => target === "@/components/icons/social.tsx",
           ),
         ).toBe(hasSocialButtons)
-        expect(item.registryDependencies.length).toBeGreaterThan(0)
+        expect(item.registryDependencies).toContain("base")
+
+        if (group === "feed" || group === "blog-post") {
+          expect(item.files).toContainEqual(
+            expect.objectContaining({
+              target: `@/components/blocks/${group}-shared.tsx`,
+            }),
+          )
+        }
 
         for (const source of item.files)
           expect(source.content).not.toContain("@registry/")
       }
-    }
-  })
+    })
+  }
 }
