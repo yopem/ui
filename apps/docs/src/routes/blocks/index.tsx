@@ -105,10 +105,13 @@ const styles = stylex.create({
     borderBlockEnd: `1px solid ${tokens["--border"]}`,
   },
   categoryList: {
-    flexWrap: "wrap",
+    flexWrap: "nowrap",
+    overflowX: "auto",
+    minInlineSize: 0,
     justifyContent: "flex-start",
     maxInlineSize: "100%",
   },
+  categoryTab: { flexGrow: 0 },
   provider: {
     borderInlineStart: {
       default: null,
@@ -161,7 +164,11 @@ function BlocksPage() {
             <Wrap xstyle={styles.controls}>
               <TabsList aria-label="Block type" xstyle={styles.categoryList}>
                 {filters.map((filter) => (
-                  <TabsTab key={filter} value={filter}>
+                  <TabsTab
+                    key={filter}
+                    value={filter}
+                    xstyle={styles.categoryTab}
+                  >
                     {filter === "blog-post"
                       ? "Blog Post"
                       : filter.charAt(0).toUpperCase() + filter.slice(1)}

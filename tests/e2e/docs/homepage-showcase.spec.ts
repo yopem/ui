@@ -550,6 +550,22 @@ test("gallery keeps desktop sidebar compositions visible and offers a mobile pre
   await expect(embedded.getByRole("dialog")).toBeVisible()
 })
 
+test("block category filters stay on one keyboard-accessible row", async ({
+  page,
+}) => {
+  await openDocsPage(page, "/blocks?type=file")
+  const list = page.getByRole("tablist", { name: "Block type" })
+  const first = list.getByRole("tab", { name: "All", exact: true })
+  const last = list.getByRole("tab", { name: "Integration", exact: true })
+  const firstBox = await first.boundingBox()
+  const lastBox = await last.boundingBox()
+  expect(lastBox?.y).toBe(firstBox?.y)
+  await list.getByRole("tab", { name: "File", exact: true }).focus()
+  await page.keyboard.press("ArrowRight")
+  await expect(last).toBeFocused()
+  await expect(last).toBeInViewport({ ratio: 1 })
+})
+
 test("blocks gallery separates filters and groups preview actions", async ({
   page,
 }, testInfo) => {
