@@ -473,7 +473,11 @@ export function extractDocs(ark = false) {
   return sourceItems.map((item) => ({
     name: item.name,
     parts: item.files
-      .filter((file) => /\.tsx?$/.test(file.path))
+      .filter(
+        (file) =>
+          /\.tsx?$/.test(file.path) &&
+          file.path !== "components/blocks/header-navigation.tsx",
+      )
       .flatMap((file) => {
         const source = program.getSourceFile(
           resolve(root, getSourcePath(file, provider)),
@@ -585,7 +589,9 @@ if (import.meta.main) {
       "codeblock",
       "file-upload",
       "input-group",
-      ...blockItems.map(({ name }) => name),
+      ...blockItems
+        .filter(({ name }) => !name.startsWith("header-"))
+        .map(({ name }) => name),
     ].map(async (name) => {
       const file = `${name}.tsx`
 

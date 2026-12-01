@@ -120,8 +120,14 @@ export function createComponentDocs(
   return catalog.map((item) => {
     const extracted = data.items.find((entry) => entry.name === item.name)
 
-    const notes =
-      ark || item.categories.includes("blocks")
+    const notes = item.categories.includes("blocks")
+      ? [
+          item.description,
+          ...(item.name.startsWith("header-") && item.docs?.usage
+            ? [item.docs.usage]
+            : []),
+        ]
+      : ark
         ? [item.description]
         : usageNotes.get(item.name)
 

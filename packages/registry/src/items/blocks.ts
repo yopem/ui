@@ -265,41 +265,77 @@ const definitions = [
   },
 ]
 
-export const blockItems: SourceItem[] = definitions.map(
-  ({ name, title, description, parts }) => ({
+const headerDefinitions = [
+  ["A minimal site header with primary links and one action."],
+  ["An editorial header with a centered masthead and a subscription link."],
+  ["A product header with a service status indicator.", "text"],
+  ["A feature index header with links to product sections.", "text"],
+  ["A shop header with category links and a bag action."],
+  ["A documentation header with links to guides and reference pages.", "text"],
+  ["A floating capsule header with compact navigation."],
+  ["A civic services header with links to public resources."],
+  ["An event header with program links and a registration action.", "text"],
+  ["A workspace header with links to team resources.", "text"],
+] as const
+
+export const blockItems: SourceItem[] = [
+  ...definitions,
+  ...headerDefinitions.map(([description, ...parts], index) => {
+    const number = String(index + 1).padStart(2, "0")
+
+    return {
+      name: `header-${number}`,
+      title: `Header${number}`,
+      description,
+      parts: ["flex", "grid", ...parts],
+    }
+  }),
+].map(({ name, title, description, parts }) => {
+  const header = name.startsWith("header-")
+
+  const sharedPath = header
+    ? "components/blocks/header-navigation.tsx"
+    : name.startsWith("sidebar-")
+      ? "components/blocks/sidebar-workspace.tsx"
+      : name === "signup-03"
+        ? null
+        : "components/icons/social.tsx"
+
+  const usage = `Import ${title} from the ${name} module.`
+
+  return {
     name,
     title,
     description,
     categories: ["blocks"],
-    dependencies: [],
+    dependencies: header ? ["lucide-react@^1.33.0"] : [],
     devDependencies: [],
-    peerDependencies: ["react@>=18 <20", "react-dom@>=18 <20"],
+    peerDependencies: header
+      ? ["react@>=19 <20", "react-dom@>=19 <20"]
+      : ["react@>=18 <20", "react-dom@>=18 <20"],
     registryDependencies: ["base", ...parts],
     type: "registry:ui",
-    docs: { api: [title], usage: `Import ${title} from the ${name} module.` },
+    docs: {
+      api: [title],
+      usage: header
+        ? `${usage} The default links are examples. Set brand, homeHref, links, and action for your site. Set current on the active link. Set action to null to remove the action.`
+        : usage,
+    },
     files: [
       {
         path: `components/blocks/${name}.tsx`,
         target: `@/components/blocks/${name}.tsx`,
         type: "registry:ui",
       },
-      ...(name.startsWith("sidebar-")
+      ...(sharedPath
         ? [
             {
-              path: "components/blocks/sidebar-workspace.tsx",
-              target: "@/components/blocks/sidebar-workspace.tsx",
+              path: sharedPath,
+              target: `@/${sharedPath}`,
               type: "registry:ui" as const,
             },
           ]
-        : name === "signup-03"
-          ? []
-          : [
-              {
-                path: "components/icons/social.tsx",
-                target: "@/components/icons/social.tsx",
-                type: "registry:ui" as const,
-              },
-            ]),
+        : []),
     ],
-  }),
-)
+  }
+})
