@@ -5,6 +5,7 @@ import type { FormEvent } from "react"
 import { Grid } from "@registry/components/ui/grid"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { Button } from "@registry/providers/base-ui/components/ui/button"
 import { Card, CardPanel } from "@registry/providers/base-ui/components/ui/card"
 import {
@@ -34,10 +35,12 @@ export function Account02() {
   const id = useId()
   const [saved, setSaved] = useState(false)
 
-  function saveSettings(event: FormEvent<HTMLFormElement>) {
+  const saveSettings = useEventCallback((event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setSaved(true)
-  }
+  })
+
+  const clearSaved = useEventCallback(() => setSaved(false))
 
   return (
     <Grid xstyle={styles.layout}>
@@ -49,11 +52,7 @@ export function Account02() {
       </Stack>
       <Card>
         <CardPanel>
-          <Form
-            method="dialog"
-            onSubmit={saveSettings}
-            onChange={() => setSaved(false)}
-          >
+          <Form method="dialog" onSubmit={saveSettings} onChange={clearSaved}>
             <Stack>
               <Field>
                 <FieldLabel htmlFor={`${id}-email`}>Contact email</FieldLabel>
