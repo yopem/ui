@@ -1,9 +1,12 @@
 "use client"
 
+import type { MouseEvent } from "react"
+
 import { Grid } from "@registry/components/ui/grid"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import { Wrap } from "@registry/components/ui/wrap"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { Button } from "@registry/providers/base-ui/components/ui/button"
 import { Card, CardPanel } from "@registry/providers/base-ui/components/ui/card"
 import { Fieldset } from "@registry/providers/base-ui/components/ui/fieldset"
@@ -32,6 +35,14 @@ const capacity = [
 export function Dashboard05() {
   const [week, setWeek] = useState<(typeof weeks)[number]>(weeks[0])
 
+  const selectWeek = useEventCallback(
+    (event: MouseEvent<HTMLButtonElement>) => {
+      const option = weeks.find((item) => item === event.currentTarget.value)
+
+      if (option !== undefined) setWeek(option)
+    },
+  )
+
   return (
     <Stack xstyle={styles.layout}>
       <Heading>Team capacity</Heading>
@@ -45,7 +56,8 @@ export function Dashboard05() {
               type="button"
               variant={week === option ? "default" : "outline"}
               aria-pressed={week === option}
-              onClick={() => setWeek(option)}
+              value={option}
+              onClick={selectWeek}
             >
               {option}
             </Button>
