@@ -5,6 +5,7 @@ import type { FormEvent } from "react"
 import { Grid } from "@registry/components/ui/grid"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { Button } from "@registry/providers/base-ui/components/ui/button"
 import { Card, CardPanel } from "@registry/providers/base-ui/components/ui/card"
 import {
@@ -32,10 +33,12 @@ export function Account01() {
   const id = useId()
   const [saved, setSaved] = useState(false)
 
-  function saveSettings(event: FormEvent<HTMLFormElement>) {
+  const saveSettings = useEventCallback((event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setSaved(true)
-  }
+  })
+
+  const clearSaved = useEventCallback(() => setSaved(false))
 
   return (
     <Card xstyle={styles.card}>
@@ -45,11 +48,7 @@ export function Account01() {
           <Text xstyle={styles.muted}>
             Change the name and role in an example profile.
           </Text>
-          <Form
-            method="dialog"
-            onSubmit={saveSettings}
-            onChange={() => setSaved(false)}
-          >
+          <Form method="dialog" onSubmit={saveSettings} onChange={clearSaved}>
             <Stack>
               <Grid xstyle={styles.fields}>
                 <Field>
