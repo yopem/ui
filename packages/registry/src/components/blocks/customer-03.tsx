@@ -19,9 +19,9 @@ import type { CustomerDirectoryProps, CustomerEntry } from "./customer-shared"
 import { CustomerHealth, customerEntries } from "./customer-shared"
 import {
   DirectoryFrame,
-  DirectoryList,
   DirectoryStatus,
   directoryStyles,
+  renderDirectoryList,
 } from "./member-directory-shared"
 
 const filters = [
@@ -94,11 +94,11 @@ export function Customer03({
           ? "No accounts in this view."
           : `${accounts.length} ${accounts.length === 1 ? "account" : "accounts"}.`}
       </DirectoryStatus>
-      <DirectoryList
-        entries={accounts}
-        xstyle={directoryStyles.grid}
-        renderEntry={renderCustomer}
-      />
+      {renderDirectoryList({
+        entries: accounts,
+        xstyle: directoryStyles.grid,
+        renderEntry: renderCustomer,
+      })}
     </DirectoryFrame>
   )
 }
