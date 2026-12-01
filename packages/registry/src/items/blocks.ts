@@ -278,6 +278,24 @@ const headerDefinitions = [
   ["A workspace header with links to team resources.", "text"],
 ] as const
 
+const footerDefinitions = [
+  ["A compact footer with inline links.", "flex"],
+  ["A centered footer with a brand, description, and navigation.", "stack"],
+  ["A company summary beside a link directory.", "grid", "stack"],
+  ["A call to action above a row of utility links.", "flex", "stack"],
+  ["A link directory above a large wordmark.", "grid", "stack"],
+  ["A link directory beside a support panel.", "flex", "grid", "stack"],
+  ["A resource footer with a description for each link.", "grid", "stack"],
+  ["A community footer with outlined link cards.", "flex", "stack"],
+  [
+    "A documentation index with a separate group of utility links.",
+    "flex",
+    "grid",
+    "stack",
+  ],
+  ["A navigation footer above a separate row of legal links.", "flex", "stack"],
+] as const
+
 export const blockItems: SourceItem[] = [
   ...definitions,
   ...headerDefinitions.map(([description, ...parts], index) => {
@@ -290,20 +308,31 @@ export const blockItems: SourceItem[] = [
       parts: ["flex", "grid", ...parts],
     }
   }),
+  ...footerDefinitions.map(([description, ...parts], index) => {
+    const number = String(index + 1).padStart(2, "0")
+
+    return {
+      name: `footer-${number}`,
+      title: `Footer${number}`,
+      description,
+      parts: ["container", "text", ...parts],
+    }
+  }),
 ].map(({ name, title, description, parts }) => {
   const header = name.startsWith("header-")
+  const footer = name.startsWith("footer-")
 
   const sharedPath = header
     ? "components/blocks/header-navigation.tsx"
-    : name.startsWith("sidebar-")
-      ? "components/blocks/sidebar-workspace.tsx"
-      : name === "signup-03"
-        ? null
-        : "components/icons/social.tsx"
+    : footer
+      ? "components/blocks/footer-shared.tsx"
+      : name.startsWith("sidebar-")
+        ? "components/blocks/sidebar-workspace.tsx"
+        : name === "signup-03"
+          ? null
+          : "components/icons/social.tsx"
 
-  const usage = `Import ${title} from the ${name} module.`
-
-  return {
+  const item: SourceItem = {
     name,
     title,
     description,
@@ -315,12 +344,6 @@ export const blockItems: SourceItem[] = [
       : ["react@>=18 <20", "react-dom@>=18 <20"],
     registryDependencies: ["base", ...parts],
     type: "registry:ui",
-    docs: {
-      api: [title],
-      usage: header
-        ? `${usage} The default links are examples. Set brand, homeHref, links, and action for your site. Set current on the active link. Set action to null to remove the action.`
-        : usage,
-    },
     files: [
       {
         path: `components/blocks/${name}.tsx`,
@@ -338,4 +361,17 @@ export const blockItems: SourceItem[] = [
         : []),
     ],
   }
+
+  if (!footer) {
+    const usage = `Import ${title} from the ${name} module.`
+
+    item.docs = {
+      api: [title],
+      usage: header
+        ? `${usage} The default links are examples. Set brand, homeHref, links, and action for your site. Set current on the active link. Set action to null to remove the action.`
+        : usage,
+    }
+  }
+
+  return item
 })
