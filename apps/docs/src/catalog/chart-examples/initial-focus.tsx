@@ -10,6 +10,7 @@ import {
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import { Wrap } from "@registry/components/ui/wrap"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { tokens } from "@registry/styles/tokens.stylex"
 import { barY, defineChart } from "@tanstack/charts"
 import { scaleBand } from "@tanstack/charts/scales/band"
@@ -31,6 +32,18 @@ function renderTooltip(context: ChartTooltipBodyRenderContext<Point>) {
   )
 }
 
+const configs = {
+  First: {
+    "First series": { label: "First series", color: tokens["--chart-1"] },
+  },
+  Second: {
+    "Second series": { label: "Second series", color: tokens["--chart-1"] },
+  },
+  Deferred: {
+    "Deferred series": { label: "Deferred series", color: tokens["--chart-1"] },
+  },
+}
+
 function InitialFocusSlot({
   name,
   deferred = false,
@@ -44,6 +57,9 @@ function InitialFocusSlot({
   const [shown, setShown] = useState(false)
   const [loaded, setLoaded] = useState(!deferred)
   const [version, setVersion] = useState(0)
+  const showChart = useEventCallback(() => setShown(true))
+  const loadPoints = useEventCallback(() => setLoaded(true))
+  const updateData = useEventCallback(() => setVersion((value) => value + 1))
   const lowerName = name.toLowerCase()
   const series = `${name} series`
 
@@ -72,25 +88,15 @@ function InitialFocusSlot({
         <CardPanel>
           <Stack>
             <Wrap>
-              <Button onClick={() => setShown(true)}>
-                Show {lowerName} chart
-              </Button>
+              <Button onClick={showChart}>Show {lowerName} chart</Button>
               {deferred ? (
-                <Button onClick={() => setLoaded(true)}>
-                  Load remaining points
-                </Button>
+                <Button onClick={loadPoints}>Load remaining points</Button>
               ) : null}
-              <Button onClick={() => setVersion((value) => value + 1)}>
-                Update {lowerName} data
-              </Button>
+              <Button onClick={updateData}>Update {lowerName} data</Button>
             </Wrap>
             {shown ? (
               <StrictMode>
-                <ChartContainer
-                  config={{
-                    [series]: { label: series, color: tokens["--chart-1"] },
-                  }}
-                >
+                <ChartContainer config={configs[name]}>
                   <Chart
                     ariaLabel={`${name} initial focus chart`}
                     definition={definition}

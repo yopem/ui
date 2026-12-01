@@ -1,5 +1,6 @@
 "use client"
 
+import type { ChartPoint } from "@tanstack/charts"
 import type { ChartTooltipBodyRenderContext } from "@tanstack/charts/react/tooltip"
 import type { ReactNode } from "react"
 
@@ -12,6 +13,7 @@ import {
 import { Grid } from "@registry/components/ui/grid"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { defineChart } from "@tanstack/charts"
@@ -91,6 +93,8 @@ const config = {
 
 const sourceColor = { domain: sources.map((row) => row.name), range: colors }
 
+const sourceItems = sources.map(({ name }) => ({ label: name, value: name }))
+
 const sourceLegend = sources.map(({ name }) => ({ name }))
 
 const profile = [
@@ -109,6 +113,8 @@ const radarIconConfig = {
   Retention: { label: "Retention", icon: RepeatIcon },
   Support: { label: "Support", icon: HeadphonesIcon },
 }
+
+const radarProfileLegend = [{ name: "Current" }, { name: "Previous" }]
 
 const radarLegend = profile.map(({ category }) => ({ name: category }))
 
@@ -190,13 +196,11 @@ function ExampleCard({
   )
 }
 
-function PieExample({ variant }: { variant: PieVariant }) {
-  const { Select } = useChartPreviewParts()
-
-  const [selected, setSelected] = useState(
-    variant === "Interactive" ? "Search" : "",
-  )
-
+function createPieDefinition(
+  variant: PieVariant,
+  selected: string,
+  centerLabel: string,
+) {
   const donut =
     variant !== "Pie" &&
     variant !== "Labels" &&
@@ -210,9 +214,8 @@ function PieExample({ variant }: { variant: PieVariant }) {
 
   const center = variant === "Center text" || variant === "Interactive"
   const labels = variant === "Labels" || variant === "Custom labels"
-  const selectedSource = sources.find((row) => row.name === selected)
 
-  const definition = defineChart({
+  return defineChart({
     marks: [
       polar({
         radiusRatio: 0.75,
@@ -281,9 +284,7 @@ function PieExample({ variant }: { variant: PieVariant }) {
                   radialText(
                     [
                       {
-                        label: selectedSource
-                          ? `${selectedSource.value}%`
-                          : "100%",
+                        label: centerLabel,
                       },
                     ],
                     {
@@ -309,32 +310,51 @@ function PieExample({ variant }: { variant: PieVariant }) {
     color: sourceColor,
     tooltip: { use: tooltip, items: [{ field: "value", label: "name" }] },
   })
+}
+
+const pieDescriptions: Record<PieVariant, string> = {
+  Pie: "Show each source as a share of the total.",
+  Donut: "Leave space in the center of the chart.",
+  "Center text": "Place the total inside the ring.",
+  Active: "Select a slice with the pointer or keyboard.",
+  Labels: "Show percentages on the slices.",
+  "Custom labels": "Show the source and value on each slice.",
+  Legend: "Identify each source in a legend.",
+  "No separator": "Join the slices without gaps.",
+  Stacked: "Compare the same shares in concentric rings.",
+  Interactive: "Choose a source to highlight its slice.",
+}
+
+function PieExample({ variant }: { variant: PieVariant }) {
+  const { Select } = useChartPreviewParts()
+
+  const [selected, setSelected] = useState(
+    variant === "Interactive" ? "Search" : "",
+  )
+
+  const selectedSource = sources.find((row) => row.name === selected)
+
+  const definition = createPieDefinition(
+    variant,
+    selected,
+    selectedSource ? `${selectedSource.value}%` : "100%",
+  )
+
+  const changeSource = useEventCallback((value: string | null) => {
+    if (value !== null) setSelected(value)
+  })
+
+  const selectSlice = useEventCallback(
+    (point: ChartPoint<{ name: string } | { label: string }> | null) => {
+      if (point && "name" in point.datum) setSelected(point.datum.name)
+    },
+  )
 
   return (
     <ExampleCard
       family="Pie"
       name={variant}
-      description={
-        variant === "Pie"
-          ? "Show each source as a share of the total."
-          : variant === "Donut"
-            ? "Leave space in the center of the chart."
-            : variant === "Center text"
-              ? "Place the total inside the ring."
-              : variant === "Active"
-                ? "Select a slice with the pointer or keyboard."
-                : variant === "Labels"
-                  ? "Show percentages on the slices."
-                  : variant === "Custom labels"
-                    ? "Show the source and value on each slice."
-                    : variant === "Legend"
-                      ? "Identify each source in a legend."
-                      : variant === "No separator"
-                        ? "Join the slices without gaps."
-                        : variant === "Stacked"
-                          ? "Compare the same shares in concentric rings."
-                          : "Choose a source to highlight its slice."
-      }
+      description={pieDescriptions[variant]}
     >
       <ChartContainer config={config}>
         {variant === "Interactive" && (
@@ -342,11 +362,9 @@ function PieExample({ variant }: { variant: PieVariant }) {
             <Select
               id="chart-source"
               label="Source"
-              items={sources.map(({ name }) => ({ label: name, value: name }))}
+              items={sourceItems}
               value={selected}
-              onValueChange={(value) => {
-                if (value !== null) setSelected(value)
-              }}
+              onValueChange={changeSource}
             />
           </Stack>
         )}
@@ -355,14 +373,7 @@ function PieExample({ variant }: { variant: PieVariant }) {
           definition={definition}
           height={260}
           renderTooltipBody={renderNamedTooltip}
-          onSelect={
-            variant === "Active"
-              ? (point) => {
-                  if (point && "name" in point.datum)
-                    setSelected(point.datum.name)
-                }
-              : undefined
-          }
+          onSelect={variant === "Active" ? selectSlice : undefined}
         />
         {variant === "Active" && (
           <Text data-slot="chart-selection" aria-live="polite">
@@ -375,10 +386,10 @@ function PieExample({ variant }: { variant: PieVariant }) {
   )
 }
 
-function RadarExample({ variant }: { variant: RadarVariant }) {
+function createRadarDefinition(variant: RadarVariant) {
   const multiple = variant === "Multiple" || variant === "Legend"
 
-  const definition = defineChart({
+  return defineChart({
     marks: [
       polar({
         radiusRatio: 0.62,
@@ -512,26 +523,30 @@ function RadarExample({ variant }: { variant: RadarVariant }) {
         : [{ field: "score", label: "Score" }],
     },
   })
+}
 
-  const descriptions: Record<RadarVariant, string> = {
-    Default: "Compare scores across five measures.",
-    Dots: "Mark each observed score with a dot.",
-    Multiple: "Compare current and previous scores.",
-    Lines: "Use an outline without a filled area.",
-    Labels: "Show the score at each point.",
-    "Custom labels": "Add values to the measure labels.",
-    "Circle grid": "Use circular reference rings.",
-    "Filled grid": "Fill the reference grid.",
-    "No grid": "Show the profile without reference guides.",
-    Icons: "Identify the measures with icons in the legend.",
-    Legend: "Identify each profile in a legend.",
-  }
+const radarDescriptions: Record<RadarVariant, string> = {
+  Default: "Compare scores across five measures.",
+  Dots: "Mark each observed score with a dot.",
+  Multiple: "Compare current and previous scores.",
+  Lines: "Use an outline without a filled area.",
+  Labels: "Show the score at each point.",
+  "Custom labels": "Add values to the measure labels.",
+  "Circle grid": "Use circular reference rings.",
+  "Filled grid": "Fill the reference grid.",
+  "No grid": "Show the profile without reference guides.",
+  Icons: "Identify the measures with icons in the legend.",
+  Legend: "Identify each profile in a legend.",
+}
+
+function RadarExample({ variant }: { variant: RadarVariant }) {
+  const definition = createRadarDefinition(variant)
 
   return (
     <ExampleCard
       family="Radar"
       name={variant}
-      description={descriptions[variant]}
+      description={radarDescriptions[variant]}
     >
       <ChartContainer config={variant === "Icons" ? radarIconConfig : config}>
         <Chart
@@ -541,9 +556,7 @@ function RadarExample({ variant }: { variant: RadarVariant }) {
           renderTooltipBody={renderTooltip}
         />
         {variant === "Legend" && (
-          <ChartLegendContent
-            items={[{ name: "Current" }, { name: "Previous" }]}
-          />
+          <ChartLegendContent items={radarProfileLegend} />
         )}
         {variant === "Icons" && <ChartLegendContent items={radarLegend} />}
       </ChartContainer>

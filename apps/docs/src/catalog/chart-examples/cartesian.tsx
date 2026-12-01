@@ -1,5 +1,6 @@
 "use client"
 
+import type { ChartPoint } from "@tanstack/charts"
 import type { ChartTooltipBodyRenderContext } from "@tanstack/charts/react/tooltip"
 import type { ReactNode } from "react"
 
@@ -12,6 +13,7 @@ import {
 import { Grid } from "@registry/components/ui/grid"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import {
@@ -204,9 +206,9 @@ function SeriesControl({
 }) {
   const { Select } = useChartPreviewParts()
 
-  function change(next: string | null) {
+  const change = useEventCallback((next: string | null) => {
     if (next !== null) onChange(next)
-  }
+  })
 
   return (
     <Stack xstyle={styles.control}>
@@ -357,9 +359,11 @@ function AreaExample({ variant }: { variant: AreaVariant }) {
   )
 }
 
-function BarExample({ variant }: { variant: BarVariant }) {
-  const [series, setSeries] = useState("all")
-  const [selected, setSelected] = useState<string | null>(null)
+function createBarDefinition(
+  variant: BarVariant,
+  series: string,
+  selected: string | null,
+) {
   const multi = ["Grouped", "Stacked", "Mixed", "Interactive"].includes(variant)
 
   const data =
@@ -392,7 +396,7 @@ function BarExample({ variant }: { variant: BarVariant }) {
                 : tokens["--chart-2"],
         })
 
-  const definition = defineChart({
+  return defineChart({
     marks: [
       bars,
       ...(["Labels", "Custom labels"].includes(variant)
@@ -423,6 +427,19 @@ function BarExample({ variant }: { variant: BarVariant }) {
     color,
     tooltip: { use: tooltip, items: [{ field: "visits", label: "visits" }] },
   })
+}
+
+function BarExample({ variant }: { variant: BarVariant }) {
+  const [series, setSeries] = useState("all")
+  const [selected, setSelected] = useState<string | null>(null)
+
+  const definition = createBarDefinition(variant, series, selected)
+
+  const selectBar = useEventCallback(
+    (point: ChartPoint<(typeof rows)[number]> | null) => {
+      if (point) setSelected(point.datum.month)
+    },
+  )
 
   return (
     <ChartExample family="Bar" variant={variant}>
@@ -434,13 +451,7 @@ function BarExample({ variant }: { variant: BarVariant }) {
         definition={definition}
         height={240}
         renderTooltipBody={renderTooltip}
-        onSelect={
-          variant === "Active"
-            ? (point) => {
-                if (point) setSelected(point.datum.month)
-              }
-            : undefined
-        }
+        onSelect={variant === "Active" ? selectBar : undefined}
       />
       {(variant === "Grouped" || variant === "Stacked") && (
         <ChartLegendContent items={legend} hideIcon />

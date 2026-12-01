@@ -11,6 +11,7 @@ import {
 import { Grid } from "@registry/components/ui/grid"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { barY, defineChart, group } from "@tanstack/charts"
@@ -172,6 +173,18 @@ function TooltipContent({
   )
 }
 
+const tooltipRenderers = new Map(
+  variants.map(
+    ({ name }) =>
+      [
+        name,
+        (context: TooltipContext) => (
+          <TooltipContent context={context} variant={name} />
+        ),
+      ] as const,
+  ),
+)
+
 function TooltipExample({ variant }: { variant: (typeof variants)[number] }) {
   const {
     Section,
@@ -185,13 +198,9 @@ function TooltipExample({ variant }: { variant: (typeof variants)[number] }) {
 
   const [focusVersion, setFocusVersion] = useState(0)
 
-  function handleShowFocus() {
-    setFocusVersion((version) => version + 1)
-  }
-
-  function renderTooltip(context: TooltipContext) {
-    return <TooltipContent context={context} variant={variant.name} />
-  }
+  const showFocus = useEventCallback(() =>
+    setFocusVersion((version) => version + 1),
+  )
 
   return (
     <Section aria-label={`Tooltip ${variant.name}`}>
@@ -218,11 +227,11 @@ function TooltipExample({ variant }: { variant: (typeof variants)[number] }) {
                   ? 1
                   : undefined
               }
-              renderTooltipBody={renderTooltip}
+              renderTooltipBody={tooltipRenderers.get(variant.name)}
             />
           </ChartContainer>
           {variant.name === "Initial focus" ? (
-            <Button onClick={handleShowFocus}>Show initial focus</Button>
+            <Button onClick={showFocus}>Show initial focus</Button>
           ) : null}
         </CardPanel>
       </Card>

@@ -13,6 +13,7 @@ import { Empty, EmptyHeader, EmptyTitle } from "@registry/components/ui/empty"
 import { Grid } from "@registry/components/ui/grid"
 import { Stack } from "@registry/components/ui/stack"
 import { Wrap } from "@registry/components/ui/wrap"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { areaY, barY, defineChart, lineY, stack } from "@tanstack/charts"
@@ -149,6 +150,14 @@ const seriesLegend = [
   { name: "Mobile", payload: { series: "Mobile" } },
 ]
 
+const legendsBySeries = new Map<
+  string,
+  readonly (typeof seriesLegend)[number][]
+>([
+  ["all", seriesLegend],
+  ...seriesLegend.map((item) => [item.name, [item]] as const),
+])
+
 const sourceLegend = sources.map(({ name }) => ({ name }))
 
 const color = { domain: ["Desktop", "Mobile"], range: colors.slice(0, 2) }
@@ -157,7 +166,25 @@ const sourceColor = { domain: sources.map((row) => row.name), range: colors }
 
 const slices = pie(sources, { value: "value" })
 
+const emptyLegend: typeof seriesLegend = []
+
 const emptyRows: typeof traffic = []
+
+const rowsByRangeAndSeries = new Map(
+  rangeItems.flatMap(({ value: range }) =>
+    seriesItems.map(
+      ({ value: series }) =>
+        [
+          `${range}:${series}`,
+          traffic.filter(
+            (row, index) =>
+              (range === "all" || index >= 6) &&
+              (series === "all" || row.series === series),
+          ),
+        ] as const,
+    ),
+  ),
+)
 
 const emptyChart = defineChart({
   marks: [barY(emptyRows, { x: "month", y: "visits" })],
@@ -370,52 +397,7 @@ function exportData(rows: typeof traffic) {
   }
 }
 
-function ChartOverview() {
-  const {
-    Section,
-    Button,
-    Card,
-    CardHeader,
-    CardTitle,
-    CardDescription,
-    CardPanel,
-    Collapsible,
-    CollapsiblePanel,
-    CollapsibleTrigger,
-    Select,
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-  } = useChartPreviewParts()
-
-  const [range, setRange] = useState("all")
-  const [series, setSeries] = useState("all")
-
-  function handleRangeChange(value: string | null) {
-    if (value !== null) setRange(value)
-  }
-
-  function handleSeriesChange(value: string | null) {
-    if (value !== null) setSeries(value)
-  }
-
-  const rows = traffic.filter(
-    (row, index) =>
-      (range === "all" || index >= 6) &&
-      (series === "all" || row.series === series),
-  )
-
-  function handleExportData() {
-    exportData(rows)
-  }
-
-  const activeLegend = seriesLegend.filter(
-    (item) => series === "all" || item.name === series,
-  )
-
+function createOverviewCharts(rows: typeof traffic) {
   const area = defineChart({
     marks: [
       areaY(rows, {
@@ -506,6 +488,97 @@ function ChartOverview() {
     focus: "group-x",
     tooltip: { use: tooltip, items: [{ field: "visits", label: "visits" }] },
   })
+
+  return { area, bar, line }
+}
+
+function ChartDataAccess({ rows }: { rows: typeof traffic }) {
+  const {
+    Button,
+    Card,
+    CardHeader,
+    CardTitle,
+    CardDescription,
+    CardPanel,
+    Collapsible,
+    CollapsiblePanel,
+    CollapsibleTrigger,
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+  } = useChartPreviewParts()
+
+  const handleExportData = useEventCallback(() => exportData(rows))
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Data access</CardTitle>
+        <CardDescription>Read or export the filtered values.</CardDescription>
+      </CardHeader>
+      <CardPanel>
+        <Collapsible>
+          <Wrap>
+            <CollapsibleTrigger>View data table</CollapsibleTrigger>
+            <Button variant="outline" onClick={handleExportData}>
+              Export CSV
+            </Button>
+          </Wrap>
+          <CollapsiblePanel>
+            <Table aria-label="Chart data">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Month</TableHead>
+                  <TableHead>Device</TableHead>
+                  <TableHead>Visits</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map(({ month, series, visits }) => (
+                  <TableRow key={`${month}-${series}`}>
+                    <TableCell>{month}</TableCell>
+                    <TableCell>{series}</TableCell>
+                    <TableCell>{visits}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CollapsiblePanel>
+        </Collapsible>
+      </CardPanel>
+    </Card>
+  )
+}
+
+function ChartOverview() {
+  const {
+    Section,
+    Card,
+    CardHeader,
+    CardTitle,
+    CardDescription,
+    CardPanel,
+    Select,
+  } = useChartPreviewParts()
+
+  const [range, setRange] = useState("all")
+  const [series, setSeries] = useState("all")
+
+  const handleRangeChange = useEventCallback((value: string | null) => {
+    if (value !== null) setRange(value)
+  })
+
+  const handleSeriesChange = useEventCallback((value: string | null) => {
+    if (value !== null) setSeries(value)
+  })
+
+  const rows = rowsByRangeAndSeries.get(`${range}:${series}`) ?? emptyRows
+  const activeLegend = legendsBySeries.get(series) ?? emptyLegend
+
+  const { area, bar, line } = createOverviewCharts(rows)
 
   return (
     <ChartContainer config={config}>
@@ -637,44 +710,7 @@ function ChartOverview() {
             </CardPanel>
           </Card>
         </Grid>
-        <Card>
-          <CardHeader>
-            <CardTitle>Data access</CardTitle>
-            <CardDescription>
-              Read or export the filtered values.
-            </CardDescription>
-          </CardHeader>
-          <CardPanel>
-            <Collapsible>
-              <Wrap>
-                <CollapsibleTrigger>View data table</CollapsibleTrigger>
-                <Button variant="outline" onClick={handleExportData}>
-                  Export CSV
-                </Button>
-              </Wrap>
-              <CollapsiblePanel>
-                <Table aria-label="Chart data">
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Month</TableHead>
-                      <TableHead>Device</TableHead>
-                      <TableHead>Visits</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {rows.map(({ month, series, visits }) => (
-                      <TableRow key={`${month}-${series}`}>
-                        <TableCell>{month}</TableCell>
-                        <TableCell>{series}</TableCell>
-                        <TableCell>{visits}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </CollapsiblePanel>
-            </Collapsible>
-          </CardPanel>
-        </Card>
+        <ChartDataAccess rows={rows} />
         <Card>
           <CardHeader>
             <CardTitle>Empty data</CardTitle>

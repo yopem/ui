@@ -1,6 +1,9 @@
 "use client"
 
+import type { SelectValueChangeDetails } from "@ark-ui/react/select"
+
 import { createListCollection } from "@ark-ui/react/select"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { Box } from "@registry/providers/ark-ui/components/ui/box"
 import { Button } from "@registry/providers/ark-ui/components/ui/button"
 import {
@@ -32,6 +35,7 @@ import {
   TableHeader,
   TableRow,
 } from "@registry/providers/ark-ui/components/ui/table"
+import { useState } from "react"
 
 import type {
   ChartPreviewParts,
@@ -40,6 +44,18 @@ import type {
 
 import { ChartPreview } from "@/catalog/chart-examples/preview"
 import { ChartPreviewContext } from "@/catalog/chart-examples/preview-parts"
+
+function createSelectBinding(
+  id: string,
+  value: string | undefined,
+  defaultValue: string | undefined,
+) {
+  return {
+    ids: { trigger: id },
+    value: value === undefined ? undefined : [value],
+    defaultValue: defaultValue === undefined ? undefined : [defaultValue],
+  }
+}
 
 function ChartSelect({
   id,
@@ -51,6 +67,24 @@ function ChartSelect({
 }: ChartSelectProps) {
   const collection = createListCollection({ items })
 
+  const [binding, setBinding] = useState(() =>
+    createSelectBinding(id, value, defaultValue),
+  )
+
+  const handleValueChange = useEventCallback(function reportSelection({
+    value: selectedValues,
+  }: SelectValueChangeDetails<ChartSelectProps["items"][number]>) {
+    onValueChange?.(selectedValues[0] ?? null)
+  })
+
+  if (
+    binding.ids.trigger !== id ||
+    binding.value?.[0] !== value ||
+    binding.defaultValue?.[0] !== defaultValue
+  ) {
+    setBinding(createSelectBinding(id, value, defaultValue))
+  }
+
   return (
     <>
       <Label id={`${id}-label`} htmlFor={id}>
@@ -58,10 +92,10 @@ function ChartSelect({
       </Label>
       <Select
         collection={collection}
-        ids={{ trigger: id }}
-        value={value === undefined ? undefined : [value]}
-        defaultValue={defaultValue === undefined ? undefined : [defaultValue]}
-        onValueChange={({ value }) => onValueChange?.(value[0] ?? null)}
+        ids={binding.ids}
+        value={binding.value}
+        defaultValue={binding.defaultValue}
+        onValueChange={handleValueChange}
       >
         <SelectTrigger aria-labelledby={`${id}-label`}>
           <SelectValue />
