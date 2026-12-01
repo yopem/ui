@@ -1,6 +1,7 @@
+import { blockItems } from "@registry/items/blocks"
 import { rewriteImports } from "@registry/source-files"
 import { expect, test } from "bun:test"
-import { basename, relative, resolve } from "node:path"
+import { basename, relative, resolve, sep } from "node:path"
 
 const root = resolve(import.meta.dirname, "../..")
 
@@ -57,4 +58,39 @@ for (const provider of ["ark-ui", "base-ui"] as const) {
       expect(example).not.toContain("@registry/")
     })
   }
+}
+
+for (const { name } of blockItems.filter(({ name }) =>
+  /^(blog-post|feed|onboarding|pricing|profile)-/.test(name),
+)) {
+  test(`Ark ${name} preview keeps its provider boundary`, async () => {
+    const shared = name.startsWith("pricing-")
+
+    const entry = resolve(
+      catalog,
+      "previews",
+      shared ? "" : "ark-ui",
+      `${name}.tsx`,
+    )
+
+    const { metafile, success } = await Bun.build({
+      entrypoints: [entry],
+      metafile: true,
+      packages: "external",
+    })
+
+    expect(success).toBe(true)
+    expect(metafile).toBeDefined()
+
+    const providerSources = Object.keys(metafile?.inputs ?? {}).map((path) =>
+      relative(resolve(registry, "providers"), resolve(path)),
+    )
+
+    expect(
+      providerSources.some((path) => path.startsWith(`base-ui${sep}`)),
+    ).toBe(false)
+    expect(
+      providerSources.some((path) => path.startsWith(`ark-ui${sep}`)),
+    ).toBe(!shared)
+  })
 }
