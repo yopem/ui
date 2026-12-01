@@ -13,6 +13,11 @@ declare global {
   }
 }
 
+async function openFormPreview(page: Page, path: string) {
+  // The static preview can expose controls before its client code loads.
+  await page.goto(path, { waitUntil: "networkidle" })
+}
+
 async function observeSubmissions(page: Page) {
   const submissions: Submission[] = []
 
@@ -40,7 +45,7 @@ for (const provider of ["base-ui", "ark-ui"]) {
   const query = provider === "ark-ui" ? "?provider=ark-ui" : ""
 
   test(`${provider} profile form submits edited details`, async ({ page }) => {
-    await page.goto(`/blocks/profile-02${query}`)
+    await openFormPreview(page, `/blocks/profile-02${query}`)
     const submissions = await observeSubmissions(page)
     const name = page.getByRole("textbox", { name: "Full name" })
     await expect(name).not.toHaveValue("")
@@ -66,7 +71,7 @@ for (const provider of ["base-ui", "ark-ui"]) {
   test(`${provider} setup checklist adds and removes completed tasks`, async ({
     page,
   }) => {
-    await page.goto(`/blocks/onboarding-02${query}`)
+    await openFormPreview(page, `/blocks/onboarding-02${query}`)
 
     const workspace = page.getByRole("checkbox", {
       name: "Name your workspace",
@@ -96,7 +101,7 @@ for (const provider of ["base-ui", "ark-ui"]) {
   test(`${provider} workspace form submits name with no website`, async ({
     page,
   }) => {
-    await page.goto(`/blocks/onboarding-03${query}`)
+    await openFormPreview(page, `/blocks/onboarding-03${query}`)
     const submissions = await observeSubmissions(page)
     await page.getByRole("textbox", { name: "Workspace name" }).fill("Studio")
     await page.getByRole("textbox", { name: "Website (optional)" }).clear()
@@ -110,10 +115,18 @@ for (const provider of ["base-ui", "ark-ui"]) {
   })
 
   test(`${provider} role form submits keyboard selection`, async ({ page }) => {
-    await page.goto(`/blocks/onboarding-04${query}`)
+    await openFormPreview(page, `/blocks/onboarding-04${query}`)
     const submissions = await observeSubmissions(page)
-    const member = page.getByRole("radio", { name: "Member" })
-    const guest = page.getByRole("radio", { name: "Guest" })
+
+    const group =
+      provider === "ark-ui"
+        ? page
+            .getByRole("radiogroup")
+            .and(page.locator('[data-scope="radio-group"]'))
+        : page.getByRole("radiogroup")
+
+    const member = group.getByRole("radio", { name: "Member" })
+    const guest = group.getByRole("radio", { name: "Guest" })
 
     await expect(member).toBeChecked()
     await member.press("ArrowDown")
@@ -129,7 +142,7 @@ for (const provider of ["base-ui", "ark-ui"]) {
   test(`${provider} invitation form submits the entered email`, async ({
     page,
   }) => {
-    await page.goto(`/blocks/onboarding-05${query}`)
+    await openFormPreview(page, `/blocks/onboarding-05${query}`)
     const submissions = await observeSubmissions(page)
     await page
       .getByRole("textbox", { name: "Teammate’s email" })
