@@ -178,6 +178,9 @@ For site navigation, use a block name from `header-01` through `header-10`. For
 a site footer, use `footer-01` through `footer-10`. The CLI puts blocks in the
 `blocks` directory under the configured components directory.
 
+Use numbered pricing, profile, onboarding, feed, and blog-post blocks for page sections.
+Each family has five layouts, from `01` through `05`. For example, install `pricing-01` for pricing or `blog-post-05` for an article.
+
 Preview an update before applying it:
 
 ```sh

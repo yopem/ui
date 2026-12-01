@@ -25,6 +25,9 @@ Use `footer-01` through `footer-10` for site footers.
 Replace the example links with your site destinations.
 Give icon-only links an accessible name.
 
+Use numbered pricing, profile, onboarding, feed, and blog-post blocks for page sections.
+Each family has five layouts, from `01` through `05`. For example, install `pricing-01` for pricing or `blog-post-05` for an article.
+
 ## Commands
 
 ```sh

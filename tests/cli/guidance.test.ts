@@ -244,6 +244,8 @@ function checkGuidance(text: string, shared = false) {
     "`header-10`",
     "`footer-01`",
     "`footer-10`",
+    "`pricing-01`",
+    "`blog-post-05`",
     "Text",
     "Heading",
     "Blockquote",
