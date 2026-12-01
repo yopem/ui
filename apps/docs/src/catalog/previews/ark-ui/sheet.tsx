@@ -17,7 +17,7 @@ import {
   SheetTrigger,
 } from "@registry/providers/ark-ui/components/ui/sheet"
 import * as stylex from "@stylexjs/stylex"
-import { useRef } from "react"
+import { useRef, useState } from "react"
 
 const styles = stylex.create({
   form: { display: "contents" },
@@ -32,8 +32,15 @@ const visitFields = [
 export function Preview() {
   const nameRef = useRef<HTMLInputElement>(null)
 
+  const [getInitialFocus] = useState(
+    () =>
+      function getInitialFocus() {
+        return nameRef.current
+      },
+  )
+
   return (
-    <Sheet initialFocusEl={() => nameRef.current}>
+    <Sheet initialFocusEl={getInitialFocus}>
       <SheetTrigger asChild>
         <Button variant="outline">Open Sheet</Button>
       </SheetTrigger>

@@ -1,5 +1,7 @@
 "use client"
 
+import type { MenuValueChangeDetails } from "@ark-ui/react/menu"
+
 import { Button } from "@registry/providers/ark-ui/components/ui/button"
 import {
   Menu,
@@ -34,6 +36,13 @@ export function Preview() {
   const [repeat, setRepeat] = useState(false)
   const [autoSave, setAutoSave] = useState(false)
   const [sortBy, setSortBy] = useState("")
+
+  const [handleSortChange] = useState(
+    () =>
+      function updateSortBy({ value }: MenuValueChangeDetails) {
+        setSortBy(value)
+      },
+  )
 
   return (
     <Menu lazyMount positioning={positioning}>
@@ -99,10 +108,7 @@ export function Preview() {
         <MenuSeparator />
         <MenuGroup>
           <MenuGroupLabel>Sort by</MenuGroupLabel>
-          <MenuRadioGroup
-            value={sortBy}
-            onValueChange={({ value }) => setSortBy(value)}
-          >
+          <MenuRadioGroup value={sortBy} onValueChange={handleSortChange}>
             <MenuRadioItem value="observer" closeOnSelect={false}>
               Observer
             </MenuRadioItem>

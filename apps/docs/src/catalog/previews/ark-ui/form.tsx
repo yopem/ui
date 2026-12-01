@@ -123,32 +123,32 @@ export function Preview() {
 function CheckboxForm() {
   const compassId = useId()
   const [selection, setSelection] = useState("")
+  const [compassIds] = useState(() => ({ hiddenInput: compassId }))
+
+  const handleSubmit = useEventCallback(function readEquipmentSelection(
+    event: FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault()
+    setSelection(
+      new FormData(event.currentTarget)
+        .getAll("equipment")
+        .filter(isString)
+        .join(", "),
+    )
+  })
 
   return (
     <Form
       aria-label="Equipment choices"
       xstyle={styles.equipmentForm}
-      onSubmit={(event) => {
-        event.preventDefault()
-        setSelection(
-          new FormData(event.currentTarget)
-            .getAll("equipment")
-            .filter(isString)
-            .join(", "),
-        )
-      }}
+      onSubmit={handleSubmit}
     >
       <Checkbox name="equipment" value="map">
         <CheckboxPrimitive.Label>
           Include a printed trail map
         </CheckboxPrimitive.Label>
       </Checkbox>
-      <Checkbox
-        asChild
-        ids={{ hiddenInput: compassId }}
-        name="equipment"
-        value="compass"
-      >
+      <Checkbox asChild ids={compassIds} name="equipment" value="compass">
         <Label htmlFor={compassId} data-compass-choice="">
           <CheckboxPrimitive.HiddenInput />
           <CheckboxPrimitive.Control asChild>

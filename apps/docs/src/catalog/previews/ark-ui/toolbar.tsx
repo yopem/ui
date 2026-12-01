@@ -84,7 +84,7 @@ const defaultFont = ["geist"]
 
 export function Preview() {
   const fontTriggerId = useId()
-  const fontTriggerIds = { trigger: fontTriggerId }
+  const [fontTriggerIds] = useState(() => ({ trigger: fontTriggerId }))
   const [format, setFormat] = useState<string[]>([])
 
   const handleFormatChange = useEventCallback(

@@ -17,7 +17,7 @@ import {
 import { Form } from "@registry/providers/ark-ui/components/ui/form"
 import { Input } from "@registry/providers/ark-ui/components/ui/input"
 import * as stylex from "@stylexjs/stylex"
-import { useRef } from "react"
+import { useRef, useState } from "react"
 
 const styles = stylex.create({
   dialogPopup: { maxInlineSize: { "@media (min-width: 768px)": "24rem" } },
@@ -33,8 +33,15 @@ const reservationFields = [
 export function Preview() {
   const inputRef = useRef<HTMLInputElement>(null)
 
+  const [getInitialFocus] = useState(
+    () =>
+      function getInitialFocus() {
+        return inputRef.current
+      },
+  )
+
   return (
-    <Dialog initialFocusEl={() => inputRef.current}>
+    <Dialog initialFocusEl={getInitialFocus}>
       <DialogTrigger asChild>
         <Button variant="outline">Open Dialog</Button>
       </DialogTrigger>

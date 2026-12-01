@@ -1,6 +1,9 @@
+import type { MouseEvent } from "react"
+
 import { HStack } from "@registry/components/ui/hstack"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import {
   Sidebar,
   SidebarContent,
@@ -63,6 +66,16 @@ const sections = [
 export function Preview() {
   const [section, setSection] = useState<(typeof sections)[number]>(sections[0])
 
+  const handleSectionClick = useEventCallback(function selectSection(
+    event: MouseEvent<HTMLButtonElement>,
+  ) {
+    const next = sections.find(
+      (item) => item.name === event.currentTarget.value,
+    )
+
+    if (next) setSection(next)
+  })
+
   return (
     <SidebarProvider xstyle={styles.preview}>
       <Sidebar variant="inset" xstyle={styles.sidebar}>
@@ -76,7 +89,8 @@ export function Preview() {
                     <SidebarMenuButton
                       aria-pressed={item === section}
                       isActive={item === section}
-                      onClick={() => setSection(item)}
+                      onClick={handleSectionClick}
+                      value={item.name}
                     >
                       <item.icon aria-hidden="true" size="1rem" />
                       {item.name}

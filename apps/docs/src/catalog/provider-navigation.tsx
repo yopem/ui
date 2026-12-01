@@ -19,6 +19,8 @@ const providers = [
   { id: "ark-ui", label: "Ark UI" },
 ] as const
 
+const activeOptions = { exact: true }
+
 export function ProviderNavigation({
   name,
   provider,
@@ -39,7 +41,7 @@ export function ProviderNavigation({
           <Link
             key={id}
             to={componentPath(path, id)}
-            activeOptions={{ exact: true }}
+            activeOptions={activeOptions}
             aria-current={provider === id ? "page" : undefined}
             {...stylex.props(
               docsStyles.link,

@@ -1,5 +1,7 @@
 "use client"
 
+import type { ComboboxInputValueChangeDetails } from "@ark-ui/react/combobox"
+
 import { useListCollection } from "@ark-ui/react/combobox"
 import {
   Combobox,
@@ -9,6 +11,7 @@ import {
   ComboboxList,
   ComboboxPopup,
 } from "@registry/providers/ark-ui/components/ui/combobox"
+import { useState } from "react"
 
 const items = [
   { label: "Binoculars", value: "binoculars" },
@@ -23,17 +26,29 @@ const items = [
   { label: "Torch", value: "torch" },
 ]
 
+function matchesEquipment(label: string, query: string) {
+  return label.toLocaleLowerCase().includes(query.toLocaleLowerCase())
+}
+
 export function Preview() {
   const { collection, filter } = useListCollection({
     initialItems: items,
-    filter: (label, query) =>
-      label.toLocaleLowerCase().includes(query.toLocaleLowerCase()),
+    filter: matchesEquipment,
   })
+
+  const [handleInputValueChange] = useState(
+    () =>
+      function filterEquipment({
+        inputValue,
+      }: ComboboxInputValueChangeDetails) {
+        filter(inputValue)
+      },
+  )
 
   return (
     <Combobox
       collection={collection}
-      onInputValueChange={({ inputValue }) => filter(inputValue)}
+      onInputValueChange={handleInputValueChange}
     >
       <ComboboxInput
         aria-label="Select equipment"

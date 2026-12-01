@@ -15,9 +15,11 @@ const items = [
 
 const collection = createListCollection({ items })
 
+const defaultEquipment = ["birdwatching"]
+
 export function Preview() {
   return (
-    <Select defaultValue={["birdwatching"]} collection={collection}>
+    <Select defaultValue={defaultEquipment} collection={collection}>
       <SelectTrigger aria-label="Select equipment">
         <SelectValue />
       </SelectTrigger>

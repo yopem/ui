@@ -1,5 +1,12 @@
 "use client"
 
+import type {
+  ComboboxInputValueChangeDetails,
+  ComboboxValueChangeDetails,
+} from "@ark-ui/react/combobox"
+import type { DialogOpenChangeDetails } from "@ark-ui/react/dialog"
+import type { KeyboardEvent as ReactKeyboardEvent } from "react"
+
 import { useListCollection } from "@ark-ui/react/combobox"
 import { Flex } from "@registry/components/ui/flex"
 import { Kbd, KbdGroup } from "@registry/components/ui/kbd"
@@ -124,6 +131,13 @@ export function Preview() {
 
   const inputRef = useRef<HTMLInputElement>(null)
 
+  const [getInitialFocus] = useState(
+    () =>
+      function getInitialFocus() {
+        return inputRef.current
+      },
+  )
+
   const { collection, filter, reset } = useListCollection({
     initialItems: paletteItems,
     filter: matchesQuery,
@@ -133,6 +147,30 @@ export function Preview() {
     if (next) reset()
     setOpen(next)
   }
+
+  const handleOpenChange = useEventCallback(function updateDialogOpen({
+    open: next,
+  }: DialogOpenChangeDetails) {
+    changeOpen(next)
+  })
+
+  const handleInputValueChange = useEventCallback(function filterCommands({
+    inputValue,
+  }: ComboboxInputValueChangeDetails) {
+    filter(inputValue)
+  })
+
+  const handleValueChange = useEventCallback(function closeAfterSelection({
+    items,
+  }: ComboboxValueChangeDetails<Item>) {
+    if (items.length > 0) setOpen(false)
+  })
+
+  const handleInputKeyDown = useEventCallback(function closeOnEscape(
+    event: ReactKeyboardEvent<HTMLInputElement>,
+  ) {
+    if (event.key === "Escape") setOpen(false)
+  })
 
   const handleShortcut = useEventCallback((event: KeyboardEvent) => {
     if (event.key === "j" && (event.metaKey || event.ctrlKey)) {
@@ -156,9 +194,9 @@ export function Preview() {
 
   return (
     <CommandDialog
-      initialFocusEl={() => inputRef.current}
+      initialFocusEl={getInitialFocus}
       lazyMount
-      onOpenChange={({ open: next }) => changeOpen(next)}
+      onOpenChange={handleOpenChange}
       open={open}
       unmountOnExit
     >
@@ -177,10 +215,8 @@ export function Preview() {
       >
         <Command
           collection={collection}
-          onInputValueChange={({ inputValue }) => filter(inputValue)}
-          onValueChange={({ items }) => {
-            if (items.length > 0) setOpen(false)
-          }}
+          onInputValueChange={handleInputValueChange}
+          onValueChange={handleValueChange}
         >
           <Box xstyle={styles.search}>
             <SearchIcon
@@ -189,9 +225,7 @@ export function Preview() {
             />
             <CommandInput
               asChild
-              onKeyDown={(event) => {
-                if (event.key === "Escape") setOpen(false)
-              }}
+              onKeyDown={handleInputKeyDown}
               placeholder="Search station tools..."
               ref={inputRef}
               xstyle={styles.searchInput}

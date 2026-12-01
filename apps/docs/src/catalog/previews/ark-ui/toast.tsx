@@ -57,16 +57,19 @@ function showStatusToast(event: MouseEvent<HTMLButtonElement>) {
 export function Preview() {
   const [above, setAbove] = useState(false)
 
-  function showAnchoredToast(event: MouseEvent<HTMLButtonElement>) {
-    const toaster = CSS.supports("anchor-name", "--toast-preview-anchor")
-      ? anchoredToaster
-      : toastManager
+  const [showAnchoredToast] = useState(
+    () =>
+      function createAnchoredToast(event: MouseEvent<HTMLButtonElement>) {
+        const toaster = CSS.supports("anchor-name", "--toast-preview-anchor")
+          ? anchoredToaster
+          : toastManager
 
-    const { top, height } = event.currentTarget.getBoundingClientRect()
+        const { top, height } = event.currentTarget.getBoundingClientRect()
 
-    setAbove(top + height / 2 > window.innerHeight / 2)
-    toaster.create({ title: "Field visit reserved" })
-  }
+        setAbove(top + height / 2 > window.innerHeight / 2)
+        toaster.create({ title: "Field visit reserved" })
+      },
+  )
 
   return (
     <ToastProvider>

@@ -63,9 +63,11 @@ const kitOptions = [
 
 const collection = createListCollection({ items: kitOptions })
 
+const defaultEquipment = ["birdwatching"]
+
 function KitSelect() {
   return (
-    <Select defaultValue={["birdwatching"]} collection={collection}>
+    <Select defaultValue={defaultEquipment} collection={collection}>
       <SelectTrigger>
         <SelectValue />
       </SelectTrigger>

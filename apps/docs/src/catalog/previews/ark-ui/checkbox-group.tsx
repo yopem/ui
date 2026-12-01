@@ -10,11 +10,13 @@ const options = [
   { value: "mapping", label: "Trail mapping" },
 ]
 
+const defaultEquipment = ["birdwatching"]
+
 export function Preview() {
   return (
     <CheckboxGroup
       aria-label="Select equipment"
-      defaultValue={["birdwatching"]}
+      defaultValue={defaultEquipment}
     >
       {options.map(({ value, label }) => (
         <Checkbox key={value} value={value}>
