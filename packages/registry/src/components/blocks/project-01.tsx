@@ -10,10 +10,10 @@ import type { ProjectDirectoryProps, ProjectEntry } from "./project-shared"
 
 import {
   DirectoryFrame,
-  DirectoryList,
   DirectorySearch,
   directoryStyles,
   matchesDirectory,
+  renderDirectoryList,
 } from "./member-directory-shared"
 import { ProjectName, ProjectStatus, projectEntries } from "./project-shared"
 
@@ -59,11 +59,11 @@ export function Project01({
         onChange={setQuery}
         count={matches.length}
       />
-      <DirectoryList
-        entries={matches}
-        xstyle={directoryStyles.grid}
-        renderEntry={renderProject}
-      />
+      {renderDirectoryList({
+        entries: matches,
+        xstyle: directoryStyles.grid,
+        renderEntry: renderProject,
+      })}
     </DirectoryFrame>
   )
 }
