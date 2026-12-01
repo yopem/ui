@@ -296,7 +296,138 @@ const footerDefinitions = [
   ["A navigation footer above a separate row of legal links.", "flex", "stack"],
 ] as const
 
-export const blockItems: SourceItem[] = [
+const lucide = ["lucide-react@^1.33.0"]
+
+const contentBlocks = [
+  {
+    family: "pricing",
+    title: "Pricing",
+    shared: "pricing-shared",
+    parts: ["container", "stack", "text"],
+    items: [
+      ["A single plan with a list of included features.", []],
+      ["Two plans for individual and team work.", ["grid"]],
+      ["Three plans with a featured option.", ["grid"]],
+      ["A table that compares plan features.", []],
+      ["An organization plan with a separate sales action.", ["grid"]],
+    ],
+  },
+  {
+    family: "profile",
+    title: "Profile",
+    parts: ["heading", "stack", "text"],
+    items: [
+      [
+        "A profile card with an avatar and an optional edit action.",
+        ["avatar", "button", "card"],
+      ],
+      [
+        "A form to edit profile details.",
+        [
+          "button",
+          "card",
+          "field",
+          "form",
+          "grid",
+          "input",
+          "textarea",
+          "use-event-callback",
+        ],
+      ],
+      ["A portfolio header with a biography and work links.", ["grid"]],
+      [
+        "A directory card with contact details.",
+        ["card", "grid", "hstack"],
+        lucide,
+      ],
+      ["A profile summary with activity counts.", ["grid", "stat"]],
+    ],
+  },
+  {
+    family: "onboarding",
+    title: "Onboarding",
+    parts: ["heading", "stack", "text"],
+    items: [
+      ["A welcome screen with setup steps.", ["button", "grid", "steps"]],
+      [
+        "A setup checklist with a count of completed tasks.",
+        ["card", "checkbox", "checkbox-group", "hstack"],
+      ],
+      [
+        "A form to enter workspace details.",
+        [
+          "button",
+          "card",
+          "field",
+          "form",
+          "grid",
+          "input",
+          "use-event-callback",
+        ],
+        lucide,
+      ],
+      [
+        "A form to select a workspace role.",
+        [
+          "button",
+          "form",
+          "grid",
+          "hstack",
+          "radio-group",
+          "use-event-callback",
+        ],
+      ],
+      [
+        "A form to invite a teammate by email.",
+        [
+          "button",
+          "card",
+          "center",
+          "field",
+          "form",
+          "input",
+          "use-event-callback",
+          "wrap",
+        ],
+        lucide,
+      ],
+    ],
+  },
+  {
+    family: "feed",
+    title: "Feed",
+    shared: "feed-shared",
+    parts: ["heading", "stack", "text"],
+    items: [
+      ["A timeline of project updates.", []],
+      ["An editorial digest with story summaries.", []],
+      ["A team inbox with message summaries.", ["flex"]],
+      ["A grid of community notices.", []],
+      ["A discussion feed with author avatars.", ["avatar", "flex"]],
+    ],
+  },
+  {
+    family: "blog-post",
+    title: "BlogPost",
+    shared: "blog-post-shared",
+    parts: ["flex", "heading", "prose", "stack", "text"],
+    items: [
+      ["An article in a single reading column.", []],
+      ["An article with a cover image and caption.", ["figcaption"]],
+      ["A field report with a separate notes column.", []],
+      ["An interview with a pull quote.", ["blockquote", "figcaption"]],
+      ["A release article with a list of changes.", []],
+    ],
+  },
+] satisfies {
+  family: string
+  title: string
+  shared?: string
+  parts: string[]
+  items: [description: string, parts: string[], dependencies?: string[]][]
+}[]
+
+const existingBlocks: SourceItem[] = [
   ...definitions,
   ...headerDefinitions.map(([description, ...parts], index) => {
     const number = String(index + 1).padStart(2, "0")
@@ -339,7 +470,7 @@ export const blockItems: SourceItem[] = [
     title,
     description,
     categories: ["blocks"],
-    dependencies: header ? ["lucide-react@^1.33.0"] : [],
+    dependencies: header ? lucide : [],
     devDependencies: [],
     peerDependencies: header
       ? ["react@>=19 <20", "react-dom@>=19 <20"]
@@ -381,3 +512,32 @@ export const blockItems: SourceItem[] = [
 
   return item
 })
+
+export const blockItems: SourceItem[] = [
+  ...existingBlocks,
+  ...contentBlocks.flatMap(({ family, title, shared, parts, items }) =>
+    items.map<SourceItem>(
+      ([description, extraParts, dependencies = []], index) => {
+        const number = String(index + 1).padStart(2, "0")
+        const name = `${family}-${number}`
+
+        return {
+          name,
+          title: `${title}${number}`,
+          description,
+          categories: ["blocks"],
+          dependencies,
+          devDependencies: [],
+          peerDependencies: ["react@>=19 <20", "react-dom@>=19 <20"],
+          registryDependencies: ["base", ...parts, ...extraParts],
+          type: "registry:ui",
+          files: (shared ? [name, shared] : [name]).map((file) => ({
+            path: `components/blocks/${file}.tsx`,
+            target: `@/components/blocks/${file}.tsx`,
+            type: "registry:ui",
+          })),
+        }
+      },
+    ),
+  ),
+]
