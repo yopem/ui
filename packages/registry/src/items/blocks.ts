@@ -302,7 +302,7 @@ const contentBlocks = [
   {
     family: "pricing",
     title: "Pricing",
-    shared: "pricing-shared",
+    shared: ["pricing-shared"],
     parts: ["container", "stack", "text"],
     items: [
       ["A single plan with a list of included features.", []],
@@ -396,7 +396,7 @@ const contentBlocks = [
   {
     family: "feed",
     title: "Feed",
-    shared: "feed-shared",
+    shared: ["feed-shared"],
     parts: ["heading", "stack", "text"],
     items: [
       ["A timeline of project updates.", []],
@@ -409,7 +409,7 @@ const contentBlocks = [
   {
     family: "blog-post",
     title: "BlogPost",
-    shared: "blog-post-shared",
+    shared: ["blog-post-shared"],
     parts: ["flex", "heading", "prose", "stack", "text"],
     items: [
       ["An article in a single reading column.", []],
@@ -419,10 +419,262 @@ const contentBlocks = [
       ["A release article with a list of changes.", []],
     ],
   },
+  {
+    family: "dashboard",
+    title: "Dashboard",
+    parts: ["button", "fieldset", "heading", "stack", "text", "wrap"],
+    items: [
+      [
+        "Compare orders, revenue, and open requests for two periods.",
+        ["card", "grid"],
+      ],
+      ["Show project completion by team.", ["card", "meter"]],
+      ["Filter a work queue by request status.", ["card", "table"]],
+      ["Filter a workspace activity list by event type.", ["list"]],
+      [
+        "Compare scheduled team capacity for two weeks.",
+        ["card", "grid", "meter"],
+      ],
+    ],
+  },
+  {
+    family: "account",
+    title: "Account",
+    parts: ["button", "card", "form", "heading", "stack", "text"],
+    items: [
+      [
+        "Change the name and role in an example profile.",
+        ["field", "grid", "input"],
+      ],
+      [
+        "Change where an example account receives messages.",
+        ["field", "grid", "input"],
+      ],
+      [
+        "Choose how an example account displays dates and times.",
+        ["field", "native-select"],
+      ],
+      [
+        "Set an example away status and a short message.",
+        ["field", "grid", "native-select", "textarea"],
+      ],
+      [
+        "Choose which profile details appear in an example directory.",
+        ["switch", "wrap"],
+      ],
+    ],
+  },
+  {
+    family: "notification",
+    title: "Notification",
+    parts: ["heading", "stack", "text"],
+    items: [
+      ["Turn example delivery channels on or off.", ["card", "switch", "wrap"]],
+      [
+        "Read and clear sample notifications in an inbox.",
+        ["button", "card", "list", "wrap"],
+      ],
+      [
+        "Choose a schedule for example notification summaries.",
+        ["button", "card", "fieldset", "wrap"],
+      ],
+      [
+        "Set a local time range to pause example notifications.",
+        ["button", "card", "field", "form", "grid", "input"],
+      ],
+      [
+        "Choose which workspace events send example notifications.",
+        ["fieldset", "switch", "wrap"],
+      ],
+    ],
+  },
+  {
+    family: "security",
+    title: "Security",
+    parts: ["card", "heading", "stack", "text"],
+    items: [
+      [
+        "Review example sessions and end a demo session.",
+        ["button", "list", "use-event-callback", "wrap"],
+      ],
+      [
+        "Set local preferences for sign-in alerts and weekly summaries.",
+        ["grid", "switch"],
+      ],
+      [
+        "Filter a timeline of account activity.",
+        ["button", "fieldset", "list", "use-event-callback", "wrap"],
+      ],
+      [
+        "Mark recovery checks without entering recovery details.",
+        ["checkbox", "grid"],
+      ],
+      [
+        "Compare passkeys and authenticator apps.",
+        ["button", "grid", "use-event-callback"],
+      ],
+    ],
+  },
+  {
+    family: "billing",
+    title: "Billing",
+    parts: ["button", "heading", "stack", "use-event-callback"],
+    items: [
+      [
+        "Compare sample plans by billing period.",
+        ["card", "fieldset", "grid", "text", "wrap"],
+      ],
+      [
+        "Filter example invoices by payment status.",
+        ["fieldset", "table", "wrap"],
+      ],
+      [
+        "Select a default from masked sample cards.",
+        ["card", "text", "wrap"],
+        lucide,
+      ],
+      [
+        "Preview an invoice contact update without sending data.",
+        ["card", "field", "form", "grid", "input", "text"],
+      ],
+      [
+        "Compare storage and export usage by period.",
+        ["card", "fieldset", "meter", "text", "wrap"],
+      ],
+    ],
+  },
+  {
+    family: "team",
+    title: "Team",
+    parts: ["card", "heading", "stack", "text", "use-event-callback"],
+    items: [
+      [
+        "Preview an invitation for a Member.",
+        ["button", "field", "form", "input"],
+      ],
+      ["Find members by name, email, or role.", ["field", "grid", "input"]],
+      [
+        "Compare example permissions for three roles.",
+        ["button", "fieldset", "grid", "list", "wrap"],
+      ],
+      ["Withdraw or restore sample invitations.", ["button", "list", "wrap"]],
+      ["Open a group to see its members.", ["button", "grid", "list"], lucide],
+    ],
+  },
+  {
+    family: "member",
+    title: "Member",
+    shared: ["member-shared", "member-directory-shared"],
+    parts: [
+      "badge",
+      "heading",
+      "input",
+      "label",
+      "list",
+      "stack",
+      "table",
+      "text",
+    ],
+    items: [
+      ["Search a directory of team members.", ["avatar", "card", "hstack"]],
+      ["Find contacts by department.", ["card", "grid"]],
+      ["Find teammates by skill.", ["flex"]],
+      ["Compare time zones and availability.", []],
+      ["Open a member record to see contact details.", []],
+    ],
+  },
+  {
+    family: "customer",
+    title: "Customer",
+    shared: ["customer-shared", "member-directory-shared"],
+    parts: [
+      "badge",
+      "heading",
+      "input",
+      "label",
+      "list",
+      "stack",
+      "table",
+      "text",
+    ],
+    items: [
+      ["Search a table of customer accounts.", []],
+      ["Review account renewals in date order.", ["flex"]],
+      [
+        "Filter account cards by health.",
+        ["button", "card", "fieldset", "flex", "use-event-callback"],
+      ],
+      ["Search customer contacts.", ["flex"]],
+      ["Review accounts by owner.", []],
+    ],
+  },
+  {
+    family: "project",
+    title: "Project",
+    shared: ["project-shared", "member-directory-shared"],
+    parts: [
+      "badge",
+      "heading",
+      "input",
+      "label",
+      "list",
+      "stack",
+      "table",
+      "text",
+    ],
+    items: [
+      ["Search a gallery of projects.", ["card", "flex"]],
+      ["Review projects by stage.", ["card", "grid"]],
+      ["Review open project deadlines in date order.", ["grid"]],
+      ["Compare progress across projects.", []],
+      ["Open project briefs by lead.", []],
+    ],
+  },
+  {
+    family: "file",
+    title: "File",
+    shared: ["file-shared"],
+    parts: ["file-upload", "heading", "stack", "text"],
+    items: [
+      ["Select or replace a review PDF.", ["use-event-callback"]],
+      ["Collect a batch and check its total size.", ["grid", "strong"]],
+      ["Select a source image and a reference image.", ["grid"]],
+      [
+        "Filter a local file inventory by name.",
+        ["input", "label", "table", "use-event-callback"],
+      ],
+      [
+        "Copy a JSON list of file names and sizes.",
+        ["clipboard", "grid", "label", "textarea"],
+      ],
+    ],
+  },
+  {
+    family: "integration",
+    title: "Integration",
+    shared: ["integration-shared"],
+    parts: ["heading", "stack", "strong", "text", "use-event-callback"],
+    items: [
+      [
+        "Filter an integration catalog by category.",
+        ["grid", "label", "native-select"],
+      ],
+      ["Change notification preferences in a local plan.", ["grid", "switch"]],
+      [
+        "Draft and copy an event route.",
+        ["clipboard", "grid", "label", "native-select", "pre"],
+      ],
+      ["Filter sample runs and read run details.", ["label", "native-select"]],
+      [
+        "Track the checks for integration setup.",
+        ["checkbox", "grid", "steps"],
+      ],
+    ],
+  },
 ] satisfies {
   family: string
   title: string
-  shared?: string
+  shared?: string[]
   parts: string[]
   items: [description: string, parts: string[], dependencies?: string[]][]
 }[]
@@ -515,7 +767,7 @@ const existingBlocks: SourceItem[] = [
 
 export const blockItems: SourceItem[] = [
   ...existingBlocks,
-  ...contentBlocks.flatMap(({ family, title, shared, parts, items }) =>
+  ...contentBlocks.flatMap(({ family, title, shared = [], parts, items }) =>
     items.map<SourceItem>(
       ([description, extraParts, dependencies = []], index) => {
         const number = String(index + 1).padStart(2, "0")
@@ -531,7 +783,7 @@ export const blockItems: SourceItem[] = [
           peerDependencies: ["react@>=19 <20", "react-dom@>=19 <20"],
           registryDependencies: ["base", ...parts, ...extraParts],
           type: "registry:ui",
-          files: (shared ? [name, shared] : [name]).map((file) => ({
+          files: [name, ...shared].map((file) => ({
             path: `components/blocks/${file}.tsx`,
             target: `@/components/blocks/${file}.tsx`,
             type: "registry:ui",

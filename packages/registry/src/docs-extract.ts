@@ -601,10 +601,15 @@ if (import.meta.main) {
 
       await Bun.write(
         resolve(root, "ark-preview-generated", basename(path)),
-        source.replaceAll(
-          "@registry/providers/base-ui/components/ui/",
-          "@registry/providers/ark-ui/components/ui/",
-        ),
+        source
+          .replaceAll(
+            "@registry/providers/base-ui/components/ui/",
+            "@registry/providers/ark-ui/components/ui/",
+          )
+          .replaceAll(
+            '"@registry/components/ui/file-upload"',
+            '"./file-upload"',
+          ),
       )
     }),
   )

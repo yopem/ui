@@ -61,7 +61,9 @@ for (const provider of ["ark-ui", "base-ui"] as const) {
 }
 
 for (const { name } of blockItems.filter(({ name }) =>
-  /^(blog-post|feed|onboarding|pricing|profile)-/.test(name),
+  /^(account|billing|blog-post|customer|dashboard|feed|file|integration|member|notification|onboarding|pricing|profile|project|security|team)-/.test(
+    name,
+  ),
 )) {
   test(`Ark ${name} preview keeps its provider boundary`, async () => {
     const shared = name.startsWith("pricing-")
