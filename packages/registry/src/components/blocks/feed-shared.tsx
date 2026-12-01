@@ -97,7 +97,11 @@ export function FeedItemTitle({
   return (
     <h3 {...stylex.props(styles.title, xstyle)}>
       {item.href ? (
-        <a {...stylex.props(styles.link)} href={item.href}>
+        <a
+          data-block-hover="link"
+          {...stylex.props(styles.link)}
+          href={item.href}
+        >
           {item.title}
         </a>
       ) : (

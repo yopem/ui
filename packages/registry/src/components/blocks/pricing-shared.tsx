@@ -214,6 +214,7 @@ export function PricingActionLink({
 }) {
   return (
     <a
+      data-block-hover="control"
       href={action.href}
       {...stylex.props(styles.link, primary && styles.primary)}
     >

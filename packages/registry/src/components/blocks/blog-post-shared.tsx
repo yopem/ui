@@ -97,6 +97,8 @@ export function BlogPostByline({
 
 export function BlogPostBody({ children }: { children: ReactNode }) {
   return children == null ? null : (
-    <Prose xstyle={styles.body}>{children}</Prose>
+    <Prose data-block-hover="prose" xstyle={styles.body}>
+      {children}
+    </Prose>
   )
 }

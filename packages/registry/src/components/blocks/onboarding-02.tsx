@@ -48,7 +48,11 @@ export function Onboarding02() {
           >
             {tasks.map((task) => (
               <HStack key={task} xstyle={styles.row}>
-                <Checkbox aria-label={task} value={task} />
+                <Checkbox
+                  data-block-hover="control"
+                  aria-label={task}
+                  value={task}
+                />
                 <Text aria-hidden="true">{task}</Text>
               </HStack>
             ))}

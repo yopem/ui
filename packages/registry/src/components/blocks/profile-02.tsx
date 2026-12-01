@@ -83,7 +83,11 @@ export function Profile02({
                 <FieldLabel>Bio</FieldLabel>
                 <Textarea name="bio" defaultValue={bio} rows={4} />
               </Field>
-              <Button type="submit" xstyle={styles.action}>
+              <Button
+                data-block-hover="control"
+                type="submit"
+                xstyle={styles.action}
+              >
                 Save changes
               </Button>
             </Stack>

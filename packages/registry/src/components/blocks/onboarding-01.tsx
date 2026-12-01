@@ -45,7 +45,12 @@ export function Onboarding01({
         <Heading>Welcome to {workspace}</Heading>
         <Text>Set up a place for your team to work together.</Text>
         {onContinue && (
-          <Button type="button" onClick={onContinue} xstyle={styles.action}>
+          <Button
+            data-block-hover="control"
+            type="button"
+            onClick={onContinue}
+            xstyle={styles.action}
+          >
             Start setup
           </Button>
         )}

@@ -107,7 +107,9 @@ export function Onboarding04({
             ))}
           </RadioGroup>
           <Grid xstyle={styles.actions}>
-            <Button type="submit">Continue</Button>
+            <Button data-block-hover="control" type="submit">
+              Continue
+            </Button>
           </Grid>
         </Stack>
       </Form>

@@ -80,7 +80,9 @@ export function Onboarding03({
                   placeholder="https://example.com"
                 />
               </Field>
-              <Button type="submit">Continue</Button>
+              <Button data-block-hover="control" type="submit">
+                Continue
+              </Button>
             </Stack>
           </Form>
         </CardPanel>

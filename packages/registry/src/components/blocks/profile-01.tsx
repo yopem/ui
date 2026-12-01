@@ -56,7 +56,12 @@ export function Profile01({
           <Text xstyle={styles.detail}>{role}</Text>
           <Text>{bio}</Text>
           {onEdit && (
-            <Button type="button" variant="outline" onClick={onEdit}>
+            <Button
+              data-block-hover="control"
+              type="button"
+              variant="outline"
+              onClick={onEdit}
+            >
               Edit profile
             </Button>
           )}

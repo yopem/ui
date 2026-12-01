@@ -57,6 +57,7 @@ export function Profile04({
               {...stylex.props(styles.icon)}
             />
             <a
+              data-block-hover="link"
               href={`mailto:${encodeURIComponent(email).replaceAll("%40", "@")}`}
               {...stylex.props(styles.link)}
             >

@@ -55,7 +55,11 @@ export function Profile03({
       <Stack xstyle={styles.work}>
         <Text>{bio}</Text>
         {portfolioHref && (
-          <a href={portfolioHref} {...stylex.props(styles.link)}>
+          <a
+            data-block-hover="link"
+            href={portfolioHref}
+            {...stylex.props(styles.link)}
+          >
             View portfolio
           </a>
         )}

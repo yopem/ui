@@ -77,9 +77,16 @@ export function Onboarding05({
                 />
               </Field>
               <Wrap xstyle={styles.actions}>
-                <Button type="submit">Send invitation</Button>
+                <Button data-block-hover="control" type="submit">
+                  Send invitation
+                </Button>
                 {onSkip && (
-                  <Button type="button" variant="ghost" onClick={onSkip}>
+                  <Button
+                    data-block-hover="control"
+                    type="button"
+                    variant="ghost"
+                    onClick={onSkip}
+                  >
                     Skip for now
                   </Button>
                 )}
