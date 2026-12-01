@@ -87,8 +87,9 @@ Choose `login-01` through `login-05`, `signup-01` through `signup-05`,
 bunx --bun @yopem-ui/cli add sidebar-09
 ```
 
-Use numbered pricing, profile, onboarding, feed, and blog-post blocks for page sections.
-Each family has five layouts, from `01` through `05`. For example, install `pricing-01` for pricing or `blog-post-05` for an article.
+Use numbered pricing, profile, onboarding, feed, and blog-post blocks for page
+sections. Each family has five layouts, from `01` through `05`. For example,
+install `pricing-01` for pricing or `blog-post-05` for an article.
 
 Both providers install blocks under `components/blocks`. The CLI installs their
 UI primitives separately. Import the layout from the block file:
