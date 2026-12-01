@@ -15,7 +15,7 @@ import {
   pricingStyles,
 } from "./pricing-shared"
 
-const enterprisePlan = {
+export const enterprisePlan = {
   name: "Enterprise",
   price: "Custom pricing",
   description: "Get a quote for your organization.",
