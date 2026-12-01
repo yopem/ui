@@ -44,6 +44,92 @@ async function observeSubmissions(page: Page) {
 for (const provider of ["base-ui", "ark-ui"]) {
   const query = provider === "ark-ui" ? "?provider=ark-ui" : ""
 
+  test(`${provider} account-03 submits language and time zone`, async ({
+    page,
+  }) => {
+    await openFormPreview(page, `/blocks/account-03${query}`)
+    const submissions = await observeSubmissions(page)
+
+    const language = page.getByRole("combobox", {
+      name: "Language",
+      exact: true,
+    })
+
+    const timeZone = page.getByRole("combobox", {
+      name: "Time zone",
+      exact: true,
+    })
+
+    const listbox = page.getByRole("listbox")
+    const status = page.getByRole("status")
+
+    await expect(language).toContainText("English")
+    await language.press("Space")
+    await expect(listbox).toBeVisible()
+    await page.keyboard.press("End")
+    await page.keyboard.press("Enter")
+    await expect(listbox).toBeHidden()
+    await expect(language).toBeFocused()
+    await expect(language).toContainText("French")
+
+    await timeZone.click()
+    await listbox.getByRole("option", { name: "Paris", exact: true }).click()
+    await page.getByRole("button", { name: "Save preview" }).click()
+    await expect
+      .poll(() => submissions)
+      .toEqual([
+        {
+          prevented: true,
+          fields: { language: "fr", "time-zone": "Europe/Paris" },
+        },
+      ])
+    await expect(status).not.toBeEmpty()
+
+    await language.click()
+    await listbox.getByRole("option", { name: "Spanish", exact: true }).click()
+    await expect(status).toBeEmpty()
+  })
+
+  test(`${provider} account-04 submits availability with its status message`, async ({
+    page,
+  }) => {
+    await openFormPreview(page, `/blocks/account-04${query}`)
+    const submissions = await observeSubmissions(page)
+
+    const availability = page.getByRole("combobox", {
+      name: "Availability status",
+    })
+
+    const status = page.getByRole("status")
+
+    await expect(availability).toContainText("Available")
+    await availability.click()
+    await page
+      .getByRole("listbox")
+      .getByRole("option", { name: "Focus time", exact: true })
+      .click()
+    await page
+      .getByRole("textbox", { name: "Status message" })
+      .fill("Back at noon")
+    await page.getByRole("button", { name: "Save preview" }).click()
+    await expect
+      .poll(() => submissions)
+      .toEqual([
+        {
+          prevented: true,
+          fields: { availability: "focus", message: "Back at noon" },
+        },
+      ])
+    await expect(status).not.toBeEmpty()
+
+    await availability.click()
+    await page
+      .getByRole("listbox")
+      .getByRole("option", { name: "Away", exact: true })
+      .click()
+    await expect(status).toBeEmpty()
+  })
+
   test(`${provider} profile form submits edited details`, async ({ page }) => {
     await openFormPreview(page, `/blocks/profile-02${query}`)
     const submissions = await observeSubmissions(page)

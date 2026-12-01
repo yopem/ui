@@ -73,14 +73,32 @@ for (const provider of ["base-ui", "ark-ui"]) {
               dialog.getByRole("region", { name: "Workspace" }),
             ).toBeVisible()
 
-            if ((page.viewportSize()?.width ?? 0) < 800)
-              await dialog
-                .getByRole("combobox", { name: "Settings section" })
-                .selectOption("Appearance")
-            else
+            if ((page.viewportSize()?.width ?? 0) < 800) {
+              const section = dialog.getByRole("combobox", {
+                name: "Settings section",
+              })
+
+              const listbox = page.getByRole("listbox")
+
+              await section.press("Space")
+              await expect(listbox).toBeVisible()
+              await page.keyboard.press("Escape")
+              await expect(listbox).toBeHidden()
+              await expect(dialog).toBeVisible()
+              await expect(section).toBeFocused()
+
+              await section.click()
+              await listbox
+                .getByRole("option", { name: "Appearance", exact: true })
+                .click()
+              await expect(listbox).toBeHidden()
+              await expect(section).toContainText("Appearance")
+            } else {
               await dialog
                 .getByRole("button", { name: "Appearance", exact: true })
                 .click()
+            }
+
             await expect(
               dialog.getByRole("heading", { name: "Appearance" }),
             ).toBeVisible()
