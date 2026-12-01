@@ -1,13 +1,14 @@
 import { blockItems } from "@registry/items/blocks"
 import { Box } from "@registry/providers/base-ui/components/ui/box"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
+import { useTheme } from "@registry/theme/theme-provider"
 import * as stylex from "@stylexjs/stylex"
 import {
   createFileRoute,
   lazyRouteComponent,
   notFound,
 } from "@tanstack/react-router"
-import { Suspense } from "react"
+import { Suspense, useLayoutEffect } from "react"
 import { z } from "zod"
 
 import { getBlockPreview } from "@/catalog/components"
@@ -64,6 +65,25 @@ function BlockPreview() {
   const { name } = Route.useLoaderData()
 
   const { provider } = Route.useSearch()
+  const { setTheme } = useTheme()
+
+  useLayoutEffect(() => {
+    if (window.parent === window || window.origin !== "null") return
+
+    function onParentTheme(event: MessageEvent) {
+      if (event.source !== window.parent || event.origin !== location.origin)
+        return
+
+      if (event.data === "yopem-preview-theme:light") setTheme("light")
+
+      if (event.data === "yopem-preview-theme:dark") setTheme("dark")
+    }
+
+    window.addEventListener("message", onParentTheme)
+    window.parent.postMessage("yopem-preview-ready", location.origin)
+
+    return () => window.removeEventListener("message", onParentTheme)
+  }, [setTheme])
 
   const Preview =
     !provider && name === "sidebar-13"

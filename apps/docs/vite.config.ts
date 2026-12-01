@@ -17,6 +17,9 @@ const previews = resolve(import.meta.dirname, "src/catalog/previews")
 
 const blockSlugs = new Set(blockItems.map(({ name }) => name))
 
+const devClientAsset =
+  /^\/(?:@fs\/|@id\/|@vite\/|@react-refresh(?:\?|$)|@tanstack-start\/|src\/|node_modules\/)/
+
 const stylexOptions = {
   aliases: { "@registry/*": [resolve(root, "packages/registry/src/*")] },
   dev: process.env.NODE_ENV !== "production",
@@ -133,6 +136,50 @@ const config = defineConfig({
             )
           )
             request.headers.accept = "text/html"
+          next()
+        })
+      },
+    },
+    {
+      name: "sandboxed-block-assets",
+      configureServer(server) {
+        server.middlewares.use((request, response, next) => {
+          const { origin, referer, host } = request.headers
+          const destination = request.headers["sec-fetch-dest"]
+
+          // The opaque frame can omit the referrer for the public entry and fonts.
+          const previewEntry =
+            destination === "script" &&
+            request.url === "/@id/virtual:tanstack-start-dev-client-entry"
+
+          const previewFont =
+            destination === "font" &&
+            /\/node_modules\/@fontsource-variable\/(?:geist|geist-mono)\/files\/[\w-]+\.woff2(?:\?|$)/.test(
+              request.url ?? "",
+            )
+
+          const [, , referrerHost, ...referrerPath] = referer?.split("/") ?? []
+
+          const localAssetReferrer =
+            host !== undefined &&
+            host === referrerHost &&
+            devClientAsset.test(`/${referrerPath.join("/")}`)
+
+          if (
+            devClientAsset.test(request.url ?? "") &&
+            (destination === "script" ||
+              destination === "style" ||
+              destination === "font")
+          ) {
+            response.appendHeader("Vary", "Origin, Referer, Sec-Fetch-Dest")
+
+            if (
+              origin === "null" &&
+              (localAssetReferrer || previewEntry || previewFont)
+            )
+              response.setHeader("Access-Control-Allow-Origin", "null")
+          }
+
           next()
         })
       },

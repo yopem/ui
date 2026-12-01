@@ -1,7 +1,8 @@
 import { Box } from "@registry/providers/base-ui/components/ui/box"
 import { tokens } from "@registry/styles/tokens.stylex"
+import { useTheme } from "@registry/theme/theme-provider"
 import * as stylex from "@stylexjs/stylex"
-import { useState } from "react"
+import { useLayoutEffect, useRef, useState } from "react"
 
 const styles = stylex.create({
   viewport: {
@@ -34,6 +35,22 @@ const styles = stylex.create({
   }),
 })
 
+function createWidthObserver(setWidth: (width: number) => void) {
+  let widthObserver: ResizeObserver | undefined
+
+  return function observeWidth(node: HTMLDivElement | null) {
+    widthObserver?.disconnect()
+    widthObserver = undefined
+
+    if (!node) return
+
+    widthObserver = new ResizeObserver(([entry]) => {
+      if (entry) setWidth(entry.contentRect.width)
+    })
+    widthObserver.observe(node)
+  }
+}
+
 export function BlockGalleryPreview({
   name,
   src,
@@ -45,10 +62,37 @@ export function BlockGalleryPreview({
 }) {
   const [width, setWidth] = useState(0)
 
+  const [observeWidth] = useState(() => createWidthObserver(setWidth))
+  const frameRef = useRef<HTMLIFrameElement>(null)
+  const { resolvedTheme } = useTheme()
+
+  useLayoutEffect(() => {
+    function sendTheme() {
+      frameRef.current?.contentWindow?.postMessage(
+        `yopem-preview-theme:${resolvedTheme}`,
+        "*",
+      )
+    }
+
+    function onPreviewReady(event: MessageEvent) {
+      if (
+        event.origin === "null" &&
+        event.source === frameRef.current?.contentWindow &&
+        event.data === "yopem-preview-ready"
+      )
+        sendTheme()
+    }
+
+    window.addEventListener("message", onPreviewReady)
+    sendTheme()
+
+    return () => window.removeEventListener("message", onPreviewReady)
+  }, [resolvedTheme])
+
   const virtualWidth =
     size === "Mobile" ? 390 : size === "Tablet" ? 768 : Math.max(width, 1024)
 
-  const scale = width && virtualWidth ? width / virtualWidth : 1
+  const scale = width ? width / virtualWidth : 1
 
   return (
     <Box
@@ -60,23 +104,13 @@ export function BlockGalleryPreview({
       ]}
     >
       <iframe
+        ref={frameRef}
         loading="lazy"
         title={`${name} preview`}
         src={src}
-        {...stylex.props(styles.frame(virtualWidth || 1024, scale))}
+        sandbox="allow-scripts allow-forms"
+        {...stylex.props(styles.frame(virtualWidth, scale))}
       />
     </Box>
   )
-
-  function observeWidth(node: HTMLDivElement | null) {
-    if (!node) return
-
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry) setWidth(entry.contentRect.width)
-    })
-
-    observer.observe(node)
-
-    return () => observer.disconnect()
-  }
 }

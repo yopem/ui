@@ -8,6 +8,64 @@ const headers = Array.from(
 
 const menuName = /menu|navigation/i
 
+test("gallery preview is isolated and keeps mobile navigation usable", async ({
+  page,
+}) => {
+  test.setTimeout(60_000)
+  await page.emulateMedia({ colorScheme: "light" })
+  await page.goto("/blocks?type=header")
+
+  const themeToggle = page
+    .getByRole("button", { name: "Switch to dark theme" })
+    .first()
+
+  await expect(themeToggle).toBeEnabled({ timeout: 30_000 })
+
+  const card = page.getByRole("region", { name: "header-01", exact: true })
+  const mobile = card.getByRole("button", { name: "Mobile", exact: true })
+  await expect(async () => {
+    if ((await mobile.getAttribute("aria-pressed")) !== "true")
+      await mobile.click()
+    await expect(mobile).toHaveAttribute("aria-pressed", "true", {
+      timeout: 1_000,
+    })
+  }).toPass({ timeout: 15_000 })
+
+  const frame = card.locator('iframe[title="header-01 preview"]')
+  const preview = frame.contentFrame().getByRole("main")
+  await expect(preview).toBeVisible()
+  expect(
+    await frame.evaluate(
+      (element) =>
+        element instanceof HTMLIFrameElement &&
+        element.contentDocument === null,
+    ),
+  ).toBe(true)
+
+  const toggle = preview.getByRole("button", { name: menuName }).first()
+  await expect(async () => {
+    if ((await toggle.getAttribute("aria-expanded")) !== "true")
+      await toggle.press("Enter")
+    await expect(toggle).toHaveAttribute("aria-expanded", "true", {
+      timeout: 1_000,
+    })
+  }).toPass({ timeout: 15_000 })
+  await expect(
+    preview
+      .getByRole("navigation", { name: "Primary" })
+      .getByRole("link")
+      .first(),
+  ).toBeVisible()
+
+  await themeToggle.click()
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark")
+  await frame.scrollIntoViewIfNeeded()
+  await expect(frame.contentFrame().locator("html")).toHaveAttribute(
+    "data-theme",
+    "dark",
+  )
+})
+
 for (const provider of ["base-ui", "ark-ui"]) {
   const ark = provider === "ark-ui"
   const query = ark ? "?provider=ark-ui" : ""

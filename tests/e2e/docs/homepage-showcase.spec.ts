@@ -550,10 +550,15 @@ test("background sidebar overlays do not move gallery focus", async ({
 
   for (const name of ["sidebar-10", "sidebar-13"]) {
     const frame = page.locator(`iframe[title="${name} preview"]`)
+    await tab.scrollIntoViewIfNeeded()
     await frame.evaluate((node) => node.setAttribute("loading", "eager"))
-    await expect(frame.contentFrame().getByRole("dialog").first()).toBeVisible()
+    await expect(frame.contentFrame().getByRole("main")).toBeAttached()
     await expect(tab).toBeFocused()
     await expect(tab).toBeInViewport()
+
+    await frame.scrollIntoViewIfNeeded()
+    await expect(frame.contentFrame().getByRole("dialog").first()).toBeVisible()
+    await expect(tab).toBeFocused()
   }
 })
 
