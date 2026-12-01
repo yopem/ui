@@ -10,8 +10,8 @@ import {
   DirectoryEmpty,
   DirectoryFrame,
   DirectoryGroup,
-  DirectoryList,
   directoryStyles,
+  renderDirectoryList,
 } from "./member-directory-shared"
 import { ProjectName, projectEntries, projectStatuses } from "./project-shared"
 
@@ -47,11 +47,11 @@ export function Project02({
                 <CardPanel>
                   <DirectoryGroup name={status}>
                     {projects.length ? (
-                      <DirectoryList
-                        entries={projects}
-                        itemXstyle={directoryStyles.row}
-                        renderEntry={renderProject}
-                      />
+                      renderDirectoryList({
+                        entries: projects,
+                        itemXstyle: directoryStyles.row,
+                        renderEntry: renderProject,
+                      })
                     ) : (
                       <DirectoryEmpty>
                         No projects in this stage.
