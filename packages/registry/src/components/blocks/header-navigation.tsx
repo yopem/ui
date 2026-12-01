@@ -234,6 +234,7 @@ export function HeaderBrand({
 }) {
   return (
     <a
+      data-block-hover="control"
       href={href}
       {...stylex.props(styles.control, styles.link, styles.brand, xstyle)}
     >
@@ -248,6 +249,7 @@ export function HeaderMenuButton() {
 
   return (
     <button
+      data-block-hover="control"
       ref={triggerRef}
       type="button"
       aria-expanded={open}
@@ -299,6 +301,7 @@ export function HeaderNavLink({
 
   return (
     <a
+      data-block-hover="control"
       href={link.href}
       aria-current={link.current ? "page" : undefined}
       onClick={handleLinkClick}

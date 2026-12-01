@@ -158,7 +158,11 @@ export function FooterBrand({
   xstyle,
 }: FooterIdentity & { xstyle?: StyleXStyle }) {
   return homeHref ? (
-    <a href={homeHref} {...stylex.props(styles.link, styles.name, xstyle)}>
+    <a
+      data-block-hover="decoration"
+      href={homeHref}
+      {...stylex.props(styles.link, styles.name, xstyle)}
+    >
       {brand}
     </a>
   ) : (
@@ -180,7 +184,11 @@ export function FooterAnchor({
   xstyle?: StyleXStyle
 }) {
   return (
-    <a href={link.href} {...stylex.props(styles.link, xstyle)}>
+    <a
+      data-block-hover="decoration"
+      href={link.href}
+      {...stylex.props(styles.link, xstyle)}
+    >
       {link.label}
     </a>
   )
