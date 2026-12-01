@@ -73,7 +73,11 @@ export function Billing04() {
                   required
                 />
               </Field>
-              <Button type="submit" xstyle={styles.action}>
+              <Button
+                data-block-hover="control"
+                type="submit"
+                xstyle={styles.action}
+              >
                 Preview contact update
               </Button>
               <output>

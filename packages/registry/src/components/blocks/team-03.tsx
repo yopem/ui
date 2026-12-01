@@ -58,6 +58,7 @@ export function Team03() {
           <Wrap>
             {roles.map((option) => (
               <Button
+                data-block-hover="control"
                 key={option}
                 size="sm"
                 variant={role === option ? "default" : "outline"}

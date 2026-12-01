@@ -61,7 +61,11 @@ export function Notification04() {
                 <FieldLabel>End time</FieldLabel>
                 <Input name="end" type="time" defaultValue="08:00" required />
               </Field>
-              <Button type="submit" xstyle={styles.action}>
+              <Button
+                data-block-hover="control"
+                type="submit"
+                xstyle={styles.action}
+              >
                 Save preview
               </Button>
               <output>

@@ -75,6 +75,7 @@ export function Team04() {
                       </Text>
                     </Stack>
                     <Button
+                      data-block-hover="control"
                       variant="outline"
                       size="sm"
                       aria-label={`${isWithdrawn ? "Restore" : "Withdraw"} invitation for ${email}`}

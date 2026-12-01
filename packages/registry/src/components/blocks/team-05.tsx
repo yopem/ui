@@ -67,6 +67,7 @@ export function Team05() {
                     {members.length === 1 ? "member" : "members"}
                   </Text>
                   <Button
+                    data-block-hover="control"
                     variant="outline"
                     size="sm"
                     xstyle={styles.action}

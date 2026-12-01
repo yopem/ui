@@ -50,7 +50,11 @@ export function Notification01() {
                   <Text>{name}</Text>
                   <Text xstyle={styles.muted}>{description}</Text>
                 </Stack>
-                <Switch aria-label={name} defaultChecked={enabled} />
+                <Switch
+                  data-block-hover="control"
+                  aria-label={name}
+                  defaultChecked={enabled}
+                />
               </Wrap>
             ))}
           </Stack>

@@ -56,7 +56,10 @@ export function Security04() {
           </Text>
           {steps.map(({ id: stepId, title, description }) => (
             <Grid key={stepId} xstyle={styles.task}>
-              <Checkbox aria-labelledby={`${id}-${stepId}`} />
+              <Checkbox
+                data-block-hover="control"
+                aria-labelledby={`${id}-${stepId}`}
+              />
               <Stack xstyle={styles.cluster}>
                 <Text id={`${id}-${stepId}`} xstyle={styles.itemTitle}>
                   {title}

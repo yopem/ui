@@ -76,6 +76,7 @@ export function Security03() {
             <Wrap>
               {filters.map((option) => (
                 <Button
+                  data-block-hover="control"
                   key={option}
                   variant={filter === option ? "default" : "outline"}
                   size="sm"

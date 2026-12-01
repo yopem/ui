@@ -67,6 +67,7 @@ export function Security05() {
                 <Text xstyle={styles.itemTitle}>{method.name}</Text>
                 <Text>{method.summary}</Text>
                 <Button
+                  data-block-hover="control"
                   aria-expanded={expanded === method.id}
                   aria-controls={`${id}-${method.id}`}
                   aria-label={`${expanded === method.id ? "Hide" : "Show"} details for ${method.name}`}

@@ -45,6 +45,7 @@ export function Account05() {
               <Wrap xstyle={styles.row}>
                 <Text>Show my profile in the directory</Text>
                 <Switch
+                  data-block-hover="control"
                   name="directory"
                   aria-label="Show my profile in the directory"
                   defaultChecked
@@ -52,10 +53,18 @@ export function Account05() {
               </Wrap>
               <Wrap xstyle={styles.row}>
                 <Text>Show my contact email</Text>
-                <Switch name="email" aria-label="Show my contact email" />
+                <Switch
+                  data-block-hover="control"
+                  name="email"
+                  aria-label="Show my contact email"
+                />
               </Wrap>
 
-              <Button type="submit" xstyle={styles.action}>
+              <Button
+                data-block-hover="control"
+                type="submit"
+                xstyle={styles.action}
+              >
                 Save preview
               </Button>
               <output>

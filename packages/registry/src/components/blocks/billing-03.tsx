@@ -59,6 +59,7 @@ export function Billing03() {
                 </Wrap>
                 <Text xstyle={styles.detail}>Expires {card.expires}</Text>
                 <Button
+                  data-block-hover="control"
                   variant="outline"
                   size="sm"
                   aria-pressed={current}

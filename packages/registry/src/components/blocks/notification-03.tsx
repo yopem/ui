@@ -52,6 +52,7 @@ export function Notification03() {
             <Wrap>
               {options.map((option) => (
                 <Button
+                  data-block-hover="control"
                   key={option}
                   size="sm"
                   type="button"

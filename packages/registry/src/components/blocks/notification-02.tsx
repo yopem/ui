@@ -66,6 +66,7 @@ export function Notification02() {
                       <Text xstyle={styles.muted}>{detail}</Text>
                     </Stack>
                     <Button
+                      data-block-hover="control"
                       type="button"
                       size="sm"
                       variant="outline"

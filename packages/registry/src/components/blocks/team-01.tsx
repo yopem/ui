@@ -64,7 +64,11 @@ export function Team01() {
                 />
               </Field>
               <Text>Invited role: Member</Text>
-              <Button type="submit" xstyle={styles.action}>
+              <Button
+                data-block-hover="control"
+                type="submit"
+                xstyle={styles.action}
+              >
                 Preview invitation
               </Button>
               <output>

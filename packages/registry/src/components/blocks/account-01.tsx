@@ -75,7 +75,11 @@ export function Account01() {
                   />
                 </Field>
               </Grid>
-              <Button type="submit" xstyle={styles.action}>
+              <Button
+                data-block-hover="control"
+                type="submit"
+                xstyle={styles.action}
+              >
                 Save preview
               </Button>
               <output>

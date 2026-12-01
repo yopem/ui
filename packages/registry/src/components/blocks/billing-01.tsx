@@ -77,6 +77,7 @@ export function Billing01() {
         <Wrap>
           {periods.map((option) => (
             <Button
+              data-block-hover="control"
               key={option}
               size="sm"
               variant={period === option ? "default" : "outline"}
@@ -102,6 +103,7 @@ export function Billing01() {
                 </Text>
                 <Text>{description}</Text>
                 <Button
+                  data-block-hover="control"
                   variant="outline"
                   xstyle={styles.action}
                   aria-pressed={

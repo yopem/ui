@@ -62,6 +62,7 @@ export function Billing05() {
             <Wrap>
               {periods.map((option) => (
                 <Button
+                  data-block-hover="control"
                   key={option}
                   size="sm"
                   variant={period === option ? "default" : "outline"}

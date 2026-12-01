@@ -52,7 +52,11 @@ export function Security02() {
                   A device signs in for the first time.
                 </Text>
               </Stack>
-              <Switch aria-labelledby={`${id}-sign-in`} defaultChecked />
+              <Switch
+                data-block-hover="control"
+                aria-labelledby={`${id}-sign-in`}
+                defaultChecked
+              />
             </Grid>
             <Grid xstyle={styles.row}>
               <Stack xstyle={styles.cluster}>
@@ -63,7 +67,10 @@ export function Security02() {
                   A weekly summary of sign-in activity.
                 </Text>
               </Stack>
-              <Switch aria-labelledby={`${id}-summary`} />
+              <Switch
+                data-block-hover="control"
+                aria-labelledby={`${id}-summary`}
+              />
             </Grid>
           </Stack>
         </CardPanel>

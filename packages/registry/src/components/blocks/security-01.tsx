@@ -84,6 +84,7 @@ export function Security01() {
                     </Stack>
                     {current ? null : (
                       <Button
+                        data-block-hover="control"
                         aria-disabled={isEnded}
                         aria-label={`${isEnded ? "Ended session on" : "End session on"} ${device}`}
                         variant="outline"
