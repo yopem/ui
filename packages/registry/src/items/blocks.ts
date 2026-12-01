@@ -422,7 +422,15 @@ const contentBlocks = [
   {
     family: "dashboard",
     title: "Dashboard",
-    parts: ["button", "fieldset", "heading", "stack", "text", "wrap"],
+    parts: [
+      "button",
+      "fieldset",
+      "heading",
+      "stack",
+      "text",
+      "wrap",
+      "use-event-callback",
+    ],
     items: [
       [
         "Compare orders, revenue, and open requests for two periods.",
@@ -440,7 +448,15 @@ const contentBlocks = [
   {
     family: "account",
     title: "Account",
-    parts: ["button", "card", "form", "heading", "stack", "text"],
+    parts: [
+      "button",
+      "card",
+      "form",
+      "heading",
+      "stack",
+      "text",
+      "use-event-callback",
+    ],
     items: [
       [
         "Change the name and role in an example profile.",
@@ -472,15 +488,23 @@ const contentBlocks = [
       ["Turn example delivery channels on or off.", ["card", "switch", "wrap"]],
       [
         "Read and clear sample notifications in an inbox.",
-        ["button", "card", "list", "wrap"],
+        ["button", "card", "list", "wrap", "use-event-callback"],
       ],
       [
         "Choose a schedule for example notification summaries.",
-        ["button", "card", "fieldset", "wrap"],
+        ["button", "card", "fieldset", "wrap", "use-event-callback"],
       ],
       [
         "Set a local time range to pause example notifications.",
-        ["button", "card", "field", "form", "grid", "input"],
+        [
+          "button",
+          "card",
+          "field",
+          "form",
+          "grid",
+          "input",
+          "use-event-callback",
+        ],
       ],
       [
         "Choose which workspace events send example notifications.",
@@ -574,6 +598,7 @@ const contentBlocks = [
       "stack",
       "table",
       "text",
+      "use-event-callback",
     ],
     items: [
       ["Search a directory of team members.", ["avatar", "card", "hstack"]],
@@ -596,6 +621,7 @@ const contentBlocks = [
       "stack",
       "table",
       "text",
+      "use-event-callback",
     ],
     items: [
       ["Search a table of customer accounts.", []],
@@ -621,6 +647,7 @@ const contentBlocks = [
       "stack",
       "table",
       "text",
+      "use-event-callback",
     ],
     items: [
       ["Search a gallery of projects.", ["card", "flex"]],
