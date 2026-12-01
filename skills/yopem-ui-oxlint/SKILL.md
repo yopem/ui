@@ -141,7 +141,9 @@ these default source prefixes:
 
 ```json
 [
+  "@/components/blocks/",
   "@/components/ui/",
+  "@registry/components/blocks/",
   "@registry/components/ui/",
   "@registry/providers/base-ui/components/ui/",
   "@registry/providers/ark-ui/components/ui/",
@@ -156,8 +158,8 @@ components. Use `stylex.props` for these upstream components, not Yopem's
 `xstyle` prop.
 
 Default detection includes AspectRatio, Container, List, ListItem, Strong,
-Figcaption, and Pre. Registry Link is excluded from the default component-name
-set.
+Figcaption, Pre, and StyleX block parts. Default detection does not include
+registry Link.
 
 For custom aliases or shared packages, set `componentSources` on both rules. The
 option replaces defaults. Include every source prefix the project uses. The

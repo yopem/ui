@@ -613,6 +613,9 @@ test.each([
   ["@registry/providers/ark-ui/components/ui/toggle-group", "ToggleGroup"],
   ["@registry/components/ui/box", "Box"],
   ["@/components/ui/toggle-group", "ToggleGroup"],
+  ["@/components/blocks/footer-shared", "FooterFrame"],
+  ["@/components/blocks/feed-shared", "FeedItemTitle"],
+  ["@registry/components/blocks/blog-post-shared", "BlogPostByline"],
 ])("styling rules recognize Yopem components from %s", (source, component) => {
   const result = lint(
     `import * as sx from "@stylexjs/stylex";

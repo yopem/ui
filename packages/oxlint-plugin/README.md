@@ -57,8 +57,10 @@ native semantics, events, and ref types. See the
 Default component detection includes all public StyleX components except Link.
 This includes AspectRatio, Container, List, ListItem, Pre, Strong, and
 Figcaption. Base UI and Ark UI React copies both use `@/components/ui/`. The
-rules also recognize these repository import prefixes:
+rules recognize StyleX block parts from `@/components/blocks/`. The rules also
+recognize these repository import prefixes:
 
+- `@registry/components/blocks/` for shared block parts
 - `@registry/components/ui/` for shared components
 - `@registry/providers/base-ui/components/ui/` for Base UI components
 - `@registry/providers/ark-ui/components/ui/` for Ark UI React components
