@@ -1,10 +1,11 @@
 "use client"
 
 import type { StyleXStyle } from "@registry/lib/stylex"
-import type { ReactNode } from "react"
+import type { ChangeEvent, ReactNode } from "react"
 
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import { Input } from "@registry/providers/base-ui/components/ui/input"
 import { Label } from "@registry/providers/base-ui/components/ui/label"
@@ -123,15 +124,15 @@ export function DirectorySearch({
 }) {
   const id = useId()
 
+  const handleChange = useEventCallback(
+    (event: ChangeEvent<HTMLInputElement>) =>
+      onChange(event.currentTarget.value),
+  )
+
   return (
     <Stack xstyle={[directoryStyles.tight, styles.search]}>
       <Label htmlFor={id}>{label}</Label>
-      <Input
-        id={id}
-        type="search"
-        value={value}
-        onChange={(event) => onChange(event.currentTarget.value)}
-      />
+      <Input id={id} type="search" value={value} onChange={handleChange} />
       <DirectoryStatus>
         {count === 0
           ? "No matches."
@@ -164,17 +165,25 @@ export function groupDirectory<Entry>(
   return [...groups]
 }
 
-export function DirectoryList<Entry extends { id: string }>({
-  entries,
-  renderEntry,
-  xstyle,
-  itemXstyle,
-}: {
+interface DirectoryListProps<Entry> {
   entries: readonly Entry[]
   renderEntry: (entry: Entry) => ReactNode
   xstyle?: StyleXStyle
   itemXstyle?: StyleXStyle
-}) {
+}
+
+export function DirectoryList<Entry extends { id: string }>(
+  props: DirectoryListProps<Entry>,
+) {
+  return renderDirectoryList(props)
+}
+
+export function renderDirectoryList<Entry extends { id: string }>({
+  entries,
+  renderEntry,
+  xstyle,
+  itemXstyle,
+}: DirectoryListProps<Entry>) {
   return entries.length ? (
     <List xstyle={[styles.list, xstyle]}>
       {entries.map((entry) => (
@@ -240,15 +249,23 @@ export function DirectoryDisclosure({
   )
 }
 
-export function DirectoryTable<Entry extends { id: string }>({
-  title,
-  entries,
-  columns,
-}: {
+interface DirectoryTableProps<Entry> {
   title: string
   entries: readonly Entry[]
   columns: readonly { label: string; render: (entry: Entry) => ReactNode }[]
-}) {
+}
+
+export function DirectoryTable<Entry extends { id: string }>(
+  props: DirectoryTableProps<Entry>,
+) {
+  return renderDirectoryTable(props)
+}
+
+export function renderDirectoryTable<Entry extends { id: string }>({
+  title,
+  entries,
+  columns,
+}: DirectoryTableProps<Entry>) {
   return entries.length ? (
     <Table aria-label={title} rowBorders>
       <TableHeader>
