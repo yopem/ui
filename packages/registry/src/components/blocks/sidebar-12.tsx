@@ -1,5 +1,7 @@
 "use client"
 
+import type { MouseEvent } from "react"
+
 import {
   sidebarLayoutStyles,
   SidebarWorkspace,
@@ -7,6 +9,7 @@ import {
 import { Calendar } from "@registry/components/ui/calendar"
 import { HStack } from "@registry/components/ui/hstack"
 import { Text } from "@registry/components/ui/text"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { Checkbox } from "@registry/providers/base-ui/components/ui/checkbox"
 import {
   Collapsible,
@@ -73,8 +76,25 @@ const styles = stylex.create({
 
 export function Sidebar12() {
   const sidebarRef = useRef<HTMLDivElement>(null)
+  const [sidebarPortalProps] = useState(() => ({ container: sidebarRef }))
+
   const [selected, setSelected] = useState("October 2024")
+
+  const handleSelection = useEventCallback((event: MouseEvent<HTMLElement>) => {
+    const selection = event.currentTarget.dataset.selection
+
+    if (selection !== undefined) setSelected(selection)
+  })
+
   const [date, setDate] = useState<Date | undefined>(() => new Date(2024, 9, 1))
+
+  function monthChange(month: Date) {
+    setSelected(
+      month.toLocaleDateString("en-US", { month: "long", year: "numeric" }),
+    )
+  }
+
+  const handleMonthChange = useEventCallback(monthChange)
 
   return (
     <SidebarProvider xstyle={styles.frame}>
@@ -87,14 +107,7 @@ export function Sidebar12() {
             defaultMonth={date}
             selected={date}
             onSelect={setDate}
-            onMonthChange={(month) =>
-              setSelected(
-                month.toLocaleDateString("en-US", {
-                  month: "long",
-                  year: "numeric",
-                }),
-              )
-            }
+            onMonthChange={handleMonthChange}
           />
         </SidebarHeader>
         <SidebarContent>
@@ -128,17 +141,19 @@ export function Sidebar12() {
         <SidebarFooter>
           <Menu>
             <MenuTrigger xstyle={sidebarLayoutStyles.row}>Account</MenuTrigger>
-            <MenuPopup portalProps={{ container: sidebarRef }}>
+            <MenuPopup portalProps={sidebarPortalProps}>
               <MenuRadioGroup value={selected}>
                 <MenuRadioItem
                   value="Profile"
-                  onClick={() => setSelected("Profile")}
+                  data-selection="Profile"
+                  onClick={handleSelection}
                 >
                   Profile
                 </MenuRadioItem>
                 <MenuRadioItem
                   value="Preferences"
-                  onClick={() => setSelected("Preferences")}
+                  data-selection="Preferences"
+                  onClick={handleSelection}
                 >
                   Preferences
                 </MenuRadioItem>

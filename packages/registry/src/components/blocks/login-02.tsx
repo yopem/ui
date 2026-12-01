@@ -1,8 +1,11 @@
 "use client"
 
+import type { FormEvent } from "react"
+
 import { GitHubIcon } from "@registry/components/icons/social"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { Button } from "@registry/providers/base-ui/components/ui/button"
 import {
   Field,
@@ -13,7 +16,6 @@ import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import { Input } from "@registry/providers/base-ui/components/ui/input"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { useId } from "react"
 
 const styles = stylex.create({
   page: {
@@ -53,7 +55,12 @@ export function Login02({
   onSubmit?: (data: FormData) => void
   onProvider?: (provider: string) => void
 } = {}) {
-  const id = useId()
+  const handleSubmit = useEventCallback((event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    onSubmit?.(new FormData(event.currentTarget))
+  })
+
+  const handleGitHubClick = useEventCallback(() => onProvider?.("GitHub"))
 
   return (
     <Stack xstyle={styles.page}>
@@ -63,17 +70,11 @@ export function Login02({
           <Stack>
             <Heading>Login to your account</Heading>
             <Text>Enter your account details below.</Text>
-            <Form
-              onSubmit={(event) => {
-                event.preventDefault()
-                onSubmit?.(new FormData(event.currentTarget))
-              }}
-            >
+            <Form onSubmit={handleSubmit}>
               <Stack>
                 <Field>
-                  <FieldLabel htmlFor={id + "-email"}>Email</FieldLabel>
+                  <FieldLabel>Email</FieldLabel>
                   <Input
-                    id={id + "-email"}
                     name="email"
                     type="email"
                     autoComplete="email"
@@ -81,9 +82,8 @@ export function Login02({
                   />
                 </Field>
                 <Field>
-                  <FieldLabel htmlFor={id + "-password"}>Password</FieldLabel>
+                  <FieldLabel>Password</FieldLabel>
                   <Input
-                    id={id + "-password"}
                     name="password"
                     type="password"
                     autoComplete="current-password"
@@ -94,11 +94,7 @@ export function Login02({
                 <Button type="submit">Login</Button>
               </Stack>
             </Form>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onProvider?.("GitHub")}
-            >
+            <Button type="button" variant="outline" onClick={handleGitHubClick}>
               <GitHubIcon />
               Continue with GitHub
             </Button>

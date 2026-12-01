@@ -1,10 +1,13 @@
 "use client"
 
+import type { MouseEvent } from "react"
+
 import {
   sidebarLayoutStyles,
   SidebarWorkspace,
 } from "@registry/components/blocks/sidebar-workspace"
 import { Text } from "@registry/components/ui/text"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import {
   Collapsible,
   CollapsibleTrigger,
@@ -87,6 +90,12 @@ const tree: Entry[] = [
   { name: "README.md" },
 ]
 
+const changedFiles: readonly Entry[] = [
+  { name: "README.md" },
+  { name: "src/routes/api/hello.ts" },
+  { name: "src/routes/__root.tsx" },
+]
+
 function Files({
   entries,
   path,
@@ -98,6 +107,14 @@ function Files({
   selected: string
   select: (path: string) => void
 }) {
+  function fileSelection(event: MouseEvent<HTMLElement>) {
+    const file = event.currentTarget.dataset.file
+
+    if (file !== undefined) select(file)
+  }
+
+  const handleFileSelection = useEventCallback(fileSelection)
+
   return (
     <SidebarMenu>
       {entries.map((entry) => {
@@ -108,7 +125,8 @@ function Files({
             <SidebarMenuItem key={file}>
               <SidebarMenuButton
                 isActive={selected === file}
-                onClick={() => select(file)}
+                data-file={file}
+                onClick={handleFileSelection}
               >
                 <FileIcon aria-hidden="true" size={16} />
                 <SidebarMenuText>{entry.name}</SidebarMenuText>
@@ -162,11 +180,7 @@ export function Sidebar11() {
           <SidebarGroup>
             <SidebarGroupLabel>Changes</SidebarGroupLabel>
             <Files
-              entries={[
-                { name: "README.md" },
-                { name: "src/routes/api/hello.ts" },
-                { name: "src/routes/__root.tsx" },
-              ]}
+              entries={changedFiles}
               path=""
               selected={selected}
               select={setSelected}

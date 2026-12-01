@@ -1,6 +1,6 @@
 "use client"
 
-import type { ComponentProps, ReactNode } from "react"
+import type { ComponentProps, MouseEvent, ReactNode } from "react"
 
 import {
   sidebarLayoutStyles,
@@ -8,6 +8,7 @@ import {
   SidebarWorkspace,
 } from "@registry/components/blocks/sidebar-workspace"
 import { NativeSelect } from "@registry/components/ui/native-select"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import {
   Collapsible,
   CollapsiblePanel,
@@ -159,6 +160,14 @@ export function Sidebar10({
 } = {}) {
   const [selected, setSelected] = useState("Project Management & Task Tracking")
 
+  function selectItem(event: MouseEvent<HTMLElement>) {
+    const selection = event.currentTarget.dataset.selection
+
+    if (selection !== undefined) setSelected(selection)
+  }
+
+  const handleSelection = useEventCallback(selectItem)
+
   return (
     <SidebarProvider xstyle={styles.frame}>
       <Sidebar xstyle={styles.panel}>
@@ -197,7 +206,8 @@ export function Sidebar10({
                       <SidebarMenuItem key={label}>
                         <SidebarMenuButton
                           isActive={label === selected}
-                          onClick={() => setSelected(label)}
+                          data-selection={label}
+                          onClick={handleSelection}
                         >
                           {navigationIcons.get(label) ?? (
                             <FileTextIcon aria-hidden="true" size={16} />
@@ -219,7 +229,8 @@ export function Sidebar10({
                   <SidebarMenuItem key={label}>
                     <SidebarMenuButton
                       isActive={label === selected}
-                      onClick={() => setSelected(label)}
+                      data-selection={label}
+                      onClick={handleSelection}
                     >
                       {navigationIcons.get(label) ?? (
                         <FileTextIcon aria-hidden="true" size={16} />
@@ -263,7 +274,10 @@ export function Sidebar10({
                       "Export",
                     ].map((action) => (
                       <SidebarMenuItem key={action}>
-                        <SidebarMenuButton onClick={() => setSelected(action)}>
+                        <SidebarMenuButton
+                          data-selection={action}
+                          onClick={handleSelection}
+                        >
                           {action}
                         </SidebarMenuButton>
                       </SidebarMenuItem>

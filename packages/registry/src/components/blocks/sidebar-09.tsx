@@ -1,5 +1,7 @@
 "use client"
 
+import type { MouseEvent } from "react"
+
 import {
   sidebarLayoutStyles,
   SidebarWorkspace,
@@ -7,6 +9,7 @@ import {
 import { HStack } from "@registry/components/ui/hstack"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import {
   Menu,
@@ -172,12 +175,34 @@ const styles = stylex.create({
 
 export function Sidebar09() {
   const sidebarRef = useRef<HTMLDivElement>(null)
+  const [sidebarPortalProps] = useState(() => ({ container: sidebarRef }))
+
   const [selected, setSelected] = useState("Inbox")
   const [open, setOpen] = useState(true)
   const [subject, setSubject] = useState("")
   const folderMessages = messages.filter((item) => item.folder === selected)
 
   const message = folderMessages.find((item) => item.subject === subject)
+
+  function folderSelection(event: MouseEvent<HTMLElement>) {
+    const folder = event.currentTarget.dataset.folder
+
+    if (folder === undefined) return
+
+    setSubject("")
+    setSelected(folder)
+    setOpen(true)
+  }
+
+  const handleFolderSelection = useEventCallback(folderSelection)
+
+  function messageSelection(event: MouseEvent<HTMLButtonElement>) {
+    const subject = event.currentTarget.dataset.subject
+
+    if (subject !== undefined) setSubject(subject)
+  }
+
+  const handleMessageSelection = useEventCallback(messageSelection)
 
   return (
     <SidebarProvider open={open} onOpenChange={setOpen} xstyle={styles.frame}>
@@ -203,11 +228,8 @@ export function Sidebar09() {
                         aria-label={label}
                         title={label}
                         isActive={selected === label}
-                        onClick={() => {
-                          setSubject("")
-                          setSelected(label)
-                          setOpen(true)
-                        }}
+                        data-folder={label}
+                        onClick={handleFolderSelection}
                       >
                         <Icon aria-hidden="true" size={16} />
                       </SidebarMenuButton>
@@ -221,17 +243,19 @@ export function Sidebar09() {
                 <MenuTrigger xstyle={sidebarLayoutStyles.row}>
                   Account
                 </MenuTrigger>
-                <MenuPopup portalProps={{ container: sidebarRef }}>
+                <MenuPopup portalProps={sidebarPortalProps}>
                   <MenuRadioGroup value={selected}>
                     <MenuRadioItem
                       value="Profile"
-                      onClick={() => setSelected("Profile")}
+                      data-selection="Profile"
+                      onClick={handleFolderSelection}
                     >
                       Profile
                     </MenuRadioItem>
                     <MenuRadioItem
                       value="Preferences"
-                      onClick={() => setSelected("Preferences")}
+                      data-selection="Preferences"
+                      onClick={handleFolderSelection}
                     >
                       Preferences
                     </MenuRadioItem>
@@ -251,7 +275,8 @@ export function Sidebar09() {
                     <SidebarMenuButton
                       xstyle={styles.mail}
                       isActive={message?.subject === item.subject}
-                      onClick={() => setSubject(item.subject)}
+                      data-subject={item.subject}
+                      onClick={handleMessageSelection}
                     >
                       <SidebarMenuText xstyle={styles.mailHeader}>
                         {item.name}

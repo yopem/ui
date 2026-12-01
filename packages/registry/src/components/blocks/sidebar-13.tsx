@@ -1,11 +1,12 @@
 "use client"
 
-import type { ComponentProps, ReactNode } from "react"
+import type { ChangeEvent, ComponentProps, MouseEvent, ReactNode } from "react"
 
 import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
 import { NativeSelect } from "@registry/components/ui/native-select"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import {
   Dialog,
   DialogTrigger,
@@ -117,6 +118,20 @@ export function Sidebar13({
 } = {}) {
   const [selected, setSelected] = useState("Notifications")
 
+  function sectionChange(event: ChangeEvent<HTMLSelectElement>) {
+    setSelected(event.currentTarget.value)
+  }
+
+  const handleSectionChange = useEventCallback(sectionChange)
+
+  function selectItem(event: MouseEvent<HTMLElement>) {
+    const selection = event.currentTarget.dataset.selection
+
+    if (selection !== undefined) setSelected(selection)
+  }
+
+  const handleSelection = useEventCallback(selectItem)
+
   return (
     <Stack xstyle={styles.launcher}>
       <Dialog defaultOpen={defaultOpen}>
@@ -141,7 +156,8 @@ export function Sidebar13({
                         <SidebarMenuItem key={label}>
                           <SidebarMenuButton
                             isActive={label === selected}
-                            onClick={() => setSelected(label)}
+                            data-selection={label}
+                            onClick={handleSelection}
                           >
                             {navigationIcons.get(label) ?? (
                               <FileTextIcon aria-hidden="true" size={16} />
@@ -165,7 +181,7 @@ export function Sidebar13({
                   <NativeSelect
                     aria-label="Settings section"
                     value={selected}
-                    onChange={(event) => setSelected(event.currentTarget.value)}
+                    onChange={handleSectionChange}
                   >
                     {groups
                       .flatMap((group) => group.items)

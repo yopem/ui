@@ -1,9 +1,12 @@
 "use client"
 
+import type { MouseEvent } from "react"
+
 import {
   SidebarWorkspace,
   SidebarIdentity,
 } from "@registry/components/blocks/sidebar-workspace"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import {
   Sidebar,
@@ -90,6 +93,14 @@ export function Sidebar03() {
   const contentId = useId()
   const [selected, setSelected] = useState("TanStack Query")
 
+  function selectItem(event: MouseEvent<HTMLElement>) {
+    const selection = event.currentTarget.dataset.selection
+
+    if (selection !== undefined) setSelected(selection)
+  }
+
+  const handleSelection = useEventCallback(selectItem)
+
   return (
     <SidebarProvider xstyle={styles.frame}>
       <Sidebar xstyle={styles.panel}>
@@ -112,7 +123,8 @@ export function Sidebar03() {
                         <SidebarMenuSubButton
                           href={`#${contentId}`}
                           isActive={selected === label}
-                          onClick={() => setSelected(label)}
+                          data-selection={label}
+                          onClick={handleSelection}
                         >
                           {label}
                         </SidebarMenuSubButton>

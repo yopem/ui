@@ -321,12 +321,14 @@ export const blockItems: SourceItem[] = [
 ].map(({ name, title, description, parts }) => {
   const header = name.startsWith("header-")
   const footer = name.startsWith("footer-")
+  const auth = name.startsWith("login-") || name.startsWith("signup-")
+  const sidebar = name.startsWith("sidebar-")
 
   const sharedPath = header
     ? "components/blocks/header-navigation.tsx"
     : footer
       ? "components/blocks/footer-shared.tsx"
-      : name.startsWith("sidebar-")
+      : sidebar
         ? "components/blocks/sidebar-workspace.tsx"
         : name === "signup-03"
           ? null
@@ -342,7 +344,11 @@ export const blockItems: SourceItem[] = [
     peerDependencies: header
       ? ["react@>=19 <20", "react-dom@>=19 <20"]
       : ["react@>=18 <20", "react-dom@>=18 <20"],
-    registryDependencies: ["base", ...parts],
+    registryDependencies: [
+      "base",
+      ...parts,
+      ...(auth || sidebar ? ["use-event-callback"] : []),
+    ],
     type: "registry:ui",
     files: [
       {

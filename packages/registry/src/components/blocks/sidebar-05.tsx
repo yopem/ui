@@ -1,10 +1,13 @@
 "use client"
 
+import type { ChangeEvent, MouseEvent } from "react"
+
 import {
   sidebarLayoutStyles,
   SidebarWorkspace,
   SidebarIdentity,
 } from "@registry/components/blocks/sidebar-workspace"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import {
   Collapsible,
   CollapsibleTrigger,
@@ -98,6 +101,20 @@ export function Sidebar05() {
   const [selected, setSelected] = useState("TanStack Query")
   const [search, setSearch] = useState("")
 
+  function searchChange(event: ChangeEvent<HTMLInputElement>) {
+    setSearch(event.currentTarget.value)
+  }
+
+  const handleSearchChange = useEventCallback(searchChange)
+
+  function selectItem(event: MouseEvent<HTMLElement>) {
+    const selection = event.currentTarget.dataset.selection
+
+    if (selection !== undefined) setSelected(selection)
+  }
+
+  const handleSelection = useEventCallback(selectItem)
+
   return (
     <SidebarProvider xstyle={styles.frame}>
       <Sidebar xstyle={styles.panel}>
@@ -112,7 +129,7 @@ export function Sidebar05() {
             aria-label="Search navigation"
             placeholder="Search the docs…"
             value={search}
-            onChange={(event) => setSearch(event.currentTarget.value)}
+            onChange={handleSearchChange}
           />
         </SidebarHeader>
         <SidebarContent>
@@ -144,7 +161,8 @@ export function Sidebar05() {
                               <SidebarMenuSubButton
                                 href={`#${contentId}`}
                                 isActive={selected === label}
-                                onClick={() => setSelected(label)}
+                                data-selection={label}
+                                onClick={handleSelection}
                               >
                                 {label}
                               </SidebarMenuSubButton>

@@ -1,6 +1,6 @@
 "use client"
 
-import type { ReactNode } from "react"
+import type { ChangeEvent, MouseEvent, ReactNode } from "react"
 
 import {
   sidebarLayoutStyles,
@@ -9,6 +9,7 @@ import {
 } from "@registry/components/blocks/sidebar-workspace"
 import { HStack } from "@registry/components/ui/hstack"
 import { Text } from "@registry/components/ui/text"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import {
   Collapsible,
   CollapsiblePanel,
@@ -138,9 +139,25 @@ const styles = stylex.create({
 
 export function Sidebar16() {
   const sidebarRef = useRef<HTMLDivElement>(null)
+  const [sidebarPortalProps] = useState(() => ({ container: sidebarRef }))
+
   const contentId = useId()
   const [selected, setSelected] = useState("Data Fetching")
   const [search, setSearch] = useState("")
+
+  function searchChange(event: ChangeEvent<HTMLInputElement>) {
+    setSearch(event.currentTarget.value)
+  }
+
+  const handleSearchChange = useEventCallback(searchChange)
+
+  function selectItem(event: MouseEvent<HTMLElement>) {
+    const selection = event.currentTarget.dataset.selection
+
+    if (selection !== undefined) setSelected(selection)
+  }
+
+  const handleSelection = useEventCallback(selectItem)
 
   return (
     <SidebarProvider xstyle={styles.frame}>
@@ -156,7 +173,7 @@ export function Sidebar16() {
           aria-label="Search navigation"
           placeholder="Type to search…"
           value={search}
-          onChange={(event) => setSearch(event.currentTarget.value)}
+          onChange={handleSearchChange}
         />
       </section>
       <HStack xstyle={styles.row}>
@@ -200,7 +217,8 @@ export function Sidebar16() {
                                 <SidebarMenuSubButton
                                   href={`#${contentId}`}
                                   isActive={selected === label}
-                                  onClick={() => setSelected(label)}
+                                  data-selection={label}
+                                  onClick={handleSelection}
                                 >
                                   {label}
                                 </SidebarMenuSubButton>
@@ -222,7 +240,8 @@ export function Sidebar16() {
                     <SidebarMenuItem key={label}>
                       <SidebarMenuButton
                         isActive={label === selected}
-                        onClick={() => setSelected(label)}
+                        data-selection={label}
+                        onClick={handleSelection}
                       >
                         {navigationIcons.get(label) ?? (
                           <FileTextIcon aria-hidden="true" size={16} />
@@ -240,17 +259,19 @@ export function Sidebar16() {
               <MenuTrigger xstyle={sidebarLayoutStyles.row}>
                 Account
               </MenuTrigger>
-              <MenuPopup portalProps={{ container: sidebarRef }}>
+              <MenuPopup portalProps={sidebarPortalProps}>
                 <MenuRadioGroup value={selected}>
                   <MenuRadioItem
                     value="Profile"
-                    onClick={() => setSelected("Profile")}
+                    data-selection="Profile"
+                    onClick={handleSelection}
                   >
                     Profile
                   </MenuRadioItem>
                   <MenuRadioItem
                     value="Preferences"
-                    onClick={() => setSelected("Preferences")}
+                    data-selection="Preferences"
+                    onClick={handleSelection}
                   >
                     Preferences
                   </MenuRadioItem>

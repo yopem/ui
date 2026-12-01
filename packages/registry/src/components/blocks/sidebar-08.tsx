@@ -1,12 +1,13 @@
 "use client"
 
-import type { ReactNode } from "react"
+import type { MouseEvent, ReactNode } from "react"
 
 import {
   sidebarLayoutStyles,
   SidebarWorkspace,
   SidebarIdentity,
 } from "@registry/components/blocks/sidebar-workspace"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import {
   Collapsible,
   CollapsiblePanel,
@@ -108,8 +109,18 @@ const styles = stylex.create({
 
 export function Sidebar08() {
   const sidebarRef = useRef<HTMLDivElement>(null)
+  const [sidebarPortalProps] = useState(() => ({ container: sidebarRef }))
+
   const contentId = useId()
   const [selected, setSelected] = useState("Data Fetching")
+
+  function selectItem(event: MouseEvent<HTMLElement>) {
+    const selection = event.currentTarget.dataset.selection
+
+    if (selection !== undefined) setSelected(selection)
+  }
+
+  const handleSelection = useEventCallback(selectItem)
 
   return (
     <SidebarProvider xstyle={styles.frame}>
@@ -150,7 +161,8 @@ export function Sidebar08() {
                             <SidebarMenuSubButton
                               href={`#${contentId}`}
                               isActive={selected === label}
-                              onClick={() => setSelected(label)}
+                              data-selection={label}
+                              onClick={handleSelection}
                             >
                               {label}
                             </SidebarMenuSubButton>
@@ -171,7 +183,8 @@ export function Sidebar08() {
                   <SidebarMenuItem key={label}>
                     <SidebarMenuButton
                       isActive={label === selected}
-                      onClick={() => setSelected(label)}
+                      data-selection={label}
+                      onClick={handleSelection}
                     >
                       {navigationIcons.get(label) ?? (
                         <FileTextIcon aria-hidden="true" size={16} />
@@ -187,17 +200,19 @@ export function Sidebar08() {
         <SidebarFooter>
           <Menu>
             <MenuTrigger xstyle={sidebarLayoutStyles.row}>Account</MenuTrigger>
-            <MenuPopup portalProps={{ container: sidebarRef }}>
+            <MenuPopup portalProps={sidebarPortalProps}>
               <MenuRadioGroup value={selected}>
                 <MenuRadioItem
                   value="Profile"
-                  onClick={() => setSelected("Profile")}
+                  data-selection="Profile"
+                  onClick={handleSelection}
                 >
                   Profile
                 </MenuRadioItem>
                 <MenuRadioItem
                   value="Preferences"
-                  onClick={() => setSelected("Preferences")}
+                  data-selection="Preferences"
+                  onClick={handleSelection}
                 >
                   Preferences
                 </MenuRadioItem>

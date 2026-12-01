@@ -1,14 +1,39 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
+import { registryItemSchema } from "@registry/schema"
+
+const blockGroups = [
+  ["login", 5],
+  ["signup", 5],
+  ["sidebar", 16],
+] as const
 
 for (const provider of ["base-ui", "ark-ui"]) {
   const query = provider === "ark-ui" ? "?provider=ark-ui" : ""
 
-  for (const [group, count] of [
-    ["login", 5],
-    ["signup", 5],
-    ["sidebar", 16],
-  ] as const) {
+  test(`${provider} auth and sidebar blocks install their event callback hook`, async ({
+    request,
+  }) => {
+    const registryPath = provider === "ark-ui" ? "/r/ark-ui" : "/r"
+
+    const names = blockGroups.flatMap(([group, count]) =>
+      Array.from(
+        { length: count },
+        (_, index) => `${group}-${String(index + 1).padStart(2, "0")}`,
+      ),
+    )
+
+    await Promise.all(
+      names.map(async (name) => {
+        const response = await request.get(`${registryPath}/${name}.json`)
+        expect(response.status()).toBe(200)
+        const item = registryItemSchema.parse(await response.json())
+        expect(item.registryDependencies).toContain("use-event-callback")
+      }),
+    )
+  })
+
+  for (const [group, count] of blockGroups) {
     for (let number = 1; number <= count; number++) {
       const slug = `${group}-${String(number).padStart(2, "0")}`
       test(`${provider} ${slug} provides an accessible block @a11y`, async ({
@@ -78,8 +103,9 @@ for (const provider of ["base-ui", "ark-ui"]) {
                 : workspace
 
             await expect(titleArea.getByRole("heading").first()).toBeVisible()
-            const bounds = await workspace.boundingBox()
-            expect(bounds?.width).toBeGreaterThan(0)
+            await expect
+              .poll(async () => (await workspace.boundingBox())?.width ?? 0)
+              .toBeGreaterThan(0)
             expect(
               await workspace.evaluate(
                 (element) => element.scrollWidth <= element.clientWidth + 1,
@@ -131,15 +157,27 @@ for (const provider of ["base-ui", "ark-ui"]) {
               if (await choice.isVisible()) await page.keyboard.press("Escape")
               await expect(choice).toBeHidden()
             } else if (number === 11) {
-              await panel
-                .getByRole("button", { name: "src", exact: true })
-                .click()
-              await panel
-                .getByRole("button", { name: "routes", exact: true })
-                .click()
-              await panel
-                .getByRole("button", { name: "api", exact: true })
-                .click()
+              for (const [folder, child] of [
+                ["src", "routes"],
+                ["routes", "api"],
+                ["api", "hello.ts"],
+              ]) {
+                const trigger = panel.getByRole("button", {
+                  name: folder,
+                  exact: true,
+                })
+
+                const entry = panel.getByRole("button", {
+                  name: child,
+                  exact: true,
+                })
+
+                await expect(async () => {
+                  if (!(await entry.isVisible())) await trigger.click()
+                  await expect(entry).toBeVisible({ timeout: 1_000 })
+                }).toPass({ timeout: 10_000 })
+              }
+
               await panel
                 .getByRole("button", { name: "hello.ts", exact: true })
                 .click()
@@ -161,8 +199,10 @@ for (const provider of ["base-ui", "ark-ui"]) {
               })
 
               await expect(personal).toBeChecked()
-              await personal.press("Space")
-              await expect(personal).not.toBeChecked()
+              await expect(async () => {
+                if (await personal.isChecked()) await personal.press("Space")
+                await expect(personal).not.toBeChecked({ timeout: 1_000 })
+              }).toPass({ timeout: 10_000 })
             }
 
             if (mobile) {

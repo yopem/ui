@@ -1,8 +1,11 @@
 "use client"
 
+import type { FormEvent } from "react"
+
 import { AppleIcon, GoogleIcon } from "@registry/components/icons/social"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { Button } from "@registry/providers/base-ui/components/ui/button"
 import {
   Field,
@@ -13,7 +16,6 @@ import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import { Input } from "@registry/providers/base-ui/components/ui/input"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { useId } from "react"
 
 const styles = stylex.create({
   page: {
@@ -40,7 +42,14 @@ export function Signup05({
   onSubmit?: (data: FormData) => void
   onProvider?: (provider: string) => void
 } = {}) {
-  const id = useId()
+  const handleSubmit = useEventCallback((event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    onSubmit?.(new FormData(event.currentTarget))
+  })
+
+  const handleAppleClick = useEventCallback(() => onProvider?.("Apple"))
+
+  const handleGoogleClick = useEventCallback(() => onProvider?.("Google"))
 
   return (
     <Stack xstyle={styles.page}>
@@ -48,17 +57,11 @@ export function Signup05({
         <Stack>
           <Heading>Welcome to Acme Inc.</Heading>
           <Text>Enter your email to continue.</Text>
-          <Form
-            onSubmit={(event) => {
-              event.preventDefault()
-              onSubmit?.(new FormData(event.currentTarget))
-            }}
-          >
+          <Form onSubmit={handleSubmit}>
             <Stack>
               <Field>
-                <FieldLabel htmlFor={id + "-email"}>Email</FieldLabel>
+                <FieldLabel>Email</FieldLabel>
                 <Input
-                  id={id + "-email"}
                   name="email"
                   type="email"
                   autoComplete="email"
@@ -68,19 +71,11 @@ export function Signup05({
               <Button type="submit">Create account</Button>
             </Stack>
           </Form>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onProvider?.("Apple")}
-          >
+          <Button type="button" variant="outline" onClick={handleAppleClick}>
             <AppleIcon />
             Continue with Apple
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onProvider?.("Google")}
-          >
+          <Button type="button" variant="outline" onClick={handleGoogleClick}>
             <GoogleIcon />
             Continue with Google
           </Button>

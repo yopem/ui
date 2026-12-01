@@ -1,11 +1,15 @@
 "use client"
 
+import type { MouseEvent } from "react"
+import type { SyntheticEvent } from "react"
+
 import {
   sidebarLayoutStyles,
   SidebarWorkspace,
   SidebarIdentity,
 } from "@registry/components/blocks/sidebar-workspace"
 import { Text } from "@registry/components/ui/text"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { Button } from "@registry/providers/base-ui/components/ui/button"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import { Input } from "@registry/providers/base-ui/components/ui/input"
@@ -91,9 +95,21 @@ const styles = stylex.create({
   },
 })
 
+function preventSubscribeNavigation(event: SyntheticEvent<HTMLFormElement>) {
+  event.preventDefault()
+}
+
 export function Sidebar06() {
   const sidebarRef = useRef<HTMLDivElement>(null)
+  const [sidebarPortalProps] = useState(() => ({ container: sidebarRef }))
+
   const [selected, setSelected] = useState("TanStack Query")
+
+  const handleSelection = useEventCallback((event: MouseEvent<HTMLElement>) => {
+    const selection = event.currentTarget.dataset.selection
+
+    if (selection !== undefined) setSelected(selection)
+  })
 
   return (
     <SidebarProvider xstyle={styles.frame}>
@@ -112,13 +128,14 @@ export function Sidebar06() {
                 <MenuTrigger xstyle={sidebarLayoutStyles.row}>
                   {section.title}
                 </MenuTrigger>
-                <MenuPopup portalProps={{ container: sidebarRef }}>
+                <MenuPopup portalProps={sidebarPortalProps}>
                   <MenuRadioGroup value={selected}>
                     {section.items.map((label) => (
                       <MenuRadioItem
                         key={label}
                         value={label}
-                        onClick={() => setSelected(label)}
+                        data-selection={label}
+                        onClick={handleSelection}
                       >
                         {label}
                       </MenuRadioItem>
@@ -130,7 +147,7 @@ export function Sidebar06() {
           ))}
         </SidebarContent>
         <SidebarFooter>
-          <form onSubmit={(event) => event.preventDefault()}>
+          <form onSubmit={preventSubscribeNavigation}>
             <Text>Subscribe to updates</Text>
             <Input type="email" aria-label="Email" required />
             <Button type="submit">Subscribe</Button>
