@@ -1,8 +1,11 @@
 "use client"
 
+import type { MouseEvent } from "react"
+
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import { Wrap } from "@registry/components/ui/wrap"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { Button } from "@registry/providers/base-ui/components/ui/button"
 import { Card, CardPanel } from "@registry/providers/base-ui/components/ui/card"
 import { Fieldset } from "@registry/providers/base-ui/components/ui/fieldset"
@@ -29,6 +32,14 @@ export function Notification03() {
     options[0],
   )
 
+  const selectFrequency = useEventCallback(
+    (event: MouseEvent<HTMLButtonElement>) => {
+      const option = options.find((item) => item === event.currentTarget.value)
+
+      if (option !== undefined) setFrequency(option)
+    },
+  )
+
   return (
     <Card xstyle={styles.card}>
       <CardPanel>
@@ -46,7 +57,8 @@ export function Notification03() {
                   type="button"
                   variant={frequency === option ? "default" : "outline"}
                   aria-pressed={frequency === option}
-                  onClick={() => setFrequency(option)}
+                  value={option}
+                  onClick={selectFrequency}
                 >
                   {option}
                 </Button>
