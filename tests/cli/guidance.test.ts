@@ -284,6 +284,7 @@ function checkGuidance(text: string, shared = false) {
   )
   expect(managed).toContain(shared ? "@acme/ui/lib/stylex" : "@/lib/stylex")
   expect(managed).not.toContain("@registry/")
+  expect(managed).not.toMatch(/\bdashboard-0[1-5]\b/)
   expect(managed).toContain("Use Geist Sans for body text and headings.")
   expect(managed).toContain("Use Geist Mono for code and mono text.")
   expect(managed).toMatch(/semantic.*tokens/i)
