@@ -28,6 +28,11 @@ Give icon-only links an accessible name.
 Use numbered pricing, profile, onboarding, feed, and blog-post blocks for page sections.
 Each family has five layouts, from `01` through `05`. For example, install `pricing-01` for pricing or `blog-post-05` for an article.
 
+Use dashboard-01 through dashboard-05 for workspace dashboards.
+Use account, notification, security, billing, and team blocks for settings.
+Use member, customer, project, file, and integration blocks for directories.
+Each family has five layouts. Connect actions to your application before use.
+
 ## Commands
 
 ```sh
