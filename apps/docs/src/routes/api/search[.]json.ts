@@ -12,7 +12,10 @@ const search = createSearchAPI("simple", {
       content: `${page.content}\n${getGuideSource(page.url === "/" ? "introduction" : page.url.replace("/docs/", "")) ?? ""}`,
     })),
     ...sourceItems
-      .filter((item) => item.type === "registry:ui")
+      .filter(
+        (item) =>
+          item.type === "registry:ui" && !item.categories.includes("blocks"),
+      )
       .map((item) => ({
         title: item.title,
         description: item.description,

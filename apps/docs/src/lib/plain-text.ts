@@ -178,8 +178,6 @@ See the lint guide for rule defaults, options, and file overrides.
 
 ${guideLinks}
 - [Blocks](${url("/blocks")}): Browse live block previews
-- [Base UI headers](${url("/blocks?type=header")}): Browse header layouts
-- [Ark UI headers](${url("/blocks?type=header&provider=ark-ui")}): Browse header layouts
 - [Components](${url("/components.md")}): Browse all components
 
 ## Components
@@ -196,7 +194,7 @@ ${arkLinks}
 - [Registry index](${url("/r/registry.json")}): Component registry metadata
 - [Ark UI registry index](${url("/r/ark-ui/registry.json")}): Ark UI component registry metadata
 - [Ark UI documentation index](${url("/r/ark-ui/docs.json")}): Ark UI API resources
-- [Component documentation JSON](${url("/r/docs/button.json")}): Description, usage, and API data; replace button with the registry item name
+- [Component documentation JSON](${url("/r/docs/button.json")}): Description, usage, and API data for a documented component
 - [Registry schema](${url("/schema/registry.json")}): Registry index JSON schema
 - [Registry item schema](${url("/schema/registry-item.json")}): Registry item JSON schema
 - [Sitemap](${url("/sitemap.xml")}): Canonical public URLs

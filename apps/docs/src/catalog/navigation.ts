@@ -1,5 +1,3 @@
-import { blockItems } from "@registry/items/blocks"
-
 import { catalog } from "./components"
 
 const layoutSlugs = new Set([
@@ -35,15 +33,7 @@ const typographySlugs = new Set([
   "text",
 ])
 
-const blockSlugs = new Set(blockItems.map(({ name }) => name))
-
-const catalogGroups = [
-  "Components",
-  "Layout",
-  "Typography",
-  "Hooks",
-  "Blocks",
-] as const
+const catalogGroups = ["Components", "Layout", "Typography", "Hooks"] as const
 
 export const navigationGroups = [
   {
@@ -67,8 +57,6 @@ export const navigationGroups = [
         : []),
       ...catalog
         .filter((item) => {
-          if (blockSlugs.has(item.slug)) return name === "Blocks"
-
           const group = item.slug.startsWith("use-")
             ? "Hooks"
             : layoutSlugs.has(item.slug)

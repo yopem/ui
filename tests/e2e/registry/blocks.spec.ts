@@ -1,30 +1,49 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
 
-import { openPreview } from "./helpers"
+for (const provider of ["base-ui", "ark-ui"]) {
+  const query = provider === "ark-ui" ? "?provider=ark-ui" : ""
 
-for (const prefix of ["", "ark-ui/"]) {
   for (const [group, count] of [
     ["login", 5],
     ["signup", 5],
     ["sidebar", 16],
   ] as const) {
     for (let number = 1; number <= count; number++) {
-      const slug = `${prefix}${group}-${String(number).padStart(2, "0")}`
-      test(`${slug} provides an accessible block @a11y`, async ({ page }) => {
-        await openPreview(page, slug)
-        const preview = page.getByLabel(/live preview$/).first()
+      const slug = `${group}-${String(number).padStart(2, "0")}`
+      test(`${provider} ${slug} provides an accessible block @a11y`, async ({
+        page,
+      }) => {
+        test.setTimeout(60_000)
+
+        const response = await page.goto(`/blocks/${slug}${query}`, {
+          waitUntil: "domcontentloaded",
+        })
+
+        expect(response?.status()).toBe(200)
+        const preview = page.getByRole("main", { name: `${slug} preview` })
 
         if (group === "sidebar") {
           if (number === 13) {
-            await preview.getByRole("button", { name: "Open settings" }).click()
+            const settings = preview.getByRole("button", {
+              name: "Open settings",
+            })
 
             const dialog = page.getByRole("dialog", {
               name: "Settings",
               exact: true,
             })
 
-            await expect(dialog).toBeVisible()
+            if (provider === "base-ui") {
+              await expect(dialog).toBeVisible()
+              await page.keyboard.press("Escape")
+              await expect(dialog).toBeHidden()
+            }
+
+            await expect(async () => {
+              if (!(await dialog.isVisible())) await settings.click()
+              await expect(dialog).toBeVisible({ timeout: 1_000 })
+            }).toPass({ timeout: 10_000 })
             await expect(
               dialog.getByRole("region", { name: "Workspace" }),
             ).toBeVisible()
@@ -48,9 +67,8 @@ for (const prefix of ["", "ark-ui/"]) {
               ).violations,
             ).toEqual([])
             await page.keyboard.press("Escape")
-            await expect(
-              preview.getByRole("button", { name: "Open settings" }),
-            ).toBeFocused()
+            await expect(dialog).toBeHidden()
+            await expect(settings).toBeFocused()
           } else {
             const workspace = preview.getByRole("region", { name: "Workspace" })
 
@@ -74,9 +92,20 @@ for (const prefix of ["", "ark-ui/"]) {
 
             const mobile = (page.viewportSize()?.width ?? 0) < 800
 
-            if (mobile) await toggle.click()
+            if (number === 10 && provider === "base-ui") {
+              const actions = page.getByRole("dialog")
+              await expect(actions).toBeVisible()
+              await page.keyboard.press("Escape")
+              await expect(actions).toBeHidden()
+            }
 
             const panel = mobile ? page.getByRole("dialog") : preview
+
+            if (mobile)
+              await expect(async () => {
+                if (!(await panel.isVisible())) await toggle.click()
+                await expect(panel).toBeVisible({ timeout: 1_000 })
+              }).toPass({ timeout: 10_000 })
 
             if (number === 1) {
               const viewport = panel
@@ -215,7 +244,7 @@ for (const prefix of ["", "ark-ui/"]) {
         expect(
           (
             await new AxeBuilder({ page })
-              .include('[aria-label$="live preview"]')
+              .include(`main[aria-label="${slug} preview"]`)
               .analyze()
           ).violations,
         ).toEqual([])

@@ -3,6 +3,7 @@ import babel from "@rolldown/plugin-babel"
 import { devtools } from "@tanstack/devtools-vite"
 import { tanstackStart } from "@tanstack/react-start/plugin/vite"
 import viteReact from "@vitejs/plugin-react"
+import { blockItems } from "@yopem-ui/registry/items/blocks.ts"
 import { nitro } from "nitro/vite"
 import { readdirSync } from "node:fs"
 import { createRequire } from "node:module"
@@ -13,6 +14,8 @@ import { defineConfig } from "vite"
 const root = resolve(import.meta.dirname, "../..")
 
 const previews = resolve(import.meta.dirname, "src/catalog/previews")
+
+const blockSlugs = new Set(blockItems.map(({ name }) => name))
 
 const stylexOptions = {
   aliases: { "@registry/*": [resolve(root, "packages/registry/src/*")] },
@@ -153,6 +156,8 @@ const config = defineConfig({
         routes: [
           "/",
           "/404",
+          "/blocks",
+          ...blockItems.map(({ name }) => `/blocks/${name}`),
           "/components.md",
           "/components/ark-ui",
           "/components/ark-ui.md",
@@ -173,6 +178,8 @@ const config = defineConfig({
             .filter((name) => name.endsWith(".tsx"))
             .flatMap((name) => {
               const slug = name.replace(/\.tsx$/, "")
+
+              if (blockSlugs.has(slug)) return []
 
               return [
                 `/components/${slug}`,

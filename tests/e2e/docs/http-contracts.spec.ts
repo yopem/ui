@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test"
 import { registryItemSchema, registrySchema } from "@registry/schema"
 import { z } from "zod"
 
+const siteUrl = "https://ui.yopem.com"
+
 const documentationSchema = z.object({
   name: z.string(),
   usage: z.string().min(1),
@@ -261,6 +263,8 @@ test("public registry inventory ships source, dependencies, and documentation", 
         expect(file.content).not.toContain("@base-ui/utils")
     }
 
+    if (item.categories.includes("blocks")) continue
+
     const docsResponse = await request.get(`/r/docs/${item.name}.json`)
     expect(docsResponse.status(), item.name).toBe(200)
     expect(docsResponse.headers()["content-type"], item.name).toContain(
@@ -289,7 +293,10 @@ test("public registry inventory ships source, dependencies, and documentation", 
   expect(paths.length).toBeGreaterThan(0)
 
   for (const item of registry.items) {
-    if (item.type === "registry:ui" || item.type === "registry:hook")
+    if (
+      !item.categories.includes("blocks") &&
+      (item.type === "registry:ui" || item.type === "registry:hook")
+    )
       expect(paths, item.name).toContain(`/components/${item.name}.md`)
   }
 
@@ -303,17 +310,7 @@ test("public registry inventory ships source, dependencies, and documentation", 
     const examples = (await docs.text()).split("## API reference")[0]
     expect(examples, path).not.toContain("@registry/")
 
-    const block = registry.items.find(
-      (item) =>
-        item.categories.includes("blocks") &&
-        path === `/components/${item.name}.md`,
-    )
-
-    if (block)
-      expect(examples, path).toContain(
-        `from "@/components/blocks/${block.name}"`,
-      )
-    else expect(examples, path).toMatch(/from "@\/(?:components\/ui|hooks)\//)
+    expect(examples, path).toMatch(/from "@\/(?:components\/ui|hooks)\//)
   }
 
   for (const name of names.filter((name) => name.startsWith("use-"))) {
@@ -325,6 +322,70 @@ test("public registry inventory ships source, dependencies, and documentation", 
   expect(removed.status()).toBe(404)
   await testInfo.attach("checked-public-registry", {
     body: JSON.stringify({ names, paths }, null, 2),
+    contentType: "application/json",
+  })
+})
+
+test("numbered blocks no longer publish component documentation", async ({
+  request,
+}, testInfo) => {
+  test.setTimeout(120_000)
+
+  const [llms, sitemap] = await Promise.all(
+    ["/llms.txt", "/sitemap.xml"].map(async (path) => {
+      const response = await request.get(path)
+      expect(response.status(), path).toBe(200)
+
+      return response.text()
+    }),
+  )
+
+  const removedPaths: string[] = []
+
+  for (const prefix of ["", "ark-ui/"]) {
+    const markdownIndex = prefix ? "/components/ark-ui.md" : "/components.md"
+
+    const [registryResponse, markdownResponse, docsIndexResponse] =
+      await Promise.all([
+        request.get(`/r/${prefix}registry.json`),
+        request.get(markdownIndex),
+        request.get(`/r/${prefix}docs.json`),
+      ])
+
+    expect(registryResponse.status()).toBe(200)
+    expect(markdownResponse.status()).toBe(200)
+    expect(docsIndexResponse.status()).toBe(200)
+
+    const { items } = registrySchema.parse(await registryResponse.json())
+    const blocks = items.filter((item) => item.categories.includes("blocks"))
+    expect(blocks.length).toBeGreaterThan(0)
+    const markdown = await markdownResponse.text()
+
+    const docsIndex = z
+      .array(z.object({ name: z.string() }))
+      .parse(await docsIndexResponse.json())
+
+    for (const { name } of blocks) {
+      const page = `/components/${prefix}${name}`
+      expect(markdown).not.toContain(`](${page}.md)`)
+      expect(llms).not.toContain(`](${siteUrl}${page}.md)`)
+      expect(sitemap).not.toContain(`<loc>${siteUrl}${page}</loc>`)
+      expect(docsIndex).not.toContainEqual(expect.objectContaining({ name }))
+
+      await Promise.all(
+        [page, `${page}.md`, `/r/${prefix}docs/${name}.json`].map(
+          async (path) => {
+            const response = await request.get(path, { maxRedirects: 0 })
+            expect(response.status(), path).toBe(404)
+            removedPaths.push(path)
+          },
+        ),
+      )
+    }
+  }
+
+  await testInfo.attach("removed-block-docs", {
+    body: JSON.stringify(removedPaths.toSorted(), null, 2),
     contentType: "application/json",
   })
 })

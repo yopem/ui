@@ -180,7 +180,7 @@ export function createCatalogPreview(
   return { component, title }
 }
 
-export const catalog: CatalogItem[] = Object.entries(modules)
+const previewCatalog = Object.entries(modules)
   .map(([path, load]): CatalogItem => {
     const slug =
       path
@@ -203,7 +203,17 @@ export const catalog: CatalogItem[] = Object.entries(modules)
   })
   .toSorted((left, right) => left.title.localeCompare(right.title))
 
-const arkCatalog = catalog.map((item) => {
+const blockSlugs = new Set(blockItems.map(({ name }) => name))
+
+export const blockCatalog = previewCatalog.filter(({ slug }) =>
+  blockSlugs.has(slug),
+)
+
+export const catalog = previewCatalog.filter(
+  ({ slug }) => !blockSlugs.has(slug),
+)
+
+function withArkPreview(item: CatalogItem) {
   const load = arkModules[`./previews/ark-ui/${item.slug}.tsx`]
 
   return {
@@ -215,7 +225,17 @@ const arkCatalog = catalog.map((item) => {
         )
       : item.preview,
   }
-})
+}
+
+const arkCatalog = catalog.map(withArkPreview)
+
+const arkBlockCatalog = blockCatalog.map(withArkPreview)
+
+export function getBlockPreview(slug: string, provider?: ComponentProvider) {
+  const blocks = provider === "ark-ui" ? arkBlockCatalog : blockCatalog
+
+  return blocks.find((block) => block.slug === slug)?.preview
+}
 
 export function getCatalog(provider: ComponentProvider) {
   return provider === "ark-ui" ? arkCatalog : catalog

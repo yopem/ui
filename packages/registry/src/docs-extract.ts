@@ -590,7 +590,7 @@ if (import.meta.main) {
       "file-upload",
       "input-group",
       ...blockItems
-        .filter(({ name }) => !name.startsWith("header-"))
+        .filter(({ name }) => !/^(header|footer)-/.test(name))
         .map(({ name }) => name),
     ].map(async (name) => {
       const file = `${name}.tsx`

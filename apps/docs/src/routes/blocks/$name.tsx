@@ -10,7 +10,7 @@ import {
 import { Suspense } from "react"
 import { z } from "zod"
 
-import { getCatalogItem } from "@/catalog/components"
+import { getBlockPreview } from "@/catalog/components"
 import { createSeo } from "@/lib/seo"
 
 const ActionsPreview = lazyRouteComponent(
@@ -70,24 +70,33 @@ function BlockPreview() {
       ? SettingsPreview
       : !provider && name === "sidebar-10"
         ? ActionsPreview
-        : getCatalogItem(name, provider)?.preview?.component
+        : getBlockPreview(name, provider)?.component
 
   if (!Preview) throw notFound()
 
+  const footer = name.startsWith("footer-")
+
+  const preview = (
+    <Suspense fallback={null}>
+      <Preview />
+    </Suspense>
+  )
+
   return (
-    <Box
-      render={<main aria-label={`${name} preview`} />}
-      xstyle={/^(login|signup)-/.test(name) && styles.authPage}
-    >
-      {name.startsWith("header-") && (
-        <Heading
-          render={<h1>{name} preview</h1>}
-          xstyle={styles.visuallyHidden}
-        />
-      )}
-      <Suspense fallback={null}>
-        <Preview />
-      </Suspense>
-    </Box>
+    <>
+      <Box
+        render={<main aria-label={`${name} preview`} />}
+        xstyle={/^(login|signup)-/.test(name) && styles.authPage}
+      >
+        {/^(header|footer)-/.test(name) && (
+          <Heading
+            render={<h1>{name} preview</h1>}
+            xstyle={styles.visuallyHidden}
+          />
+        )}
+        {!footer && preview}
+      </Box>
+      {footer && preview}
+    </>
   )
 }

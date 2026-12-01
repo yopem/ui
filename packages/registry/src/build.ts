@@ -1,5 +1,6 @@
 import type { SourceItem } from "@registry/items/types"
 
+import { blockItems } from "@registry/items/blocks"
 import { brandLogoItem } from "@registry/items/brand-logo"
 import { sourceItems } from "@registry/items/index"
 import { registryItemSchema, registrySchema } from "@registry/schema"
@@ -141,8 +142,12 @@ for (const item of arkItems) {
 
 await publish(arkItems, "ark-ui")
 
+const blockNames = new Set(blockItems.map(({ name }) => name))
+
 async function publishDocs(docs: typeof componentDocs, provider: string) {
-  for (const doc of docs) {
+  const publicDocs = docs.filter(({ name }) => !blockNames.has(name))
+
+  for (const doc of publicDocs) {
     await writeJson(
       resolve(dist, "r", provider, "docs", `${doc.name}.json`),
       doc,
@@ -151,7 +156,7 @@ async function publishDocs(docs: typeof componentDocs, provider: string) {
 
   await writeJson(
     resolve(dist, "r", provider, "docs.json"),
-    docs.map(({ parts: _, ...doc }) => ({
+    publicDocs.map(({ parts: _, ...doc }) => ({
       ...doc,
       apiUrl: `/r/${provider ? `${provider}/` : ""}docs/${doc.name}.json`,
     })),

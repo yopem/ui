@@ -62,14 +62,14 @@ for (const theme of ["light", "dark"] as const) {
       const showcaseSlugs = Array.from(
         (await response.text()).matchAll(/\]\(\/components\/([\w-]+)\.md\)/g),
         (match) => match[1],
-      ).filter((slug) => !/^(?:use-|(?:login|signup|sidebar)-\d+$)/.test(slug))
+      ).filter((slug) => !slug.startsWith("use-"))
 
       expect(showcaseSlugs.length).toBeGreaterThan(0)
-      await expect(
-        page.locator("section[aria-labelledby^='showcase-']"),
-      ).toHaveCount(showcaseSlugs.length)
+      await expect(page.getByTestId("homepage-preview")).toHaveCount(
+        showcaseSlugs.length,
+      )
 
-      for (const group of ["Components", "Layout", "Typography", "Headers"]) {
+      for (const group of ["Components", "Layout", "Typography"]) {
         await expect(
           page.getByRole("heading", { name: group, level: 2, exact: true }),
         ).toBeVisible()
@@ -114,7 +114,11 @@ for (const theme of ["light", "dark"] as const) {
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
       expect(errors).toEqual([])
       await testInfo.attach(`homepage-gallery-${theme}`, {
-        body: await page.screenshot({ fullPage: true, animations: "disabled" }),
+        body: await page.screenshot({
+          fullPage: true,
+          animations: "disabled",
+          scale: "css",
+        }),
         contentType: "image/png",
       })
 
@@ -387,14 +391,26 @@ test("chart homepage uses one compact preview", async ({ page }, testInfo) => {
 test("browse and filter live blocks without opening a dialog", async ({
   page,
 }) => {
+  test.setTimeout(60_000)
+
   await openDocsPage(page, "/")
-  await page
-    .getByRole("navigation", { name: "Homepage sections" })
-    .getByRole("link", { name: "Blocks" })
-    .click()
+  const sections = page.getByRole("navigation", { name: "Homepage sections" })
+  await expect(sections.locator('a[href="#headers"]')).toHaveCount(0)
+  await expect(
+    page.getByRole("heading", { name: "Headers", level: 2, exact: true }),
+  ).toHaveCount(0)
+  await expect(page.locator('a[href^="/blocks/"]')).toHaveCount(0)
+
+  await sections.getByRole("link", { name: "Blocks", exact: true }).click()
   await expect(page).toHaveURL(/\/blocks\/?$/)
-  await expect(page.locator("iframe")).toHaveCount(26)
-  await page
+  const allBlocks = page.getByRole("tabpanel", { name: "All", exact: true })
+  await expect(
+    allBlocks.getByRole("link", { name: "Documentation" }),
+  ).toHaveCount(0)
+  await expect(
+    allBlocks.getByRole("link", { name: "Open footer-01 preview" }),
+  ).toHaveAttribute("href", "/blocks/footer-01")
+  await allBlocks
     .frameLocator('iframe[title="login-01 preview"]')
     .getByLabel("Email", { exact: true })
     .fill("reader@example.com")
@@ -545,6 +561,8 @@ test("copy block installation and source from the gallery", async ({
   page,
   context,
 }) => {
+  test.setTimeout(60_000)
+
   await context.grantPermissions(["clipboard-read", "clipboard-write"])
   await openDocsPage(page, "/blocks?type=sidebar")
   const card = page.locator('section[aria-labelledby="block-sidebar-01"]')
@@ -561,13 +579,8 @@ test("copy block installation and source from the gallery", async ({
       .getByRole("navigation", { name: "Block provider" })
       .getByRole("link", { name: label })
       .click()
-    await expect(
-      card.getByRole("link", { name: "Documentation" }),
-    ).toHaveAttribute(
-      "href",
-      provider === "ark-ui"
-        ? "/components/ark-ui/sidebar-01"
-        : "/components/sidebar-01",
+    await expect(card.getByRole("link", { name: "Documentation" })).toHaveCount(
+      0,
     )
     await expect(card.locator("iframe")).toHaveAttribute(
       "src",

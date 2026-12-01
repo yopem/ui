@@ -98,7 +98,9 @@ test("expose Ark installation, Markdown API, and catalog discovery", async ({
       `\`\`\`sh\n${runner} @yopem-ui/cli init --provider ark-ui\n\`\`\``,
     )
 
-  for (const { name, type } of items) {
+  for (const { name, type, categories } of items) {
+    if (categories.includes("blocks")) continue
+
     if (type !== "registry:ui" && type !== "registry:hook") continue
 
     expect(markdownIndex, name).toContain(`](/components/ark-ui/${name}.md)`)

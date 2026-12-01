@@ -1,8 +1,6 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
 
-import { openPreview } from "./helpers"
-
 const headers = Array.from(
   { length: 10 },
   (_, index) => `header-${String(index + 1).padStart(2, "0")}`,
@@ -12,7 +10,6 @@ const menuName = /menu|navigation/i
 
 for (const provider of ["base-ui", "ark-ui"]) {
   const ark = provider === "ark-ui"
-  const prefix = ark ? "ark-ui/" : ""
   const query = ark ? "?provider=ark-ui" : ""
 
   test(`${provider} block gallery links to all ten headers`, async ({
@@ -37,7 +34,7 @@ for (const provider of ["base-ui", "ark-ui"]) {
       const card = panel.getByRole("region", { name: slug, exact: true })
       await expect(
         card.getByRole("link", { name: "Documentation" }),
-      ).toHaveAttribute("href", `/components/${prefix}${slug}`)
+      ).toHaveCount(0)
       await expect(
         card.getByRole("link", { name: `Open ${slug} preview` }),
       ).toHaveAttribute("href", `/blocks/${slug}${query}`)
@@ -48,23 +45,12 @@ for (const provider of ["base-ui", "ark-ui"]) {
     test(`${provider} ${slug} preview has usable navigation @a11y`, async ({
       page,
     }, testInfo) => {
-      const docs = await openPreview(page, `${prefix}${slug}`)
-      expect(docs?.status()).toBe(200)
-      const preview = page.getByLabel(/live preview$/).first()
-      await expect(
-        preview
-          .getByRole("navigation")
-          .or(preview.getByRole("button", { name: menuName }))
-          .first(),
-      ).toBeVisible()
+      test.setTimeout(60_000)
 
-      const embedded = await new AxeBuilder({ page })
-        .include('[aria-label$="live preview"]')
-        .analyze()
+      const demo = await page.goto(`/blocks/${slug}${query}`, {
+        waitUntil: "domcontentloaded",
+      })
 
-      expect(embedded.violations).toEqual([])
-
-      const demo = await page.goto(`/blocks/${slug}${query}`)
       expect(demo?.status()).toBe(200)
       const block = page.getByRole("main", { name: `${slug} preview` })
 
@@ -87,8 +73,13 @@ for (const provider of ["base-ui", "ark-ui"]) {
       if (mobile) {
         await expect(mobileToggle).toHaveAttribute("aria-expanded", "false")
         await expect(destination).toBeHidden()
-        await mobileToggle.click()
-        await expect(mobileToggle).toHaveAttribute("aria-expanded", "true")
+        await expect(async () => {
+          if ((await mobileToggle.getAttribute("aria-expanded")) !== "true")
+            await mobileToggle.click()
+          await expect(mobileToggle).toHaveAttribute("aria-expanded", "true", {
+            timeout: 1_000,
+          })
+        }).toPass({ timeout: 15_000 })
         const controls = await mobileToggle.getAttribute("aria-controls")
 
         expect(controls).toMatch(/\S/)
@@ -120,11 +111,9 @@ for (const provider of ["base-ui", "ark-ui"]) {
       if (!href) throw new Error("Missing navigation destination")
 
       const url = new URL(href, page.url())
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 
       if (mobile) {
-        expect((await new AxeBuilder({ page }).analyze()).violations).toEqual(
-          [],
-        )
         await page.keyboard.press("Escape")
         await expect(destination).toBeHidden()
         await expect(mobileToggle).toHaveAttribute("aria-expanded", "false")

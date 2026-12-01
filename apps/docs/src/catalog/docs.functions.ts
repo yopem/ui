@@ -75,19 +75,12 @@ export async function getDocumentation({
       : (previewSources[`./previews/${provider}/${slug}.tsx`] ??
         previewSources[`./previews/${slug}.tsx`])
 
-  const block = items.find((item) => item.categories.includes("blocks"))
-
-  const blockUsage = block
-    ? `import { ${block.title} } from "${block.files[0]?.target.replace(/\.tsx$/, "")}"\n\nexport function Example() {\n  return <${block.title} />\n}`
-    : null
-
   const previewSource =
-    blockUsage ??
-    (slug === "chart"
+    slug === "chart"
       ? (usageSnippets.get(slug) ?? null)
       : previewLoader
         ? rewriteImports(await previewLoader())
-        : null)
+        : null
 
   const sharedExampleLoader =
     slug === "message"
@@ -115,7 +108,7 @@ export async function getDocumentation({
     }),
   )
 
-  const usage = blockUsage ?? (ark ? "" : (usageSnippets.get(slug) ?? ""))
+  const usage = ark ? "" : (usageSnippets.get(slug) ?? "")
 
   const allItems = ark
     ? []

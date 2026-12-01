@@ -17,7 +17,11 @@ export async function getBasePreviewSlugs() {
 
   return entries
     .flat()
-    .filter((file) => file.endsWith(".tsx"))
+    .filter(
+      (file) =>
+        file.endsWith(".tsx") &&
+        !/^(?:footer|header|login|sidebar|signup)-\d+\.tsx$/.test(file),
+    )
     .map((file) => file.slice(0, -4))
     .toSorted()
 }
