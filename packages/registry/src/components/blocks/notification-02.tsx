@@ -1,8 +1,11 @@
 "use client"
 
+import type { MouseEvent } from "react"
+
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import { Wrap } from "@registry/components/ui/wrap"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { Button } from "@registry/providers/base-ui/components/ui/button"
 import { Card, CardPanel } from "@registry/providers/base-ui/components/ui/card"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
@@ -33,11 +36,13 @@ export function Notification02() {
   const [read, setRead] = useState<string[]>([])
   const unread = messages.length - read.length
 
-  function markRead(title: string) {
+  const markRead = useEventCallback((event: MouseEvent<HTMLButtonElement>) => {
+    const title = event.currentTarget.value
+
     setRead((previous) =>
       previous.includes(title) ? previous : [...previous, title],
     )
-  }
+  })
 
   return (
     <Card xstyle={styles.card}>
@@ -66,7 +71,8 @@ export function Notification02() {
                       variant="outline"
                       aria-label={`Mark ${title} as read`}
                       aria-disabled={isRead}
-                      onClick={() => markRead(title)}
+                      value={title}
+                      onClick={markRead}
                     >
                       {isRead ? "Read" : "Mark as read"}
                     </Button>
