@@ -5,6 +5,7 @@ import type { FormEvent } from "react"
 import { NativeSelect } from "@registry/components/ui/native-select"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { Button } from "@registry/providers/base-ui/components/ui/button"
 import { Card, CardPanel } from "@registry/providers/base-ui/components/ui/card"
 import {
@@ -27,10 +28,12 @@ export function Account03() {
   const id = useId()
   const [saved, setSaved] = useState(false)
 
-  function saveSettings(event: FormEvent<HTMLFormElement>) {
+  const saveSettings = useEventCallback((event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setSaved(true)
-  }
+  })
+
+  const clearSaved = useEventCallback(() => setSaved(false))
 
   return (
     <Card xstyle={styles.card}>
@@ -40,11 +43,7 @@ export function Account03() {
           <Text xstyle={styles.muted}>
             Choose how an example account displays dates and times.
           </Text>
-          <Form
-            method="dialog"
-            onSubmit={saveSettings}
-            onChange={() => setSaved(false)}
-          >
+          <Form method="dialog" onSubmit={saveSettings} onChange={clearSaved}>
             <Stack>
               <Field>
                 <FieldLabel htmlFor={`${id}-language`}>Language</FieldLabel>
