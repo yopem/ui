@@ -1,4 +1,4 @@
-import { dirname, relative, resolve } from "node:path"
+import { basename, dirname, relative, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { format } from "oxfmt"
 import ts from "typescript-api"
@@ -584,29 +584,23 @@ export async function writeDocsData(data: ReturnType<typeof compactDocs>) {
 
 if (import.meta.main) {
   await writeDocsData(compactDocs(extractDocs()))
-  await Promise.all(
-    [
-      "codeblock",
-      "file-upload",
-      "input-group",
-      ...blockItems
-        .filter(({ name }) => !/^(header|footer)-/.test(name))
-        .map(({ name }) => name),
-    ].map(async (name) => {
-      const file = `${name}.tsx`
 
-      const source = await Bun.file(
-        resolve(
-          root,
-          blockItems.some((item) => item.name === name)
-            ? "components/blocks"
-            : "components/ui",
-          file,
-        ),
-      ).text()
+  const arkPreviewSources = new Set([
+    "components/ui/codeblock.tsx",
+    "components/ui/file-upload.tsx",
+    "components/ui/input-group.tsx",
+    ...blockItems
+      .filter(({ name }) => !/^(header|footer|pricing)-/.test(name))
+      .flatMap(({ files }) => files.map(({ path }) => path))
+      .filter((path) => path.startsWith("components/blocks/")),
+  ])
+
+  await Promise.all(
+    [...arkPreviewSources].map(async (path) => {
+      const source = await Bun.file(resolve(root, path)).text()
 
       await Bun.write(
-        resolve(root, "ark-preview-generated", file),
+        resolve(root, "ark-preview-generated", basename(path)),
         source.replaceAll(
           "@registry/providers/base-ui/components/ui/",
           "@registry/providers/ark-ui/components/ui/",
