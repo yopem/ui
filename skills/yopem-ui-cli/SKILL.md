@@ -174,8 +174,8 @@ yarn dlx @yopem-ui/cli add button
 Registry dependencies are included. Read the copied exports and component docs
 before writing imports. Use the `yopem-ui` skill for component composition.
 
-For a site navigation header, replace `button` in the add command with a block
-name from `header-01` through `header-10`. The CLI puts the block in the
+For site navigation, use a block name from `header-01` through `header-10`. For
+a site footer, use `footer-01` through `footer-10`. The CLI puts blocks in the
 `blocks` directory under the configured components directory.
 
 Preview an update before applying it:

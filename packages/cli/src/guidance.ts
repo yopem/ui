@@ -47,6 +47,10 @@ Use \`header-01\` through \`header-10\` for responsive site navigation.
 Replace the example links with your site destinations.
 Keep accessible names and keyboard operation for desktop and mobile navigation controls.
 
+Use \`footer-01\` through \`footer-10\` for site footers.
+Replace the example links with your site destinations.
+Give icon-only links an accessible name.
+
 ### Source and imports
 
 Yopem UI provides source-owned React components with TypeScript, ${providerName}, and StyleX.
