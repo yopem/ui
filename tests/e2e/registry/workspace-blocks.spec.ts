@@ -70,6 +70,9 @@ for (const provider of ["base-ui", "ark-ui"]) {
     const status = preview.getByRole("status")
     const email = "teammate@example.com"
 
+    if (provider === "ark-ui")
+      await expect(address).toHaveAttribute("data-scope", "field")
+
     await address.fill("invalid-email")
     await submit.click()
     await expect(address).toBeFocused()

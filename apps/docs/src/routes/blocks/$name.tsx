@@ -7,6 +7,7 @@ import {
   createFileRoute,
   lazyRouteComponent,
   notFound,
+  useHydrated,
 } from "@tanstack/react-router"
 import { Suspense, useLayoutEffect } from "react"
 import { z } from "zod"
@@ -64,7 +65,8 @@ const styles = stylex.create({
 function BlockPreview() {
   const { name } = Route.useLoaderData()
 
-  const { provider } = Route.useSearch()
+  const search = Route.useSearch()
+  const { provider } = useHydrated() ? search : {}
   const { setTheme } = useTheme()
 
   useLayoutEffect(() => {
