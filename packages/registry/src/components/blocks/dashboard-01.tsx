@@ -1,9 +1,12 @@
 "use client"
 
+import type { MouseEvent } from "react"
+
 import { Grid } from "@registry/components/ui/grid"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import { Wrap } from "@registry/components/ui/wrap"
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { Button } from "@registry/providers/base-ui/components/ui/button"
 import { Card, CardPanel } from "@registry/providers/base-ui/components/ui/card"
 import { Fieldset } from "@registry/providers/base-ui/components/ui/fieldset"
@@ -44,6 +47,14 @@ const metrics = {
 export function Dashboard01() {
   const [period, setPeriod] = useState<(typeof periods)[number]>(periods[0])
 
+  const selectPeriod = useEventCallback(
+    (event: MouseEvent<HTMLButtonElement>) => {
+      const option = periods.find((item) => item === event.currentTarget.value)
+
+      if (option !== undefined) setPeriod(option)
+    },
+  )
+
   return (
     <Stack xstyle={styles.layout}>
       <Heading>Workspace overview</Heading>
@@ -57,7 +68,8 @@ export function Dashboard01() {
               type="button"
               variant={period === option ? "default" : "outline"}
               aria-pressed={period === option}
-              onClick={() => setPeriod(option)}
+              value={option}
+              onClick={selectPeriod}
             >
               {option}
             </Button>
