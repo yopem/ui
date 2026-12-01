@@ -10,10 +10,10 @@ import type { CustomerDirectoryProps, CustomerEntry } from "./customer-shared"
 import { CustomerContact, customerEntries } from "./customer-shared"
 import {
   DirectoryFrame,
-  DirectoryList,
   DirectorySearch,
   directoryStyles,
   matchesDirectory,
+  renderDirectoryList,
 } from "./member-directory-shared"
 
 function renderCustomer(entry: CustomerEntry) {
@@ -51,11 +51,11 @@ export function Customer04({
         onChange={setQuery}
         count={matches.length}
       />
-      <DirectoryList
-        entries={matches}
-        itemXstyle={directoryStyles.row}
-        renderEntry={renderCustomer}
-      />
+      {renderDirectoryList({
+        entries: matches,
+        itemXstyle: directoryStyles.row,
+        renderEntry: renderCustomer,
+      })}
     </DirectoryFrame>
   )
 }
