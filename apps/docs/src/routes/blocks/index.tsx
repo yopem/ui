@@ -15,6 +15,7 @@ import {
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { createFileRoute, Link } from "@tanstack/react-router"
+import { useState, type ComponentProps } from "react"
 import { z } from "zod"
 
 import {
@@ -29,6 +30,32 @@ import { createSeo } from "@/lib/seo"
 const category = z.enum(["header", "footer", "login", "signup", "sidebar"])
 
 const filters = ["all", ...category.options]
+
+const galleryItems = blockItems.map(({ name, description: summary }) => ({
+  previewParams: { name },
+  summary,
+}))
+
+interface BlocksSearch {
+  type?: z.infer<typeof category>
+}
+
+type TabValue = Parameters<
+  NonNullable<ComponentProps<typeof Tabs>["onValueChange"]>
+>[0]
+
+function searchBaseBlocks({ type }: BlocksSearch) {
+  return { type, provider: undefined }
+}
+
+function searchArkBlocks({ type }: BlocksSearch) {
+  return { type, provider: "ark-ui" as const }
+}
+
+const providerLinks = [
+  ["base-ui", "Base UI", searchBaseBlocks],
+  ["ark-ui", "Ark UI", searchArkBlocks],
+] as const
 
 const description =
   "Browse live header, footer, login, signup, and sidebar layouts. Open a preview or view its source and installation instructions."
@@ -79,6 +106,18 @@ function BlocksPage() {
 
   const selected = type ?? "all"
 
+  const [tabEvents] = useState(() => ({
+    onValueChange(this: void, value: TabValue) {
+      void navigate({
+        search: (previous) => ({
+          provider: previous.provider,
+          type: category.safeParse(value).data,
+        }),
+        resetScroll: false,
+      })
+    },
+  }))
+
   return (
     <DocumentationLayout navigation={false}>
       <Container xstyle={styles.page}>
@@ -90,15 +129,7 @@ function BlocksPage() {
           <Tabs
             xstyle={styles.filters}
             value={selected}
-            onValueChange={(value) => {
-              void navigate({
-                search: {
-                  provider: queryProvider,
-                  type: category.safeParse(value).data,
-                },
-                resetScroll: false,
-              })
-            }}
+            onValueChange={tabEvents.onValueChange}
           >
             <Wrap xstyle={styles.controls}>
               <TabsList aria-label="Block type">
@@ -116,19 +147,12 @@ function BlocksPage() {
                   <Box render={<span />} xstyle={styles.providerLabel}>
                     Provider
                   </Box>
-                  {(
-                    [
-                      ["base-ui", "Base UI"],
-                      ["ark-ui", "Ark UI"],
-                    ] as const
-                  ).map(([id, label]) => (
+                  {providerLinks.map(([id, label, search]) => (
                     <Link
                       key={id}
+                      from="/blocks/"
                       to="/blocks"
-                      search={{
-                        type,
-                        provider: id === "ark-ui" ? id : undefined,
-                      }}
+                      search={search}
                       resetScroll={false}
                       aria-current={provider === id ? "page" : undefined}
                       {...stylex.props(
@@ -146,13 +170,13 @@ function BlocksPage() {
               <TabsPanel key={filter} value={filter}>
                 {selected === filter && (
                   <Stack xstyle={styles.gallery}>
-                    {blockItems
+                    {galleryItems
                       .filter(
-                        ({ name }) =>
+                        ({ previewParams: { name } }) =>
                           filter === "all" || name.startsWith(`${filter}-`),
                       )
-                      .map(({ name, description: summary }) => {
-                        const previewUrl = `/blocks/${name}${queryProvider ? "?provider=ark-ui" : ""}`
+                      .map(({ previewParams, summary }) => {
+                        const { name } = previewParams
 
                         return (
                           <Box
@@ -167,9 +191,8 @@ function BlocksPage() {
                                 <Text>{summary}</Text>
                               </Stack>
                               <BlockGalleryCode
-                                name={name}
+                                previewParams={previewParams}
                                 provider={provider}
-                                previewUrl={previewUrl}
                               />
 
                               <CopyableCode

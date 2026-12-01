@@ -23,7 +23,7 @@ import {
   SmartphoneIcon,
   ExternalLinkIcon,
 } from "lucide-react"
-import { useId, useState } from "react"
+import { useId, useState, type MouseEvent } from "react"
 import { z } from "zod"
 
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
@@ -44,32 +44,31 @@ async function loadFiles(url: string) {
 
     if (!response.ok) return null
 
-    return blockFiles.parse(await response.json()).files
+    const { files } = blockFiles.parse(await response.json())
+
+    const items = files.map(({ target: value }) => ({
+      label: value.split("/").pop() ?? value,
+      value,
+    }))
+
+    return { files, items }
   } catch {
     return null
   }
 }
 
-function FileViewer({ files }: { files: z.infer<typeof blockFiles>["files"] }) {
-  const [target, setTarget] = useState(files[0]?.target)
-  const file = files.find((entry) => entry.target === target)
+function FileViewer({
+  files,
+  items,
+}: NonNullable<Awaited<ReturnType<typeof loadFiles>>>) {
+  const [target, setTarget] = useState<string | null>(null)
+  const file = files.find((entry) => entry.target === target) ?? files[0]
 
   if (!file) return <Text role="alert">No source files available.</Text>
 
-  const items = files.map(({ target: value }) => ({
-    label: value.split("/").pop() ?? value,
-    value,
-  }))
-
   return (
     <Stack xstyle={styles.files}>
-      <Select
-        items={items}
-        value={file.target}
-        onValueChange={(value) => {
-          if (value !== null) setTarget(value)
-        }}
-      >
+      <Select items={items} value={file.target} onValueChange={setTarget}>
         <SelectTrigger aria-label="Source file">
           <SelectValue />
         </SelectTrigger>
@@ -100,7 +99,7 @@ function SourceFiles({ url }: { url: string }) {
     <Await promise={files} fallback={<output>Loading block code…</output>}>
       {(result) =>
         result ? (
-          <FileViewer files={result} />
+          <FileViewer files={result.files} items={result.items} />
         ) : (
           <Text role="alert">
             Could not load block code. Close and reopen to retry.
@@ -158,23 +157,59 @@ export function blockInstallCommand(name: string, provider: ComponentProvider) {
   return `bunx --bun @yopem-ui/cli init --provider ${provider} &&\nbunx --bun @yopem-ui/cli add ${name}`
 }
 
+const devices = [
+  ["Desktop", MonitorIcon],
+  ["Tablet", TabletIcon],
+  ["Mobile", SmartphoneIcon],
+] as const
+
+const arkPreviewSearch = { provider: "ark-ui" } as const
+
+async function handleFullscreen(event: MouseEvent<HTMLButtonElement>) {
+  const button = event.currentTarget
+  const frame = button.closest("section")?.querySelector("iframe")
+
+  try {
+    if (!frame?.requestFullscreen) throw new Error("Fullscreen unavailable")
+    await frame.requestFullscreen()
+  } catch {
+    window.location.assign(button.value)
+  }
+}
+
 export function BlockGalleryCode({
-  name,
+  previewParams,
   provider,
-  previewUrl,
 }: {
-  name: string
+  previewParams: { name: string }
   provider: ComponentProvider
-  previewUrl: string
 }) {
+  const { name } = previewParams
   const command = usePackageManagerCommand(blockInstallCommand(name, provider))
   const { copyToClipboard, isCopied, copyError } = useCopyToClipboard()
   const ClipboardIcon = isCopied ? CheckIcon : CopyIcon
   const panelId = useId()
-  const [size, setSize] = useState<"Desktop" | "Tablet" | "Mobile">("Desktop")
+  const [size, setSize] = useState<(typeof devices)[number][0]>("Desktop")
   const [open, setOpen] = useState(false)
   const ark = provider === "ark-ui"
   const url = `/r/${ark ? "ark-ui/" : ""}${name}.json`
+  const previewUrl = `/blocks/${name}${ark ? "?provider=ark-ui" : ""}`
+
+  const [actions] = useState(() => ({
+    toggleCode(this: void) {
+      setOpen((previousOpen) => !previousOpen)
+    },
+    copyCommand(this: void, event: MouseEvent<HTMLButtonElement>) {
+      void copyToClipboard(event.currentTarget.value)
+    },
+    selectSize(this: void, event: MouseEvent<HTMLButtonElement>) {
+      const device = devices.find(
+        ([label]) => label === event.currentTarget.value,
+      )
+
+      if (device) setSize(device[0])
+    },
+  }))
 
   return (
     <Stack xstyle={styles.previewGroup}>
@@ -186,7 +221,7 @@ export function BlockGalleryCode({
           aria-label={open ? "Hide block code" : "View block code"}
           aria-expanded={open}
           aria-controls={open ? panelId : undefined}
-          onClick={() => setOpen(!open)}
+          onClick={actions.toggleCode}
         >
           <CodeIcon aria-hidden="true" {...stylex.props(styles.icon)} />
           <Box render={<span />} xstyle={styles.label}>
@@ -198,7 +233,8 @@ export function BlockGalleryCode({
           xstyle={styles.action}
           variant="outline"
           aria-label={isCopied ? "Command copied" : "Copy CLI command"}
-          onClick={() => void copyToClipboard(command)}
+          value={command}
+          onClick={actions.copyCommand}
         >
           <ClipboardIcon aria-hidden="true" {...stylex.props(styles.icon)} />
           <Box render={<span />} xstyle={styles.label}>
@@ -212,9 +248,9 @@ export function BlockGalleryCode({
           variant="ghost"
           render={
             <Link
-              search={{ provider: ark ? "ark-ui" : undefined }}
+              search={ark ? arkPreviewSearch : undefined}
               to="/blocks/$name"
-              params={{ name }}
+              params={previewParams}
               aria-label={`Open ${name} preview`}
             />
           }
@@ -225,13 +261,7 @@ export function BlockGalleryCode({
           </Box>
         </Button>
         <Box xstyle={styles.devices}>
-          {(
-            [
-              ["Desktop", MonitorIcon],
-              ["Tablet", TabletIcon],
-              ["Mobile", SmartphoneIcon],
-            ] as const
-          ).map(([label, Icon]) => (
+          {devices.map(([label, Icon]) => (
             <Button
               key={label}
               size="icon-sm"
@@ -239,29 +269,19 @@ export function BlockGalleryCode({
               title={label}
               aria-pressed={size === label}
               variant={size === label ? "secondary" : "ghost"}
-              onClick={() => setSize(label)}
+              value={label}
+              onClick={actions.selectSize}
             >
               <Icon aria-hidden="true" {...stylex.props(styles.icon)} />
             </Button>
-          ))}{" "}
+          ))}
           <Button
             size="icon-sm"
             aria-label="Fullscreen"
             title="Fullscreen"
             variant="outline"
-            onClick={async (event) => {
-              const frame = event.currentTarget
-                .closest("section")
-                ?.querySelector("iframe")
-
-              try {
-                if (!frame?.requestFullscreen)
-                  throw new Error("Fullscreen unavailable")
-                await frame.requestFullscreen()
-              } catch {
-                window.location.assign(previewUrl)
-              }
-            }}
+            value={previewUrl}
+            onClick={handleFullscreen}
           >
             <MaximizeIcon aria-hidden="true" {...stylex.props(styles.icon)} />
           </Button>
