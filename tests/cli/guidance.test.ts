@@ -240,6 +240,8 @@ function checkGuidance(text: string, shared = false) {
     "MessageContent",
     "MessageHeader",
     "MessageFooter",
+    "`header-01`",
+    "`header-10`",
     "Text",
     "Heading",
     "Blockquote",

@@ -22,6 +22,10 @@ blocks share the installed sidebar-workspace.tsx file. Sidebar10 and Sidebar13
 open their panels by default. Set defaultOpen to false to start with the panel
 closed.
 
+Use `header-01` through `header-10` for responsive site navigation. Replace the
+example links with your site destinations. Keep accessible names and keyboard
+operation for desktop and mobile navigation controls.
+
 ## Primitive provider
 
 Read `provider` in the `ui.json` for the package that owns the copied source. A

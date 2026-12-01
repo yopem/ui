@@ -79,8 +79,9 @@ fragments. The CLI rejects redirects. See
 gallery. Each preview starts in Desktop mode. Select Tablet or Mobile to try a
 narrower layout.
 
-Choose `login-01` through `login-05`, `signup-01` through `signup-05`, or
-`sidebar-01` through `sidebar-16`. Install one layout by name:
+Choose `login-01` through `login-05`, `signup-01` through `signup-05`,
+`sidebar-01` through `sidebar-16`, or `header-01` through `header-10`. Install
+one layout by name:
 
 ```sh
 bunx --bun @yopem-ui/cli add sidebar-09
