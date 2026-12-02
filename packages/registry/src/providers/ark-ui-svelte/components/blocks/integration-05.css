@@ -1,0 +1,13 @@
+.yp-block-integration-05-sidebar {
+  align-self: start;
+}
+
+.yp-block-integration-05-step {
+  padding-block-end: calc(var(--spacing) * 4);
+}
+
+.yp-block-integration-05-row {
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 4);
+}

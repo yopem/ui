@@ -1,0 +1,11 @@
+.yp-block-integration-02-row {
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 4);
+  padding-block: calc(var(--spacing) * 3);
+  border-block-end: 1px solid var(--border);
+}
+
+.yp-block-integration-02-row:last-child {
+  border-block-end: none;
+}
