@@ -109,7 +109,7 @@ const server = await createServer({
       resolveId(source, importer, options) {
         if (
           importer?.startsWith(root) &&
-          /^(?:svelte|@tanstack\/charts)(?:\/|$)/.test(source)
+          /^(?:svelte|@tanstack\/charts|@ark-ui\/svelte)(?:\/|$)/.test(source)
         ) {
           return this.resolve(source, `${registry}package.json`, options)
         }

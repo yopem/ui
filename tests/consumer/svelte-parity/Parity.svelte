@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Contracts from "./Contracts.svelte"
   import { barY, defineChart } from "@tanstack/charts"
   import { scaleBand } from "@tanstack/charts/scales/band"
   import { scaleLinear } from "@tanstack/charts/scales/linear"
@@ -94,7 +95,9 @@
   }
 </script>
 
-{#if scenario.endsWith("chart")}
+{#if scenario.startsWith("contract-")}
+  <Contracts scenario={scenario.slice("contract-".length)} />
+{:else if scenario.endsWith("chart")}
   <button onclick={mountChart}>Mount chart</button>
   <button onclick={() => (compact = !compact)}>Toggle tooltip details</button>
   <button
