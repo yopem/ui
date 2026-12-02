@@ -55,11 +55,11 @@ const styles = stylex.create({
   icon: { inlineSize: "0.75rem", blockSize: "0.75rem" },
 })
 
-function DesktopIcon() {
+export function DesktopIcon() {
   return <MonitorIcon aria-hidden="true" {...stylex.props(styles.icon)} />
 }
 
-function MobileIcon() {
+export function MobileIcon() {
   return <SmartphoneIcon aria-hidden="true" {...stylex.props(styles.icon)} />
 }
 
@@ -170,7 +170,7 @@ function renderTooltip(context: ChartTooltipBodyRenderContext<unknown>) {
   )
 }
 
-function ChartExample({
+export function ChartExample({
   family,
   variant,
   children,
@@ -195,7 +195,7 @@ function ChartExample({
   )
 }
 
-function SeriesControl({
+export function SeriesControl({
   id,
   value,
   onChange,
@@ -267,7 +267,7 @@ type BarVariant = (typeof barVariants)[number]
 
 type LineVariant = (typeof lineVariants)[number]
 
-function AreaExample({ variant }: { variant: AreaVariant }) {
+export function AreaExample({ variant }: { variant: AreaVariant }) {
   const [series, setSeries] = useState("all")
 
   const multi = [
@@ -429,7 +429,7 @@ function createBarDefinition(
   })
 }
 
-function BarExample({ variant }: { variant: BarVariant }) {
+export function BarExample({ variant }: { variant: BarVariant }) {
   const [series, setSeries] = useState("all")
   const [selected, setSelected] = useState<string | null>(null)
 
@@ -465,7 +465,7 @@ function BarExample({ variant }: { variant: BarVariant }) {
   )
 }
 
-function LineExample({ variant }: { variant: LineVariant }) {
+export function LineExample({ variant }: { variant: LineVariant }) {
   const [series, setSeries] = useState("all")
   const multi = variant === "Multiple" || variant === "Interactive"
 

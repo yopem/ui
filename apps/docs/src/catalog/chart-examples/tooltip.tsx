@@ -41,11 +41,11 @@ const styles = stylex.create({
   },
 })
 
-function DesktopIcon() {
+export function DesktopIcon() {
   return <MonitorIcon aria-hidden="true" {...stylex.props(styles.icon)} />
 }
 
-function MobileIcon() {
+export function MobileIcon() {
   return <SmartphoneIcon aria-hidden="true" {...stylex.props(styles.icon)} />
 }
 
@@ -124,7 +124,7 @@ function formatVisits(value: string, name: string) {
   )
 }
 
-function TooltipContent({
+export function TooltipContent({
   context,
   variant,
 }: {
@@ -185,7 +185,11 @@ const tooltipRenderers = new Map(
   ),
 )
 
-function TooltipExample({ variant }: { variant: (typeof variants)[number] }) {
+export function TooltipExample({
+  variant,
+}: {
+  variant: (typeof variants)[number]
+}) {
   const {
     Section,
     Card,

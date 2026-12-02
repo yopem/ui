@@ -169,7 +169,7 @@ function renderNamedTooltip(context: ChartTooltipBodyRenderContext<unknown>) {
   return <ChartTooltipContent context={context} nameKey="name" />
 }
 
-function ExampleCard({
+export function ExampleCard({
   family,
   name,
   description,
@@ -325,7 +325,7 @@ const pieDescriptions: Record<PieVariant, string> = {
   Interactive: "Choose a source to highlight its slice.",
 }
 
-function PieExample({ variant }: { variant: PieVariant }) {
+export function PieExample({ variant }: { variant: PieVariant }) {
   const { Select } = useChartPreviewParts()
 
   const [selected, setSelected] = useState(
@@ -539,7 +539,7 @@ const radarDescriptions: Record<RadarVariant, string> = {
   Legend: "Identify each profile in a legend.",
 }
 
-function RadarExample({ variant }: { variant: RadarVariant }) {
+export function RadarExample({ variant }: { variant: RadarVariant }) {
   const definition = createRadarDefinition(variant)
 
   return (
@@ -564,7 +564,7 @@ function RadarExample({ variant }: { variant: RadarVariant }) {
   )
 }
 
-function RadialExample({ variant }: { variant: RadialVariant }) {
+export function RadialExample({ variant }: { variant: RadialVariant }) {
   const progress =
     variant === "Stacked"
       ? pie(

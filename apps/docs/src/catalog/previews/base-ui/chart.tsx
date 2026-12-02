@@ -40,7 +40,7 @@ import type {
 import { ChartPreview } from "@/catalog/chart-examples/preview"
 import { ChartPreviewContext } from "@/catalog/chart-examples/preview-parts"
 
-function ChartSelect({ id, label, items, ...props }: ChartSelectProps) {
+export function ChartSelect({ id, label, items, ...props }: ChartSelectProps) {
   return (
     <>
       <Label htmlFor={id}>{label}</Label>

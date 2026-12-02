@@ -59,11 +59,11 @@ const styles = stylex.create({
   icon: { inlineSize: "0.75rem", blockSize: "0.75rem" },
 })
 
-function DesktopIcon() {
+export function DesktopIcon() {
   return <MonitorIcon aria-hidden="true" {...stylex.props(styles.icon)} />
 }
 
-function MobileIcon() {
+export function MobileIcon() {
   return <SmartphoneIcon aria-hidden="true" {...stylex.props(styles.icon)} />
 }
 
@@ -492,7 +492,7 @@ function createOverviewCharts(rows: typeof traffic) {
   return { area, bar, line }
 }
 
-function ChartDataAccess({ rows }: { rows: typeof traffic }) {
+export function ChartDataAccess({ rows }: { rows: typeof traffic }) {
   const {
     Button,
     Card,
@@ -553,7 +553,7 @@ function ChartDataAccess({ rows }: { rows: typeof traffic }) {
   )
 }
 
-function ChartOverview() {
+export function ChartOverview() {
   const {
     Section,
     Card,

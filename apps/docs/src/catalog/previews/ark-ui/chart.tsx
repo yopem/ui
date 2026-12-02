@@ -57,7 +57,7 @@ function createSelectBinding(
   }
 }
 
-function ChartSelect({
+export function ChartSelect({
   id,
   label,
   items,

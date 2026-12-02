@@ -44,7 +44,7 @@ const configs = {
   },
 }
 
-function InitialFocusSlot({
+export function InitialFocusSlot({
   name,
   deferred = false,
 }: {
