@@ -23,7 +23,6 @@ import {
   CommandShortcut,
 } from "@registry/providers/base-ui/components/ui/command"
 import * as stylex from "@stylexjs/stylex"
-import { useHydrated } from "@tanstack/react-router"
 import { ArrowDownIcon, ArrowUpIcon, CornerDownLeftIcon } from "lucide-react"
 import { Fragment, useRef, useState } from "react"
 
@@ -76,8 +75,8 @@ const groupedItems: Group[] = [
 ]
 
 export function Preview() {
-  const hydrated = useHydrated()
   const [open, setOpen] = useState(false)
+  const [ready, setReady] = useState(false)
 
   const handleItemClick = useEventCallback(() => {
     setOpen(false)
@@ -101,12 +100,13 @@ export function Preview() {
     document.addEventListener("keydown", handleShortcut)
     shortcutCleanupRef.current = () =>
       document.removeEventListener("keydown", handleShortcut)
+    setReady(true)
   })
 
   return (
     <CommandDialog onOpenChange={setOpen} open={open}>
       <CommandDialogTrigger
-        disabled={!hydrated}
+        disabled={!ready}
         ref={registerTrigger}
         render={<Button variant="outline" />}
       >

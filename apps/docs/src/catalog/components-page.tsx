@@ -10,7 +10,6 @@ import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import { Label } from "@registry/providers/base-ui/components/ui/label"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { useRef, useState } from "react"
 
@@ -147,7 +146,7 @@ export function ComponentsPage({ provider }: { provider: ComponentProvider }) {
   })
 
   return (
-    <DocumentationLayout>
+    <DocumentationLayout pathname={componentPath("/components", provider)}>
       <DocsPage full>
         <DocsTitle>Components</DocsTitle>
         <DocsDescription>
@@ -187,11 +186,10 @@ export function ComponentsPage({ provider }: { provider: ComponentProvider }) {
           </Box>
           <Grid xstyle={styles.grid}>
             {results.map((item) => (
-              <Link
+              <a
                 key={item.slug}
                 {...stylex.props(catalogStyles.card)}
-                preload="intent"
-                to={componentPath(`/components/${item.slug}`, provider)}
+                href={componentPath(`/components/${item.slug}`, provider)}
               >
                 <HStack xstyle={styles.cardHeader}>
                   <Heading render={<h2>{item.title}</h2>} xstyle={styles.h2} />
@@ -206,7 +204,7 @@ export function ComponentsPage({ provider }: { provider: ComponentProvider }) {
                 <Box render={<span />} xstyle={styles.metadata}>
                   {item.preview ? "Live preview" : "Usage and API"}
                 </Box>
-              </Link>
+              </a>
             ))}
             {results.length === 0 ? (
               <Box xstyle={styles.empty}>

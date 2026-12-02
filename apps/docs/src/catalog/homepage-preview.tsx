@@ -18,7 +18,6 @@ import {
 } from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { Link } from "@tanstack/react-router"
 import { BookOpenIcon, PackageIcon } from "lucide-react"
 
 import type { CatalogItem } from "./components"
@@ -107,16 +106,25 @@ export function HomepageSidebarPreview() {
             <SidebarGroupLabel>Workspace</SidebarGroupLabel>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton isActive render={<Link to="/components" />}>
-                  <PackageIcon size={16} aria-hidden="true" />
-                  Components
-                </SidebarMenuButton>
+                <SidebarMenuButton
+                  isActive
+                  render={
+                    <a href="/components">
+                      <PackageIcon size={16} aria-hidden="true" />
+                      Components
+                    </a>
+                  }
+                />
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton render={<Link to="/docs/getting-started" />}>
-                  <BookOpenIcon size={16} aria-hidden="true" />
-                  Getting started
-                </SidebarMenuButton>
+                <SidebarMenuButton
+                  render={
+                    <a href="/docs/getting-started">
+                      <BookOpenIcon size={16} aria-hidden="true" />
+                      Getting started
+                    </a>
+                  }
+                />
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroup>

@@ -21,7 +21,6 @@ import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import { Label } from "@registry/providers/base-ui/components/ui/label"
 import { Link } from "@registry/providers/base-ui/components/ui/link"
 import * as stylex from "@stylexjs/stylex"
-import { Link as RouterLink } from "@tanstack/react-router"
 import { useRef, useState } from "react"
 
 const styles = stylex.create({
@@ -147,11 +146,9 @@ export function LayoutExamples() {
           Go to destination
         </Link>
         <Link
-          render={<RouterLink to="/docs/installation" />}
+          render={<a href="/docs/installation">Read docs</a>}
           data-testid="router-link"
-        >
-          Read docs
-        </Link>
+        />
       </Box>
       <Flex xstyle={styles.flex} data-testid="flex">
         <Box render={<span />}>One</Box>

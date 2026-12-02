@@ -17,11 +17,13 @@ import { ThemeToggle } from "@registry/providers/base-ui/components/ui/theme-swi
 import { tokens } from "@registry/styles/tokens.stylex"
 import { RiGithubFill } from "@remixicon/react"
 import * as stylex from "@stylexjs/stylex"
-import { Link, useHydrated, useLocation } from "@tanstack/react-router"
 import { MenuIcon } from "lucide-react"
 import { useState } from "react"
 
+import { useHydrated } from "@/hooks/use-hydrated"
+
 import { DocsNavigation } from "./docs-navigation"
+import { DocsProviders } from "./docs-providers"
 import { GlobalSearch } from "./global-search"
 import { navigationPages } from "./navigation"
 import { componentPath, providerFromPath } from "./provider"
@@ -107,11 +109,13 @@ const primitiveStyles = stylex.create({
 export function DocumentationLayout({
   children,
   navigation = true,
+  pathname: pagePath,
 }: {
   children: ReactNode
   navigation?: boolean
+  pathname: string
 }) {
-  const pathname = useLocation({ select: (location) => location.pathname })
+  const pathname = pagePath.replace(/\/+$/, "") || "/"
   const provider = providerFromPath(pathname)
 
   const pageIndex = navigationPages.findIndex(
@@ -127,7 +131,7 @@ export function DocumentationLayout({
     return setMobileOpen(false)
   })
 
-  return (
+  const layout = (
     <Box xstyle={primitiveStyles.box}>
       <UiLink href="#docs-content" xstyle={primitiveStyles.uiLink}>
         Skip to content
@@ -155,14 +159,14 @@ export function DocumentationLayout({
             <DialogDescription>
               Browse guides, components, and previews.
             </DialogDescription>
-            <DocsNavigation onNavigate={handleNavigate} />
+            <DocsNavigation pathname={pathname} onNavigate={handleNavigate} />
           </DialogPopup>
         </Dialog>
-        <Link to="/" {...stylex.props(styles.brand)}>
+        <a href="/" {...stylex.props(styles.brand)}>
           <BrandLogo />
           UI
-        </Link>
-        <GlobalSearch />
+        </a>
+        <GlobalSearch provider={provider} />
         <ThemeToggle />
         <Button
           variant="ghost"
@@ -189,7 +193,7 @@ export function DocumentationLayout({
       >
         {navigation ? (
           <Box render={<aside />} xstyle={primitiveStyles.aside}>
-            <DocsNavigation />
+            <DocsNavigation pathname={pathname} />
           </Box>
         ) : null}
         <Box
@@ -209,24 +213,24 @@ export function DocumentationLayout({
               xstyle={styles.pageNavigation}
             >
               {previous ? (
-                <Link
-                  to={componentPath(previous.url, provider)}
+                <a
+                  href={componentPath(previous.url, provider)}
                   rel="prev"
                   {...stylex.props(styles.pageLink)}
                 >
                   Previous: {previous.name}
-                </Link>
+                </a>
               ) : (
                 <Box />
               )}
               {next ? (
-                <Link
-                  to={componentPath(next.url, provider)}
+                <a
+                  href={componentPath(next.url, provider)}
                   rel="next"
                   {...stylex.props(styles.pageLink)}
                 >
                   Next: {next.name}
-                </Link>
+                </a>
               ) : null}
             </Box>
           ) : null}
@@ -234,6 +238,8 @@ export function DocumentationLayout({
       </Grid>
     </Box>
   )
+
+  return <DocsProviders>{layout}</DocsProviders>
 }
 
 const styles = stylex.create({

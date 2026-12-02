@@ -12,7 +12,6 @@ import {
 } from "@registry/providers/base-ui/components/ui/select"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { Await, Link } from "@tanstack/react-router"
 import {
   CodeIcon,
   CheckIcon,
@@ -23,7 +22,7 @@ import {
   SmartphoneIcon,
   ExternalLinkIcon,
 } from "lucide-react"
-import { useId, useState, type MouseEvent } from "react"
+import { Suspense, use, useId, useState, type MouseEvent } from "react"
 import { z } from "zod"
 
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
@@ -97,17 +96,21 @@ function SourceFiles({ url }: { url: string }) {
   const [files] = useState(() => loadFiles(url))
 
   return (
-    <Await promise={files} fallback={<output>Loading block code…</output>}>
-      {(result) =>
-        result ? (
-          <FileViewer files={result.files} items={result.items} />
-        ) : (
-          <Text role="alert">
-            Could not load block code. Close and reopen to retry.
-          </Text>
-        )
-      }
-    </Await>
+    <Suspense fallback={<output>Loading block code…</output>}>
+      <SourceFilesResult files={files} />
+    </Suspense>
+  )
+}
+
+function SourceFilesResult({ files }: { files: ReturnType<typeof loadFiles> }) {
+  const result = use(files)
+
+  return result ? (
+    <FileViewer files={result.files} items={result.items} />
+  ) : (
+    <Text role="alert">
+      Could not load block code. Close and reopen to retry.
+    </Text>
   )
 }
 
@@ -159,8 +162,6 @@ const devices = [
   ["Tablet", TabletIcon],
   ["Mobile", SmartphoneIcon],
 ] as const
-
-const arkPreviewSearch = { provider: "ark-ui" } as const
 
 async function handleFullscreen(event: MouseEvent<HTMLButtonElement>) {
   const button = event.currentTarget
@@ -243,14 +244,7 @@ export function BlockGalleryCode({
           size="sm"
           xstyle={styles.action}
           variant="ghost"
-          render={
-            <Link
-              search={ark ? arkPreviewSearch : undefined}
-              to="/blocks/$name"
-              params={previewParams}
-              aria-label={`Open ${name} preview`}
-            />
-          }
+          render={<a href={previewUrl} aria-label={`Open ${name} preview`} />}
         >
           <ExternalLinkIcon aria-hidden="true" {...stylex.props(styles.icon)} />
           <Box render={<span />} xstyle={styles.label}>

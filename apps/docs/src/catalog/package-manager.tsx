@@ -8,7 +8,6 @@ import {
 } from "@registry/providers/base-ui/components/ui/toggle-group"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { useHydrated } from "@tanstack/react-router"
 import { TerminalIcon } from "lucide-react"
 import {
   createContext,
@@ -22,6 +21,7 @@ import {
   packageManagers as managers,
   type PackageManager,
 } from "@/catalog/source-code"
+import { useHydrated } from "@/hooks/use-hydrated"
 
 const PackageManagerContext = createContext<PackageManager>("Bun")
 

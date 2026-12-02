@@ -1,14 +1,14 @@
-import type { RouteComponent } from "@tanstack/react-router"
-import type { FunctionComponent } from "react"
+import type { FunctionComponent, LazyExoticComponent } from "react"
 
 import { blockItems } from "@registry/items/blocks"
-import { lazyRouteComponent } from "@tanstack/react-router"
 import { lazy } from "react"
 
 import type { ComponentProvider } from "./provider"
 
 export interface CatalogPreview {
-  component: RouteComponent
+  component: LazyExoticComponent<FunctionComponent> & {
+    preload: () => Promise<{ default: FunctionComponent }>
+  }
   title: string
 }
 
@@ -166,24 +166,13 @@ export function createCatalogPreview(
   load: () => Promise<{ Preview: FunctionComponent }>,
   title: string,
 ) {
-  const Preview = lazyRouteComponent(load, "Preview")
+  let pending: Promise<{ default: FunctionComponent }> | undefined
 
-  async function preload() {
-    await Preview.preload?.()
+  function preload() {
+    return (pending ??= load().then(({ Preview }) => ({ default: Preview })))
   }
 
-  const component = import.meta.env.SSR
-    ? Preview
-    : Object.assign(
-        lazy(async () => {
-          await preload()
-
-          return { default: Preview }
-        }),
-        { preload },
-      )
-
-  return { component, title }
+  return { component: Object.assign(lazy(preload), { preload }), title }
 }
 
 const previewCatalog = Object.entries(modules)

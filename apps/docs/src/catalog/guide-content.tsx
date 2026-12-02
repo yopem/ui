@@ -18,7 +18,6 @@ import {
 } from "@registry/providers/base-ui/components/ui/table"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { Link as RouterLink } from "@tanstack/react-router"
 import { isValidElement, useState } from "react"
 
 import { CopyableCode } from "./code-block"
@@ -166,28 +165,7 @@ const guideComponents: MDXComponents = {
   h2: GuideH2,
   h3: GuideH3,
   p: ({ children }) => <Text xstyle={styles.paragraph}>{children}</Text>,
-  a: ({ children, href, title, target, rel }) =>
-    href?.startsWith("/") && !href.startsWith("//") && !href.includes(".") ? (
-      <RouterLink
-        {...stylex.props(styles.link)}
-        to={href}
-        title={title}
-        target={target}
-        rel={rel}
-      >
-        {children}
-      </RouterLink>
-    ) : (
-      <Link
-        xstyle={styles.link}
-        href={href}
-        title={title}
-        target={target}
-        rel={rel}
-      >
-        {children}
-      </Link>
-    ),
+  a: (props) => <Link {...props} xstyle={styles.link} />,
   ul: ({ children }) => (
     <Box render={<ul />} xstyle={styles.ul}>
       {children}
@@ -248,15 +226,17 @@ export function GuidePage({
   source,
   Content,
   components,
+  pathname,
 }: {
   title: string
   description: string
+  pathname: string
   source: string
   Content: (props: { components?: MDXComponents }) => ReactNode
   components?: MDXComponents
 }) {
   return (
-    <DocumentationLayout>
+    <DocumentationLayout pathname={pathname}>
       <DocsPage toc={guideToc(source)}>
         <DocsTitle>{title}</DocsTitle>
         <DocsDescription>{description}</DocsDescription>

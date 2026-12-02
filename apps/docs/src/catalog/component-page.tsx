@@ -6,7 +6,6 @@ import { Box } from "@registry/providers/base-ui/components/ui/box"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { Link } from "@tanstack/react-router"
 import { useState } from "react"
 
 import { ApiReference } from "@/catalog/api-reference"
@@ -28,7 +27,7 @@ import type { loadComponent } from "./catalog-routes"
 import type { ComponentProvider } from "./provider"
 
 import { getExamplePreview } from "./catalog-routes"
-import { initCommand } from "./provider"
+import { componentPath, initCommand } from "./provider"
 import { ProviderNavigation } from "./provider-navigation"
 
 const styles = stylex.create({
@@ -135,7 +134,9 @@ const messageToc = examplesToc(messageExampleDetails)
 
 const toolbarToc = examplesToc([recordToolbarExample])
 
-type ComponentDocumentation = Awaited<ReturnType<typeof loadComponent>>
+type ComponentDocumentation = NonNullable<
+  Awaited<ReturnType<typeof loadComponent>>
+>
 
 export function ComponentPage({
   data,
@@ -147,8 +148,9 @@ export function ComponentPage({
   provider: ComponentProvider
 }) {
   const item = getCatalogItem(name, provider)
+  const pathname = componentPath(`/components/${name}`, provider)
 
-  if (!item) return <MissingComponent />
+  if (!item) return <MissingComponent pathname={pathname} />
 
   const pageToc = data.examples.length
     ? name === "toolbar"
@@ -157,7 +159,7 @@ export function ComponentPage({
     : toc
 
   return (
-    <DocumentationLayout>
+    <DocumentationLayout pathname={pathname}>
       <DocsPage toc={pageToc}>
         <DocsTitle>{item.title}</DocsTitle>
         <DocsDescription>{data.description}</DocsDescription>
@@ -325,15 +327,15 @@ function ComponentApi({
   )
 }
 
-export function MissingComponent() {
+export function MissingComponent({ pathname }: { pathname: string }) {
   return (
-    <DocumentationLayout>
+    <DocumentationLayout pathname={pathname}>
       <DocsPage>
         <DocsTitle>Component not found</DocsTitle>
         <DocsBody>
-          <Link {...stylex.props(docsStyles.link)} to="/components">
+          <a {...stylex.props(docsStyles.link)} href="/components">
             Browse components
-          </Link>
+          </a>
         </DocsBody>
       </DocsPage>
     </DocumentationLayout>

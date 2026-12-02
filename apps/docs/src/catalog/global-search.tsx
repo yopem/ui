@@ -21,13 +21,14 @@ import {
 import { ScrollArea } from "@registry/providers/base-ui/components/ui/scroll-area"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { Link, useHydrated, useLocation } from "@tanstack/react-router"
 import { staticClient } from "fumadocs-core/search/client/orama-static"
 import { SearchIcon } from "lucide-react"
 import { useRef, useState } from "react"
 import { z } from "zod"
 
-import { componentPath, providerFromPath } from "./provider"
+import { useHydrated } from "@/hooks/use-hydrated"
+
+import { componentPath, type ComponentProvider } from "./provider"
 
 const primitiveStyles = stylex.create({
   searchDocumentation: {
@@ -116,11 +117,7 @@ type SearchResult = z.infer<typeof searchResultSchema>
 
 let searchClient = staticClient({ from: "/api/search.json" })
 
-export function GlobalSearch() {
-  const provider = useLocation({
-    select: (location) => providerFromPath(location.pathname),
-  })
-
+export function GlobalSearch({ provider }: { provider: ComponentProvider }) {
   const hydrated = useHydrated()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
@@ -280,8 +277,8 @@ export function GlobalSearch() {
               {status === "ready"
                 ? results.map((result) => (
                     <Box render={<li />} key={result.id}>
-                      <Link
-                        to={componentPath(result.url, provider)}
+                      <a
+                        href={componentPath(result.url, provider)}
                         onClick={handleClick}
                         {...stylex.props(styles.result)}
                       >
@@ -293,7 +290,7 @@ export function GlobalSearch() {
                           </Box>
                         ) : null}
                         {result.content.replace(/<\/?mark>/g, "")}
-                      </Link>
+                      </a>
                     </Box>
                   ))
                 : null}

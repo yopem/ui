@@ -9,14 +9,11 @@ import { Link as UiLink } from "@registry/providers/base-ui/components/ui/link"
 import { ScrollArea } from "@registry/providers/base-ui/components/ui/scroll-area"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { Link, useLocation } from "@tanstack/react-router"
 import { ChevronDownIcon } from "lucide-react"
 import { useState } from "react"
 
 import { navigationGroups } from "./navigation"
 import { componentPath, providerFromPath } from "./provider"
-
-const exactActiveOptions = { exact: true }
 
 const primitiveStyles = stylex.create({
   documentationNavigation: { flex: 1, minBlockSize: 0 },
@@ -61,34 +58,33 @@ const primitiveStyles = stylex.create({
   },
 })
 
-export function DocsNavigation({ onNavigate }: { onNavigate?: () => void }) {
-  const pathname = useLocation({ select: (location) => location.pathname })
+export function DocsNavigation({
+  onNavigate,
+  pathname,
+}: {
+  onNavigate?: () => void
+  pathname: string
+}) {
+  const [groupNames, setGroupNames] = useState(() =>
+    navigationGroups
+      .filter((group) =>
+        group.pages.some(
+          (page) =>
+            componentPath(page.url, providerFromPath(pathname)) === pathname,
+        ),
+      )
+      .map((group) => group.name),
+  )
 
-  const activeGroups = navigationGroups
-    .filter((group) =>
-      group.pages.some(
-        (page) =>
-          componentPath(page.url, providerFromPath(pathname)) === pathname,
-      ),
-    )
-    .map((group) => group.name)
-
-  const [state, setState] = useState({ pathname, openGroups: activeGroups })
-
-  if (state.pathname !== pathname) {
-    setState({ pathname, openGroups: activeGroups })
-  }
-
-  const openGroups = new Set(state.openGroups)
+  const openGroups = new Set(groupNames)
 
   const handleGroupOpenChange = useEventCallback(
     (name: string, open: boolean) => {
-      setState({
-        pathname,
-        openGroups: open
-          ? [...state.openGroups, name]
-          : state.openGroups.filter((groupName) => groupName !== name),
-      })
+      setGroupNames((groups) =>
+        open
+          ? [...groups, name]
+          : groups.filter((groupName) => groupName !== name),
+      )
     },
   )
 
@@ -168,9 +164,8 @@ export function DocsNavigationGroup({
 
               return (
                 <Box render={<li />} key={item.url}>
-                  <Link
-                    to={url}
-                    activeOptions={exactActiveOptions}
+                  <a
+                    href={url}
                     aria-current={pathname === url ? "page" : undefined}
                     onClick={onNavigate}
                     {...stylex.props(
@@ -179,7 +174,7 @@ export function DocsNavigationGroup({
                     )}
                   >
                     {item.name}
-                  </Link>
+                  </a>
                 </Box>
               )
             })}

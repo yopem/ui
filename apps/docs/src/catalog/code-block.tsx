@@ -3,7 +3,6 @@ import { Box } from "@registry/providers/base-ui/components/ui/box"
 import { ScrollArea } from "@registry/providers/base-ui/components/ui/scroll-area"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { useHydrated } from "@tanstack/react-router"
 import { CheckIcon, CopyIcon } from "lucide-react"
 import { lazy, Suspense, useState } from "react"
 
@@ -16,6 +15,7 @@ import {
   stripStandaloneComments,
 } from "@/catalog/source-code"
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
+import { useHydrated } from "@/hooks/use-hydrated"
 
 const primitiveStyles = stylex.create({
   box: {

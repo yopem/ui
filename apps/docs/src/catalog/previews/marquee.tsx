@@ -1,14 +1,13 @@
 "use client"
 
 import { Marquee } from "@registry/components/ui/marquee"
-import { Link } from "@tanstack/react-router"
 
 export function Preview() {
   return (
     <Marquee>
-      <Link to="/docs/layout">Layout guide</Link>
-      <Link to="/components">Component catalog</Link>
-      <Link to="/docs/getting-started">Installation guide</Link>
+      <a href="/docs/layout">Layout guide</a>
+      <a href="/components">Component catalog</a>
+      <a href="/docs/getting-started">Installation guide</a>
     </Marquee>
   )
 }

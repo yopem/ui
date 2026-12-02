@@ -33,7 +33,6 @@ import { List, ListItem } from "@registry/providers/ark-ui/components/ui/list"
 import { ScrollArea } from "@registry/providers/ark-ui/components/ui/scroll-area"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { useHydrated } from "@tanstack/react-router"
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -126,8 +125,8 @@ function matchesQuery(label: string, query: string) {
 }
 
 export function Preview() {
-  const hydrated = useHydrated()
   const [open, setOpen] = useState(false)
+  const [ready, setReady] = useState(false)
 
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -190,6 +189,7 @@ export function Preview() {
     document.addEventListener("keydown", handleShortcut)
     shortcutCleanupRef.current = () =>
       document.removeEventListener("keydown", handleShortcut)
+    setReady(true)
   })
 
   return (
@@ -201,7 +201,7 @@ export function Preview() {
       unmountOnExit
     >
       <CommandDialogTrigger asChild>
-        <Button disabled={!hydrated} ref={registerTrigger} variant="outline">
+        <Button disabled={!ready} ref={registerTrigger} variant="outline">
           Open Command Palette
           <KbdGroup>
             <Kbd>⌘</Kbd>

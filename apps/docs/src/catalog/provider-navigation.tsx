@@ -2,7 +2,6 @@ import { HStack } from "@registry/components/ui/hstack"
 import { Box } from "@registry/providers/base-ui/components/ui/box"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { Link } from "@tanstack/react-router"
 
 import type { ComponentProvider } from "./provider"
 
@@ -18,8 +17,6 @@ const providers = [
   { id: "base-ui", label: "Base UI" },
   { id: "ark-ui", label: "Ark UI" },
 ] as const
-
-const activeOptions = { exact: true }
 
 export function ProviderNavigation({
   name,
@@ -38,10 +35,9 @@ export function ProviderNavigation({
     >
       <HStack>
         {providers.map(({ id, label }) => (
-          <Link
+          <a
             key={id}
-            to={componentPath(path, id)}
-            activeOptions={activeOptions}
+            href={componentPath(path, id)}
             aria-current={provider === id ? "page" : undefined}
             {...stylex.props(
               docsStyles.link,
@@ -49,7 +45,7 @@ export function ProviderNavigation({
             )}
           >
             {label}
-          </Link>
+          </a>
         ))}
       </HStack>
     </Box>

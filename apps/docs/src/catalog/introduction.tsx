@@ -15,7 +15,6 @@ import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import { ScrollArea } from "@registry/providers/base-ui/components/ui/scroll-area"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { startTransition, Suspense, useRef, useState } from "react"
 
@@ -149,8 +148,6 @@ const styles = stylex.create({
   },
 })
 
-type ShowcaseItem = CatalogItem & { params: { name: string } }
-
 const featuredSlugs = new Map(
   ["form", "calendar", "card"].map((slug, index) => [slug, index]),
 )
@@ -166,7 +163,6 @@ const showcaseGroups = navigationGroups
       .filter((item) =>
         group.pages.some((page) => page.url === `/components/${item.slug}`),
       )
-      .map((item) => ({ ...item, params: { name: item.slug } }))
       .toSorted(
         (left, right) =>
           (featuredSlugs.get(left.slug) ?? featuredSlugs.size) -
@@ -174,7 +170,7 @@ const showcaseGroups = navigationGroups
       ),
   }))
 
-export function ShowcaseCard({ item }: { item: ShowcaseItem }) {
+export function ShowcaseCard({ item }: { item: CatalogItem }) {
   const id = `showcase-${item.slug}`
   const [submitted, setSubmitted] = useState(false)
   const [visible, setVisible] = useState(() => featuredSlugs.has(item.slug))
@@ -263,14 +259,10 @@ export function ShowcaseCard({ item }: { item: ShowcaseItem }) {
         <Text xstyle={styles.cardDescription}>
           {item.preview?.title ?? `${item.title} in use`}
         </Text>
-        <Link
-          to="/components/$name"
-          params={item.params}
-          {...stylex.props(styles.link)}
-        >
+        <a href={`/components/${item.slug}`} {...stylex.props(styles.link)}>
           {item.title} source and API
           <ArrowRight size={16} aria-hidden="true" />
-        </Link>
+        </a>
       </Stack>
       {submitted ? (
         <Box
@@ -286,7 +278,7 @@ export function ShowcaseCard({ item }: { item: ShowcaseItem }) {
 
 export function Introduction() {
   return (
-    <DocumentationLayout navigation={false}>
+    <DocumentationLayout navigation={false} pathname="/">
       <Box xstyle={styles.page}>
         <Box render={<header />} xstyle={styles.hero}>
           <Heading
@@ -297,26 +289,26 @@ export function Introduction() {
             <Button
               size="lg"
               xstyle={styles.action}
-              render={<Link to="/docs/getting-started" />}
-            >
-              Get started
-              <ArrowRight size={16} aria-hidden="true" />
-            </Button>
+              render={
+                <a href="/docs/getting-started">
+                  Get started
+                  <ArrowRight size={16} aria-hidden="true" />
+                </a>
+              }
+            />
             <Button
               size="lg"
               variant="outline"
               xstyle={styles.action}
-              render={<Link to="/components" />}
-            >
-              Browse components
-            </Button>
+              render={<a href="/components">Browse components</a>}
+            />
           </Wrap>
         </Box>
         <Box render={<nav aria-label="Homepage sections" />}>
           <Wrap xstyle={styles.sectionLinks}>
-            <Link to="/blocks" {...stylex.props(styles.sectionLink)}>
+            <a href="/blocks" {...stylex.props(styles.sectionLink)}>
               Blocks
-            </Link>
+            </a>
             {showcaseGroups.map((group) => (
               <a
                 key={group.id}
