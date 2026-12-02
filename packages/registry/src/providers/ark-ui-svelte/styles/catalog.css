@@ -1409,6 +1409,46 @@
   :where([data-slot="codeblock-line"][data-variant="removed"]) {
     color: var(--destructive-foreground);
   }
+  :where([data-slot="chart-tooltip-content"]) {
+    display: grid;
+    font-size: 0.75rem;
+    gap: calc(var(--spacing) * 1.5);
+  }
+  :where([data-slot="chart-tooltip-label"]) {
+    font-weight: 600;
+  }
+  :where([data-slot="chart-tooltip-row"]) {
+    align-items: center;
+    display: flex;
+    gap: calc(var(--spacing) * 2);
+  }
+  :where([data-slot="chart-tooltip-value"]) {
+    font-family: var(--font-mono);
+    margin-inline-start: auto;
+  }
+  :where(
+    [data-slot="chart-tooltip-icon"],
+    [data-slot="chart-tooltip-indicator"]
+  ) {
+    flex: none;
+  }
+  :where([data-slot="chart-tooltip-indicator"]) {
+    background-color: var(--indicator-color);
+  }
+  :where([data-slot="chart-tooltip-indicator"][data-indicator="dot"]) {
+    block-size: 0.625rem;
+    border-radius: 0.125rem;
+    inline-size: 0.625rem;
+  }
+  :where([data-slot="chart-tooltip-indicator"][data-indicator="line"]) {
+    align-self: stretch;
+    inline-size: 0.25rem;
+  }
+  :where([data-slot="chart-tooltip-indicator"][data-indicator="dashed"]) {
+    align-self: stretch;
+    background-color: transparent;
+    border-inline-start: 2px dashed var(--indicator-color);
+  }
   :where([data-slot="chart-legend-content"]) {
     display: flex;
     flex-wrap: wrap;
