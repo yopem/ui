@@ -6,7 +6,7 @@ import * as Effect from "effect/Effect"
 
 const buildEnvironment = {
   envVars: {
-    BUN_VERSION: { value: "1.4.2" },
+    BUN_VERSION: { value: "1.4.5" },
     NODE_VERSION: { value: "24" },
   },
 }
