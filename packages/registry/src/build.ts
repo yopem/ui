@@ -13,6 +13,7 @@ import { z } from "zod"
 
 import { componentDocs, createComponentDocs } from "./docs"
 import { compactDocs, extractDocs } from "./docs-extract"
+import { buildSvelteItems } from "./svelte-registry"
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 
@@ -141,6 +142,8 @@ for (const item of arkItems) {
 }
 
 await publish(arkItems, "ark-ui")
+
+await publish(await buildSvelteItems(version), "ark-ui-svelte")
 
 const blockNames = new Set(blockItems.map(({ name }) => name))
 
