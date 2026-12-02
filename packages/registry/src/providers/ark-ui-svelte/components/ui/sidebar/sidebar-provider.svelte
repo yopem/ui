@@ -3,6 +3,10 @@
   import { onMount } from "svelte"
   import { setSidebar } from "@registry/providers/ark-ui-svelte/lib/sidebar"
 
+  const cookieName = "sidebar_state"
+
+  const cookieMaxAge = 60 * 60 * 24 * 7
+
   type Props = SvelteHTMLElements["div"] & {
     ref?: HTMLDivElement | null
     open?: boolean
@@ -30,12 +34,18 @@
   const shown = $derived(open ?? internal ?? defaultOpen)
 
   function toggle() {
-    if (mobile) mobileOpen = !mobileOpen
-    else {
-      if (open === undefined) internal = !shown
-      else open = !shown
-      onOpenChange?.(open ?? internal ?? defaultOpen)
+    if (mobile) {
+      mobileOpen = !mobileOpen
+
+      return
     }
+
+    const next = !shown
+
+    if (open === undefined) internal = next
+    else open = next
+    document.cookie = `${cookieName}=${next}; Path=/; Max-Age=${cookieMaxAge}`
+    onOpenChange?.(next)
   }
 
   function keydown(event: KeyboardEvent) {
@@ -60,6 +70,11 @@
   })
 
   onMount(() => {
+    const stored = document.cookie.split(";").map((cookie) => cookie.trim())
+
+    if (stored.includes(`${cookieName}=true`)) internal = true
+    else if (stored.includes(`${cookieName}=false`)) internal = false
+
     const query = matchMedia("(max-width: 767px)")
 
     function update() {
