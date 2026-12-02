@@ -1,0 +1,17 @@
+.yp-block-notification-01-card {
+  margin-inline: auto;
+  max-inline-size: 42rem;
+}
+
+.yp-block-notification-01-muted {
+  color: var(--muted-foreground);
+}
+
+.yp-block-notification-01-row {
+  justify-content: space-between;
+  align-items: center;
+}
+
+.yp-block-notification-01-compact {
+  gap: var(--spacing);
+}
