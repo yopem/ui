@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["svelte"],
+    "paths": {
+      "@registry/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "svelte-assets.d.ts",
+    "src/providers/ark-ui-svelte/**/*.svelte",
+    "src/providers/ark-ui-svelte/**/*.ts"
+  ]
+}
