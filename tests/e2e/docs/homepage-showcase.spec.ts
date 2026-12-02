@@ -584,6 +584,55 @@ test("block category filters stay on one keyboard-accessible row", async ({
     .toBeGreaterThan(0)
 })
 
+test("block category mouse drag scrolls without activating tabs", async ({
+  page,
+}) => {
+  test.setTimeout(120_000)
+  await page.setViewportSize({ width: 480, height: 800 })
+  await page.goto("/blocks?type=header")
+
+  const viewport = page.getByRole("group", { name: "Block categories" })
+  const tab = (name: string) => viewport.getByRole("tab", { name, exact: true })
+  const header = tab("Header")
+  const login = tab("Login")
+  await expect(header).toHaveAttribute("aria-selected", "true", {
+    timeout: 90_000,
+  })
+  await header.focus()
+
+  const start = await login.boundingBox()
+
+  if (!start) throw new Error("Expected a visible Login tab")
+
+  const x = start.x + start.width / 2
+  const y = start.y + start.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await expect(header).toHaveAttribute("aria-selected", "true")
+  await page.mouse.move(x - 100, y, { steps: 8 })
+  await expect
+    .poll(() => viewport.evaluate((element) => element.scrollLeft))
+    .toBeGreaterThan(0)
+  await page.mouse.up()
+
+  await expect(header).toHaveAttribute("aria-selected", "true")
+  await expect(header).toBeFocused()
+  await expect(login).toHaveAttribute("aria-selected", "false")
+  await expect(page).toHaveURL(/type=header$/)
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("")
+
+  await login.click()
+  await expect(login).toHaveAttribute("aria-selected", "true")
+  await expect(login).toBeFocused()
+  await expect(page).toHaveURL(/type=login$/)
+  await page.keyboard.press("ArrowRight")
+  const signup = tab("Signup")
+  await expect(signup).toBeFocused()
+  await page.keyboard.press("Enter")
+  await expect(signup).toHaveAttribute("aria-selected", "true")
+  await expect(page).toHaveURL(/type=signup$/)
+})
+
 test("blocks gallery separates filters and groups preview actions", async ({
   page,
 }, testInfo) => {
