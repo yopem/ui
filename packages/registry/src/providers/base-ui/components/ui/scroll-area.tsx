@@ -61,6 +61,8 @@ const styles = stylex.create({
     },
     "[data-orientation=vertical]": { inlineSize: "0.375rem" },
   },
+  persistentScrollbar: { opacity: 1 },
+  persistentThumb: { backgroundColor: tokens["--muted-foreground"] },
   thumb: {
     backgroundColor: tokens["--input"],
     borderRadius: "9999px",
@@ -75,6 +77,7 @@ export function ScrollArea({
   children,
   scrollFade = false,
   scrollbarGutter = false,
+  persistentHorizontalScrollbar = false,
   fill = false,
   clampContentMinWidth = true,
   overscrollContain = false,
@@ -85,6 +88,7 @@ export function ScrollArea({
   {
     scrollFade?: boolean
     scrollbarGutter?: boolean
+    persistentHorizontalScrollbar?: boolean
     fill?: boolean
     clampContentMinWidth?: boolean
     overscrollContain?: boolean
@@ -124,7 +128,10 @@ export function ScrollArea({
         </ScrollAreaPrimitive.Content>
       </ScrollAreaPrimitive.Viewport>
       <ScrollBar orientation="vertical" />
-      <ScrollBar orientation="horizontal" />
+      <ScrollBar
+        orientation="horizontal"
+        persistent={persistentHorizontalScrollbar}
+      />
       <ScrollAreaPrimitive.Corner data-slot="scroll-area-corner" />
     </ScrollAreaPrimitive.Root>
   )
@@ -134,8 +141,12 @@ export function ScrollBar({
   xstyle: consumerXstyle,
   className,
   orientation = "vertical",
+  persistent = false,
   ...restProps
-}: StyleXComponentProps<ScrollAreaPrimitive.Scrollbar.Props>) {
+}: StyleXComponentProps<
+  ScrollAreaPrimitive.Scrollbar.Props,
+  { persistent?: boolean }
+>) {
   const props = restProps
   const xstyle = consumerXstyle
 
@@ -144,12 +155,17 @@ export function ScrollBar({
       data-slot="scroll-area-scrollbar"
       orientation={orientation}
       {...mergeStylexProps(
-        stylexProps(className, styles.scrollbar, xstyle),
+        stylexProps(
+          className,
+          styles.scrollbar,
+          persistent && styles.persistentScrollbar,
+          xstyle,
+        ),
         props,
       )}
     >
       <ScrollAreaPrimitive.Thumb
-        {...stylex.props(styles.thumb)}
+        {...stylex.props(styles.thumb, persistent && styles.persistentThumb)}
         data-slot="scroll-area-thumb"
       />
     </ScrollAreaPrimitive.Scrollbar>

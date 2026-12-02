@@ -308,6 +308,7 @@ function BlocksPage() {
               <ScrollArea
                 aria-label="Block categories"
                 data-block-category-scroll=""
+                persistentHorizontalScrollbar
                 overscrollContain
                 scrollFade
                 scrollbarGutter
