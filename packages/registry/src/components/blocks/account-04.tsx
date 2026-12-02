@@ -71,6 +71,7 @@ export function Account04() {
                   name="availability"
                   defaultValue="available"
                   options={availabilityOptions}
+                  onValueChange={clearSaved}
                 />
               </Field>
               <Field>

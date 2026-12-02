@@ -88,6 +88,12 @@ for (const provider of ["base-ui", "ark-ui"]) {
     await language.click()
     await listbox.getByRole("option", { name: "Spanish", exact: true }).click()
     await expect(status).toBeEmpty()
+
+    await page.getByRole("button", { name: "Save preview" }).click()
+    await expect(status).not.toBeEmpty()
+    await timeZone.click()
+    await listbox.getByRole("option", { name: "UTC", exact: true }).click()
+    await expect(status).toBeEmpty()
   })
 
   test(`${provider} account-04 submits availability with its status message`, async ({
@@ -127,6 +133,13 @@ for (const provider of ["base-ui", "ark-ui"]) {
       .getByRole("listbox")
       .getByRole("option", { name: "Away", exact: true })
       .click()
+    await expect(status).toBeEmpty()
+
+    await page.getByRole("button", { name: "Save preview" }).click()
+    await expect(status).not.toBeEmpty()
+    await page
+      .getByRole("textbox", { name: "Status message" })
+      .fill("Back at one")
     await expect(status).toBeEmpty()
   })
 

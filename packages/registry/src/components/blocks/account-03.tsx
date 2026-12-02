@@ -56,7 +56,7 @@ export function Account03() {
           <Text xstyle={styles.muted}>
             Choose how an example account displays dates and times.
           </Text>
-          <Form method="dialog" onSubmit={saveSettings} onChange={clearSaved}>
+          <Form method="dialog" onSubmit={saveSettings}>
             <Stack>
               <Field>
                 <FieldLabel htmlFor={`${id}-language`}>Language</FieldLabel>
@@ -65,6 +65,7 @@ export function Account03() {
                   name="language"
                   defaultValue="en"
                   options={languageOptions}
+                  onValueChange={clearSaved}
                 />
               </Field>
               <Field>
@@ -74,6 +75,7 @@ export function Account03() {
                   name="time-zone"
                   defaultValue="America/Los_Angeles"
                   options={timeZoneOptions}
+                  onValueChange={clearSaved}
                 />
               </Field>
               <Button
