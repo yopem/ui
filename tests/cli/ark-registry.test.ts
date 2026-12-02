@@ -119,6 +119,16 @@ test("both provider references keep consumer import paths", async () => {
   }
 })
 
+test("a fresh sidebar install includes its mobile content", async () => {
+  for (const prefix of ["", "ark-ui/"]) {
+    const sidebar = await resource(`${prefix}sidebar.json`)
+    expect(sidebar.files).toContainEqual(
+      expect.objectContaining({ target: "@/components/ui/sidebar-mobile.tsx" }),
+    )
+    expect(sidebar.registryDependencies).toContain("sheet")
+  }
+})
+
 test("a fresh alert dialog install includes its button and icons", async () => {
   for (const prefix of ["", "ark-ui/"]) {
     const dialog = await resource(`${prefix}alert-dialog.json`)

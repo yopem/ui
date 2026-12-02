@@ -33,6 +33,9 @@ for (const provider of ["base-ui", "ark-ui"] as const) {
       await expect(records).toBeHidden()
       await toggle.press("Enter")
       const dialog = page.getByRole("dialog", { name: "Sidebar" })
+      await expect(dialog).toHaveAccessibleDescription(
+        "Displays the mobile sidebar.",
+      )
       await expect(records).toBeVisible()
       await records.click()
       await expect(records).toHaveAttribute("aria-pressed", "true")

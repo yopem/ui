@@ -4,6 +4,10 @@ import type { StyleXComponentProps } from "@registry/lib/stylex"
 import type { ComponentProps } from "react"
 
 import { ark } from "@ark-ui/react"
+import {
+  SidebarMobileContent,
+  sidebarMobileStyles,
+} from "@registry/components/ui/sidebar-mobile"
 import { Skeleton } from "@registry/components/ui/skeleton"
 import { useEventCallback } from "@registry/hooks/use-event-callback"
 import {
@@ -94,23 +98,6 @@ const styles = stylex.create({
   mobileSurface: {
     backgroundColor: "inherit",
     borderRadius: "inherit",
-  },
-  visuallyHidden: {
-    blockSize: 1,
-    clip: "rect(0, 0, 0, 0)",
-    clipPath: "inset(50%)",
-    inlineSize: 1,
-    margin: -1,
-    overflow: "hidden",
-    padding: 0,
-    position: "absolute",
-    whiteSpace: "nowrap",
-  },
-  mobileContent: {
-    blockSize: "100%",
-    display: "flex",
-    flexDirection: "column",
-    inlineSize: "100%",
   },
   desktopRoot: {
     color: tokens["--sidebar-foreground"],
@@ -751,11 +738,13 @@ export function Sidebar({
           side={side}
           {...props}
         >
-          <SheetHeader {...stylex.props(styles.visuallyHidden)}>
-            <SheetTitle>Sidebar</SheetTitle>
-            <SheetDescription>Displays the mobile sidebar.</SheetDescription>
-          </SheetHeader>
-          <div {...stylex.props(styles.mobileContent)}>{children}</div>
+          <SidebarMobileContent
+            Header={SheetHeader}
+            Title={SheetTitle}
+            Description={SheetDescription}
+          >
+            {children}
+          </SidebarMobileContent>
         </SheetPopup>
       </Sheet>
     )
@@ -828,7 +817,9 @@ export function SidebarTrigger({
       <PanelLeftIcon
         {...stylex.props(sidebarSlotStyles.icon, styles.triggerIcon)}
       />
-      <span {...stylex.props(styles.visuallyHidden)}>Toggle Sidebar</span>
+      <span {...stylex.props(sidebarMobileStyles.visuallyHidden)}>
+        Toggle Sidebar
+      </span>
     </Button>
   )
 }

@@ -539,6 +539,15 @@ export const remainingItems: SourceItem[] = definitions.map(
         target: `@/components/ui/${name}.tsx`,
         type: "registry:ui" as const,
       },
+      ...(name === "sidebar"
+        ? [
+            {
+              path: "components/ui/sidebar-mobile.tsx",
+              target: "@/components/ui/sidebar-mobile.tsx",
+              type: "registry:ui" as const,
+            },
+          ]
+        : []),
     ],
     name,
     peerDependencies: ["react@>=18 <20", "react-dom@>=18 <20"],
