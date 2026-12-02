@@ -9,3 +9,5 @@ export { default as Float } from "./float.svelte"
 type FloatProps = ComponentProps<typeof Float>
 
 export type { FloatProps }
+
+export type { FloatPlacement } from "./types"
