@@ -273,6 +273,26 @@ for (const [path, previous, next] of [
   })
 }
 
+test("desktop sidebar pointer navigation leaves no focus ring", async ({
+  page,
+}) => {
+  test.skip((page.viewportSize()?.width ?? 0) < 768, "Desktop sidebar only")
+  await openDocsPage(page, "/components/button")
+
+  const link = page
+    .getByRole("complementary")
+    .first()
+    .getByRole("link", { name: "Calendar", exact: true })
+
+  await link.click()
+  await expect(page).toHaveURL(/\/components\/calendar$/)
+  await expect(
+    page.getByRole("button", { name: "Search docs", exact: true }),
+  ).toBeEnabled()
+  await expect(link).toHaveAttribute("aria-current", "page")
+  await expect(link).not.toBeFocused()
+})
+
 test("desktop sidebar keyboard navigation keeps focused link", async ({
   page,
 }) => {

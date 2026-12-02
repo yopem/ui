@@ -98,7 +98,8 @@ export function DocsNavigation({
     (event: MouseEvent<HTMLAnchorElement>) => {
       if (!isDocsNavigationClick(event)) return
 
-      rememberDocsNavigationFocus(event.currentTarget.href)
+      if (event.detail === 0 || onNavigate)
+        rememberDocsNavigationFocus(event.currentTarget.href)
       onNavigate?.()
     },
   )
