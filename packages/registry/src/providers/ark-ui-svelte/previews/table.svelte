@@ -2,7 +2,7 @@
   import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption } from "@registry/providers/ark-ui-svelte/components/ui/table"
 </script>
 
-<Table>
+<Table variant="card" rowBorders>
 <TableCaption>Orders</TableCaption>
 <TableHeader>
 <TableRow>

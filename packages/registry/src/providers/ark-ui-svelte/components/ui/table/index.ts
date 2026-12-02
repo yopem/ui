@@ -23,3 +23,5 @@ export { default as TableCaption } from "./table-caption.svelte"
 type TableProps = ComponentProps<typeof Table>
 
 export type { TableProps }
+
+export type { TableVariant } from "./types"
