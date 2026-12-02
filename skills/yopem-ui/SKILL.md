@@ -1,14 +1,28 @@
 ---
 name: yopem-ui
 description: >-
-  Build React interfaces with Yopem UI source-owned components, Base UI or Ark
-  UI React, and StyleX. Use for component composition, forms, dialogs, selection
-  controls, responsive layout, spacing, typography, headings, text, code blocks,
-  themes, or component accessibility. Applies to projects with ui.json or
-  imports from copied Yopem UI source.
+  Build React and native Ark UI Svelte interfaces with Yopem UI source-owned
+  components. Use for component composition, forms, dialogs, selection controls,
+  responsive layout, spacing, typography, headings, text, code blocks, themes,
+  or component accessibility. Applies to projects with ui.json or imports from
+  copied Yopem UI source.
 ---
 
 # Yopem UI
+
+## Native Ark UI Svelte
+
+Check `ui.json`. If `provider` is `ark-ui-svelte`, read the installed Svelte
+source. Use named exports from `components/ui/<name>/index.ts`. Use the props,
+events, and composition in the installed `.svelte` files. Do not use React
+examples or APIs as substitutes.
+
+For SvelteKit or Astro with Svelte, find the matching guide in the
+[documentation index](https://ui.yopem.com/llms.txt). If the index has no Svelte
+section, do not assume published support. In Astro, hydrate interactive Svelte
+examples with a client directive.
+
+The remaining component examples in this skill apply to React.
 
 ## Blocks
 
