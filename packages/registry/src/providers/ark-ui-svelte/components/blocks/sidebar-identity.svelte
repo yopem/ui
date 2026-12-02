@@ -26,6 +26,7 @@
     {@render showContent(icon)}
   </Stack><Stack class={styles.identityText}>
     <Text class={styles.brandName}>{name}</Text><Text
+      as="div"
       class={styles.brandDetail}
     >
       {@render showContent(detail)}
