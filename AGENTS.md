@@ -10,6 +10,10 @@ The first release is copy/paste-only and does not publish an npm package.
 
 - Use `ark-ui-svelte` for native Svelte source. Keep `ark-ui` for Ark UI React.
 - Export components by name from `components/ui/<name>/index.ts`.
+- Keep public aliases on the same native part. Export Ark Svelte namespaces for upstream primitives.
+- Use native attributes, `data-slot` selectors, and CSS custom properties instead of StyleX helpers.
+- Call the accessor from `useAutocompleteFilter` or `useComboboxFilter` to read its filter methods.
+- Use `SidebarMobileContent` inside an Ark Dialog positioner. Give it an accessible name.
 - Use Svelte 5 examples. Do not copy React props, callbacks, or composition rules into Svelte guidance.
 - Keep SvelteKit setup separate from Astro setup. Use Astro's Svelte integration and hydrate interactive examples.
 - Publish the Svelte catalog only after the native registry, CLI setup, and all previews pass verification.

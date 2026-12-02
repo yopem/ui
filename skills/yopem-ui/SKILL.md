@@ -17,6 +17,24 @@ source. Use named exports from `components/ui/<name>/index.ts`. Use the props,
 events, and composition in the installed `.svelte` files. Do not use React
 examples or APIs as substitutes.
 
+`CardContent`, `ButtonGroup` parts, `RadioGroupItem`, and `DropdownMenu` parts
+use the same Svelte parts as their canonical names. `PopoverContent`,
+`HoverCardContent`, `SelectContent`, and `TooltipContent` use their native popup
+parts. Keep the Svelte props and snippets when you use these names. Use
+`SidebarMobileContent` inside an Ark Dialog positioner. Give it an accessible
+name.
+
+Call `useAutocompleteFilter` or `useComboboxFilter` in a component script. Call
+the returned accessor to read the locale-aware filter methods. Primitive
+namespace exports contain Ark Svelte parts. Use `Ark` from `@ark-ui/svelte` for
+unstyled HTML tags. Use named `Toolbar` parts when you need built-in focus
+management.
+
+Use the `class` prop, `data-slot` selectors, and CSS custom properties to change
+styles. Do not import React StyleX helper exports. Use the native `variant`,
+`size`, or `orientation` prop when the part supplies it. For a component without
+a named prop type, use Svelte's `ComponentProps`.
+
 For SvelteKit or Astro with Svelte, find the matching guide in the
 [documentation index](https://ui.yopem.com/llms.txt). If the index has no Svelte
 section, do not assume published support. In Astro, hydrate interactive Svelte

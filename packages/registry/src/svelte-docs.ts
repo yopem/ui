@@ -3,6 +3,67 @@ import type { RegistryItem } from "@registry/schema"
 import { basename } from "node:path"
 import ts from "typescript-api"
 
+const cssNotes = new Set([
+  "autocomplete",
+  "badge",
+  "button",
+  "combobox",
+  "context-menu",
+  "drawer",
+  "group",
+  "menu",
+  "select",
+  "sidebar",
+  "tabs",
+  "toggle",
+])
+
+const nativeNotes = new Map<string, string[]>([
+  [
+    "absolute-center",
+    ["Use CSS inset and translate properties to center on one axis."],
+  ],
+  [
+    "autocomplete",
+    [
+      "Call useAutocompleteFilter in the component script. Call the returned accessor to get contains, startsWith, and endsWith.",
+    ],
+  ],
+  [
+    "combobox",
+    [
+      "Call useComboboxFilter in the component script. Call the returned accessor to get contains, startsWith, and endsWith.",
+    ],
+  ],
+  ["float", ["Set logical CSS inset properties to change the position."]],
+  [
+    "form",
+    [
+      'Use Form for styled forms. Use Ark with as="form" from @ark-ui/svelte for an unstyled part.',
+    ],
+  ],
+  ["select", ["Use the select-icon slot to style the trigger icon."]],
+  [
+    "separator",
+    [
+      'Use Separator for the styled part. Use Ark with as="hr" from @ark-ui/svelte for an unstyled horizontal rule.',
+    ],
+  ],
+  [
+    "sidebar",
+    [
+      "Use SidebarMobileContent inside an Ark Dialog positioner. Give it an accessible name. Use useSidebar inside SidebarProvider to read sidebar state.",
+    ],
+  ],
+  ["table", ["Use Card around Table for a card surface."]],
+  [
+    "toolbar",
+    [
+      "Use the named Toolbar parts for focus management. Use Ark from @ark-ui/svelte with the applicable HTML tag for an unstyled element.",
+    ],
+  ],
+])
+
 function componentProps(source: string) {
   const script = Array.from(
     source.matchAll(
@@ -224,6 +285,12 @@ export function getSvelteApi(item: RegistryItem, preview: string) {
     install,
     notes: [
       "Use the named exports from the installed Svelte component directory.",
+      ...(nativeNotes.get(item.name) ?? []),
+      ...(cssNotes.has(item.name)
+        ? [
+            "Use Svelte class, data-slot selectors, and CSS custom properties. Do not import React StyleX helpers.",
+          ]
+        : []),
       "In Astro, hydrate interactive examples with client:load on the Svelte parent component.",
     ],
   }
