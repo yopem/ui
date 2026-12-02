@@ -38,7 +38,9 @@
 <ChartContainer {config}>
   <Chart ariaLabel="Orders by month" {definition} height={220}>
     {#snippet tooltipBody(context)}
-      <ChartTooltipContent {context} />
+      <div class="tooltip">
+        <ChartTooltipContent {context} />
+      </div>
     {/snippet}
   </Chart>
   <ChartLegendContent aria-label="Chart legend" />
@@ -54,3 +56,30 @@
     </tbody>
   </table>
 </ChartContainer>
+
+<style>
+  .tooltip {
+    padding: calc(var(--spacing) * 2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--popover);
+    color: var(--popover-foreground);
+  }
+
+  table {
+    min-inline-size: 14rem;
+    border-collapse: collapse;
+    margin-block-start: calc(var(--spacing) * 2);
+  }
+
+  caption,
+  th,
+  td {
+    padding: var(--spacing) calc(var(--spacing) * 2);
+    text-align: start;
+  }
+
+  thead {
+    border-block-end: 1px solid var(--border);
+  }
+</style>
