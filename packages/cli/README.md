@@ -1,8 +1,9 @@
 # @yopem-ui/cli
 
-Copy Yopem UI components into an existing React project. Configure StyleX with
-the CLI. npm, pnpm, and Yarn users need Node.js 22.20 or later, but do not need
-Bun. Registry requests use `https://ui.yopem.com/r` by default.
+Copy Yopem UI components into a React or Svelte project. React uses StyleX.
+Native Svelte components use CSS and Ark UI Svelte. npm, pnpm, and Yarn users
+need Node.js 22.20 or later, but do not need Bun. Registry requests use
+`https://ui.yopem.com/r` by default.
 
 Run the CLI with Bun, npm, pnpm, or Yarn:
 
@@ -42,9 +43,9 @@ a project. They exit successfully. Invalid commands or arguments exit with
 status 1.
 
 The `init` command supports Vite, TanStack Router, TanStack Start, React Router,
-Next.js App Router, and Astro. Pass `--framework <name>` if the CLI cannot
-identify one framework. The `init` and `add` commands keep local changes to
-installed source. The `update` command rejects modified files unless you pass
+Next.js App Router, Astro, and SvelteKit. Pass `--framework <name>` if the CLI
+cannot identify one framework. The `init` and `add` commands keep local changes
+to installed source. The `update` command rejects modified files unless you pass
 `--force`. The CLI records installed files and their hashes in `ui.json`.
 
 ## Custom folders
@@ -128,7 +129,7 @@ real installation.
 
 ## Component provider
 
-Base UI is the default. Select Ark UI when you run init:
+Base UI is the default for React. To use Ark UI React, select its provider:
 
 ```sh
 bunx --bun @yopem-ui/cli init --provider ark-ui
@@ -137,10 +138,29 @@ pnpm dlx @yopem-ui/cli init --provider ark-ui
 yarn dlx @yopem-ui/cli init --provider ark-ui
 ```
 
-The CLI stores `base-ui` or `ark-ui` in `ui.json`. Add and update use this
-value. If the value is absent, the CLI uses Base UI. Init uses the saved
-provider if no flag is set. The CLI does not change providers while `ui.json`
-tracks files.
+For SvelteKit, select the native Svelte provider. Use one command for your
+package manager:
+
+```sh
+bunx --bun @yopem-ui/cli init --framework sveltekit --provider ark-ui-svelte
+npx @yopem-ui/cli init --framework sveltekit --provider ark-ui-svelte
+pnpm dlx @yopem-ui/cli init --framework sveltekit --provider ark-ui-svelte
+yarn dlx @yopem-ui/cli init --framework sveltekit --provider ark-ui-svelte
+```
+
+For Astro with Svelte, use `astro` as the framework. In a fresh Astro project
+with both React and Svelte installed, interactive init offers a UI framework
+choice. SvelteKit selects Svelte automatically. Use the provider flag to skip
+the choice in scripts.
+
+The CLI stores `base-ui`, `ark-ui`, or `ark-ui-svelte` in `ui.json`. Add and
+update use the saved provider. Existing tracked projects cannot switch providers
+in place. Select a different source package to install another provider.
+
+Import named Svelte parts from the installed component directory. Import
+numbered blocks from their `.svelte` files. In Astro, place interactive parts in
+one Svelte component. Hydrate that parent with `client:load`. SvelteKit pages do
+not use Astro hydration directives.
 
 ## Registry
 
@@ -149,10 +169,10 @@ The setting applies only to that command. The CLI does not store it in
 `ui.json`. URLs must use HTTPS, except HTTP on `localhost` or loopback
 addresses. The CLI rejects credentials, query strings, and fragments.
 
-Use the same registry root for both providers. Do not add `/ark-ui` to the URL.
-For a fixed version, put the version in the root, for example
-`https://ui.yopem.com/r/0.1.0`. The CLI adds `/ark-ui` after the version for Ark
-UI requests.
+Use the same registry root for all providers. Do not append a provider ID to the
+URL. For a fixed version, put the version in the root, for example
+`https://ui.yopem.com/r/0.1.0`. The CLI adds `/ark-ui` or `/ark-ui-svelte` for
+the selected Ark provider.
 
 For local development, start this repository's docs server with `bun run dev`:
 
@@ -185,9 +205,8 @@ bunx --bun @yopem-ui/cli init --cwd apps/web
 bunx --bun @yopem-ui/cli add button --cwd apps/web
 ```
 
-For shared components, use an existing named React package in the same
-workspace. The `--ui` path is relative to the target app, not the repository
-root.
+For shared components, use an existing named UI package in the same workspace.
+The `--ui` path is relative to the target app, not the repository root.
 
 ```sh
 bunx --bun @yopem-ui/cli init --cwd apps/web --ui ../../packages/ui
