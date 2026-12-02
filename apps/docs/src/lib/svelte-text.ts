@@ -97,6 +97,7 @@ export function createSvelteSetupText(guide: SvelteSetupPage) {
     "Initialize the project:",
     shellAlternatives(command),
     "Init loads the base CSS in the root layout. It does not add React or StyleX.",
+    `Read the [native base manifest](${svelteRegistryPath}/base.json) for CSS files and theme tokens. Use the [theme manifest](${svelteRegistryPath}/theme.json) for the optional theme runtime.`,
     `Select an item in the [Ark UI Svelte catalog](${svelteCatalogPath}.md). Run the install command on its page.`,
     "Use named imports from the installed `components/ui/<name>/index.ts` file.",
     guide.name === "astro"

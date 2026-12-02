@@ -25,6 +25,36 @@ const nativeDescriptions = new Map([
   ["form", "Groups form controls for native submission and validation."],
 ])
 
+const foundationDocs = new Map<string, RegistryItem["docs"]>([
+  [
+    "base",
+    {
+      api: ["styles.css", "catalog.css", "tokens.css"],
+      usage:
+        "Import styles.css once in your root layout. It loads component styles, light tokens, and dark tokens. Set data-theme on the document element to select a theme. Override CSS custom properties after the base stylesheet.",
+    },
+  ],
+  [
+    "theme",
+    {
+      api: [
+        "ThemeProvider",
+        "ThemeScript",
+        "useTheme",
+        "getRootThemeProps",
+        "STORAGE_KEY",
+        "MEDIA_QUERY",
+        "Theme",
+        "ResolvedTheme",
+        "ThemeOptions",
+        "ThemeContext",
+      ],
+      usage:
+        "Import ThemeProvider and ThemeScript from the installed themes/index.ts file. Wrap theme controls in ThemeProvider. Render ThemeScript before hydration. Use the same defaultTheme and storageKey for both. Pass nonce to ThemeScript when the content security policy requires it. In Astro, keep the provider and controls in one Svelte island.",
+    },
+  ],
+])
+
 function owner(path: string) {
   if (path === "styles/styles.css" || path === "styles/catalog.css")
     return "base"
@@ -184,7 +214,7 @@ export async function buildSvelteItems(version: string) {
       devDependencies: [],
       peerDependencies: ["svelte@^5.59.2"],
       registryDependencies: [...registryDependencies].sort(),
-      docs: undefined,
+      docs: foundationDocs.get(item.name),
       files: [...files.values()],
     })
   })

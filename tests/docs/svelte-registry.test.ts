@@ -31,6 +31,8 @@ test("Svelte publishes the Ark inventory with native sources and verified integr
       JSON.parse(await json(`${svelte.version}/ark-ui-svelte/${name}.json`)),
     )
 
+    if (name === "base" || name === "theme")
+      expect(item.docs?.usage).toBeTruthy()
     expect(pinned).toEqual(item)
     expect(item.registryDependencies.every((dep) => names.has(dep))).toBe(true)
     expect(
