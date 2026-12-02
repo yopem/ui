@@ -183,7 +183,11 @@ export function useCopyableCodeSource(code: string, language?: string) {
     isPackageManagerCommand(code)
 
   const managerCode = usePackageManagerCommand(code)
-  const sourceCode = stripStandaloneComments(command ? managerCode : code)
+
+  const sourceCode =
+    language === "svelte"
+      ? code
+      : stripStandaloneComments(command ? managerCode : code)
 
   return {
     command,

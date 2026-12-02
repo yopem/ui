@@ -1,0 +1,24 @@
+{
+  "exports": [
+    {
+      "name": "Checkbox",
+      "description": "Select or clear an option.",
+      "props": [
+        {
+          "name": "children",
+          "type": "Snippet",
+          "description": "Text or content for the visible label."
+        }
+      ]
+    },
+    {
+      "name": "CheckboxIcon",
+      "description": "Render a decorative check mark.",
+      "props": []
+    }
+  ],
+  "install": ["checkbox"],
+  "notes": [
+    "Give each checkbox a label. Press Space to select or clear a focused checkbox."
+  ]
+}
