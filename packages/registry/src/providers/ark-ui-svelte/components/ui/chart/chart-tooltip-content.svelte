@@ -3,34 +3,12 @@
   generics="TDatum, TXValue extends ChartValue = ChartValue, TYValue extends ChartValue = ChartValue"
 >
   import type { ChartTooltipRow, ChartValue } from "@tanstack/charts"
-  import type { ChartTooltipBodySnippetContext } from "@tanstack/charts/svelte"
-  import type { Snippet } from "svelte"
-  import type { SvelteHTMLElements } from "svelte/elements"
+  import type { ChartTooltipContentProps } from "./types"
   import {
     getChartColor,
+    getStringField,
     useChart,
   } from "@registry/providers/ark-ui-svelte/lib/chart"
-
-  type Context = ChartTooltipBodySnippetContext<TDatum, TXValue, TYValue>
-
-  type Props = SvelteHTMLElements["div"] & {
-    context: Context
-    indicator?: "dot" | "line" | "dashed"
-    hideLabel?: boolean
-    hideIndicator?: boolean
-    nameKey?: string
-    labelKey?: string
-    getRowPayload?: (
-      row: ChartTooltipRow,
-      index: number,
-      context: Context,
-    ) => object | undefined
-    color?: string
-    formatter?: Snippet<
-      [value: string, name: string, index: number, context: Context]
-    >
-    labelFormatter?: Snippet<[label: string, context: Context]>
-  }
 
   let {
     context,
@@ -44,7 +22,7 @@
     formatter,
     labelFormatter,
     ...props
-  }: Props = $props()
+  }: ChartTooltipContentProps<TDatum, TXValue, TYValue> = $props()
 
   const chart = useChart()
 
@@ -56,16 +34,7 @@
     getStringField(context.primaryPoint?.datum, labelKey),
   )
 
-  function getStringField<Value>(value: Value, key: string | undefined) {
-    if (!key || value == null || Object(value) !== value) return undefined
 
-    const field: unknown = Object.entries(value).find(
-      ([name]) => name === key,
-    )?.[1]
-
-    // oxlint-disable-next-line quality/no-runtime-typeof -- Chart data can contain fields of any type.
-    return typeof field === "string" ? field : undefined
-  }
 
   function getRowKey(row: ChartTooltipRow, index: number) {
     const matchingPoints = context.points.filter(

@@ -11,3 +11,5 @@ export { default as ChartTooltipContent } from "./chart-tooltip-content.svelte"
 export type { ChartConfig } from "@registry/providers/ark-ui-svelte/lib/chart"
 
 export { useChart } from "@registry/providers/ark-ui-svelte/lib/chart"
+
+export type { ChartLegendItem, ChartTooltipContentProps } from "./types"

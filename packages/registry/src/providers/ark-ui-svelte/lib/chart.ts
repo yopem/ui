@@ -29,3 +29,14 @@ export function getChartColor(item: ChartConfig[string] | undefined) {
 
   return item?.color
 }
+
+export function getStringField<Value>(value: Value, key: string | undefined) {
+  if (!key || value == null || Object(value) !== value) return undefined
+
+  const field: unknown = Object.entries(value).find(
+    ([name]) => name === key,
+  )?.[1]
+
+  // oxlint-disable-next-line quality/no-runtime-typeof -- Chart data can contain fields of any type.
+  return typeof field === "string" ? field : undefined
+}
