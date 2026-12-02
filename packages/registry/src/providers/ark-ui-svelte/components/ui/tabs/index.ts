@@ -13,3 +13,5 @@ export { Tabs as TabsPrimitive } from "@ark-ui/svelte/tabs"
 export { default as TabsTrigger } from "./tabs-tab.svelte"
 
 export { default as TabsContent } from "./tabs-panel.svelte"
+
+export type { TabsSize, TabsVariant } from "./types"

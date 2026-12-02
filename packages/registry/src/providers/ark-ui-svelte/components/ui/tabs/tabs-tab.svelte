@@ -1,10 +1,14 @@
 <script lang="ts">
-  import type { ComponentProps } from "svelte"
+  import { getContext, type ComponentProps } from "svelte"
   import { Tabs } from "@ark-ui/svelte/tabs"
 
-  type Props = ComponentProps<typeof Tabs.Trigger>
+  import { tabsSizeContext, type TabsSize } from "./types"
 
-  let { ref = $bindable(null), ...props }: Props = $props()
+  type Props = ComponentProps<typeof Tabs.Trigger> & { size?: TabsSize }
+
+  let { ref = $bindable(null), size, ...props }: Props = $props()
+
+  const listSize = getContext<(() => TabsSize) | undefined>(tabsSizeContext)
 </script>
 
-<Tabs.Trigger data-slot="tabs-tab" {...props} bind:ref />
+<Tabs.Trigger data-slot="tabs-tab" {...props} bind:ref data-size={size ?? listSize?.() ?? "default"} />

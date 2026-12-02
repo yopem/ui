@@ -3,7 +3,7 @@
 </script>
 
 <Tabs defaultValue="details">
-<TabsList aria-label="Project">
+<TabsList aria-label="Project" variant="underline" size="sm">
 <TabsTab value="details">Details</TabsTab>
 <TabsTab value="activity">Activity</TabsTab>
 </TabsList>
