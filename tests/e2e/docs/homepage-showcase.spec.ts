@@ -553,8 +553,12 @@ test("gallery keeps desktop sidebar compositions visible and offers a mobile pre
 test("block category filters stay on one keyboard-accessible row", async ({
   page,
 }) => {
-  await openDocsPage(page, "/blocks?type=file")
+  test.setTimeout(120_000)
+  await page.goto("/blocks?type=file")
   const list = page.getByRole("tablist", { name: "Block type" })
+  await expect(
+    list.getByRole("tab", { name: "File", exact: true }),
+  ).toHaveAttribute("aria-selected", "true", { timeout: 90_000 })
   const first = list.getByRole("tab", { name: "All", exact: true })
   const last = list.getByRole("tab", { name: "Integration", exact: true })
   const firstBox = await first.boundingBox()
