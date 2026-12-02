@@ -8,7 +8,7 @@
     SidebarRail,
     SidebarTrigger,
   } from "@registry/providers/ark-ui-svelte/components/ui/sidebar/index"
-  import { GalleryVerticalEnd as GalleryVerticalEndIcon } from "lucide-svelte"
+  import { GalleryVerticalEnd as GalleryVerticalEndIcon } from "@lucide/svelte"
   import SidebarDocumentationSections from "./sidebar-documentation-sections.svelte"
   import SidebarWorkspace from "./sidebar-workspace.svelte"
   import SidebarIdentity from "./sidebar-identity.svelte"

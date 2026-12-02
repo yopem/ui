@@ -24,8 +24,8 @@
     SidebarRail,
     SidebarTrigger,
   } from "@registry/providers/ark-ui-svelte/components/ui/sidebar/index"
-  import { GalleryVerticalEnd as GalleryVerticalEndIcon } from "lucide-svelte"
-  import { ChevronRight as ChevronRightIcon } from "lucide-svelte"
+  import { GalleryVerticalEnd as GalleryVerticalEndIcon } from "@lucide/svelte"
+  import { ChevronRight as ChevronRightIcon } from "@lucide/svelte"
 
   const sections = [
     { title: "Getting Started", items: ["Installation", "Project Structure"] },

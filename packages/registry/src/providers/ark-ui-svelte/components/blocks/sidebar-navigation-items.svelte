@@ -6,7 +6,7 @@
     SidebarMenuItem,
     SidebarMenuText,
   } from "@registry/providers/ark-ui-svelte/components/ui/sidebar/index"
-  import { FileText as FileTextIcon } from "lucide-svelte"
+  import { FileText as FileTextIcon } from "@lucide/svelte"
 
   interface SidebarSelection {
     selected: string

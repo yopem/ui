@@ -12,7 +12,7 @@
     SidebarMenu,
     SidebarMenuItem,
   } from "@registry/providers/ark-ui-svelte/components/ui/sidebar/index"
-  import { ChevronRight as ChevronRightIcon } from "lucide-svelte"
+  import { ChevronRight as ChevronRightIcon } from "@lucide/svelte"
   import { sidebarLayoutStyles } from "./sidebar-workspace"
   import "./sidebar-workspace.css"
 

@@ -1,7 +1,7 @@
 <script module lang="ts">
   import { Flex } from "@registry/providers/ark-ui-svelte/components/ui/flex/index"
   import { Text } from "@registry/providers/ark-ui-svelte/components/ui/text/index"
-  import { Ticket as TicketIcon } from "lucide-svelte"
+  import { Ticket as TicketIcon } from "@lucide/svelte"
   import type { HeaderProps } from "./header-navigation"
   import "./header-navigation.css"
   import HeaderAction from "./header-action.svelte"

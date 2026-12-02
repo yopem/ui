@@ -1,7 +1,7 @@
 <script module lang="ts">
   import { clsx } from "clsx"
   import { Text } from "@registry/providers/ark-ui-svelte/components/ui/text/index"
-  import { Radio as RadioIcon } from "lucide-svelte"
+  import { Radio as RadioIcon } from "@lucide/svelte"
   import type { HeaderProps } from "./header-navigation"
   import "./header-navigation.css"
   import HeaderAction from "./header-action.svelte"

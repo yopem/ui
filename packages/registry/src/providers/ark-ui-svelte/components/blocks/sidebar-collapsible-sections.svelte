@@ -14,7 +14,7 @@
   import {
     ChevronRight as ChevronRightIcon,
     FileText as FileTextIcon,
-  } from "lucide-svelte"
+  } from "@lucide/svelte"
   import SidebarMenuLinks from "./sidebar-menu-links.svelte"
   import { sidebarLayoutStyles } from "./sidebar-workspace"
   import "./sidebar-workspace.css"

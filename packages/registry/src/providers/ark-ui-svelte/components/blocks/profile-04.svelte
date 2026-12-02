@@ -5,7 +5,7 @@
   import { Text } from "@registry/providers/ark-ui-svelte/components/ui/text/index"
   import { Card, CardPanel } from "@registry/providers/ark-ui-svelte/components/ui/card/index"
   import { Heading } from "@registry/providers/ark-ui-svelte/components/ui/heading/index"
-  import { Mail as MailIcon, MapPin as MapPinIcon } from "lucide-svelte"
+  import { Mail as MailIcon, MapPin as MapPinIcon } from "@lucide/svelte"
 
   const styles = {
     card: "yp-block-profile-04-card",

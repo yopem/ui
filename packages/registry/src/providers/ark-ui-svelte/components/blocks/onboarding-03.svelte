@@ -8,7 +8,7 @@
   import { Form } from "@registry/providers/ark-ui-svelte/components/ui/form/index"
   import { Heading } from "@registry/providers/ark-ui-svelte/components/ui/heading/index"
   import { Input } from "@registry/providers/ark-ui-svelte/components/ui/input/index"
-  import { Building2 as Building2Icon } from "lucide-svelte"
+  import { Building2 as Building2Icon } from "@lucide/svelte"
 
   const styles = {
     page: "yp-block-onboarding-03-page",

@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { clsx } from "clsx"
-  import { MoveUpRight as MoveUpRightIcon } from "lucide-svelte"
+  import { MoveUpRight as MoveUpRightIcon } from "@lucide/svelte"
   import type { HeaderProps } from "./header-navigation"
   import "./header-navigation.css"
   import HeaderAction from "./header-action.svelte"

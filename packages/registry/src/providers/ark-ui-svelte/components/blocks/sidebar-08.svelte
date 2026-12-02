@@ -9,7 +9,7 @@
     SidebarRail,
     SidebarTrigger,
   } from "@registry/providers/ark-ui-svelte/components/ui/sidebar/index"
-  import { Command as CommandIcon } from "lucide-svelte"
+  import { Command as CommandIcon } from "@lucide/svelte"
   import {
     BookOpen as BookOpenIcon,
     Bot as BotIcon,
@@ -20,7 +20,7 @@
     Send as SendIcon,
     Settings2 as Settings2Icon,
     SquareTerminal as SquareTerminalIcon,
-  } from "lucide-svelte"
+  } from "@lucide/svelte"
   import SidebarAccount from "./sidebar-account.svelte"
   import SidebarCollapsibleSections from "./sidebar-collapsible-sections.svelte"
   import SidebarNavigationGroups from "./sidebar-navigation-groups.svelte"

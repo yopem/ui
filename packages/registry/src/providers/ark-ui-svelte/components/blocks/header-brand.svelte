@@ -2,7 +2,7 @@
   import { clsx } from "clsx"
   import type { Snippet } from "svelte"
   import type { ClassValue } from "svelte/elements"
-  import { GalleryVerticalEnd as GalleryVerticalEndIcon } from "lucide-svelte"
+  import { GalleryVerticalEnd as GalleryVerticalEndIcon } from "@lucide/svelte"
   import { styles } from "./header-navigation"
   import "./header-navigation.css"
 

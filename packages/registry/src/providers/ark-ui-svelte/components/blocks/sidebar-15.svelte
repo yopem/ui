@@ -13,7 +13,7 @@
     SidebarRail,
     SidebarTrigger,
   } from "@registry/providers/ark-ui-svelte/components/ui/sidebar/index"
-  import { GalleryVerticalEnd as GalleryVerticalEndIcon } from "lucide-svelte"
+  import { GalleryVerticalEnd as GalleryVerticalEndIcon } from "@lucide/svelte"
   import {
     Blocks as BlocksIcon,
     Calendar as CalendarIcon,
@@ -24,7 +24,7 @@
     Settings2 as Settings2Icon,
     Sparkles as SparklesIcon,
     Trash2 as Trash2Icon,
-  } from "lucide-svelte"
+  } from "@lucide/svelte"
   import SidebarAccount from "./sidebar-account.svelte"
   import SidebarCalendars from "./sidebar-calendars.svelte"
   import SidebarWorkspaceSections from "./sidebar-workspace-sections.svelte"

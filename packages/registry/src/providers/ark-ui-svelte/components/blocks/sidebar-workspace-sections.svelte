@@ -9,7 +9,7 @@
     SidebarGroup,
     SidebarGroupLabel,
   } from "@registry/providers/ark-ui-svelte/components/ui/sidebar/index"
-  import { ChevronRight as ChevronRightIcon } from "lucide-svelte"
+  import { ChevronRight as ChevronRightIcon } from "@lucide/svelte"
   import SidebarNavigationItems from "./sidebar-navigation-items.svelte"
   import { sidebarLayoutStyles } from "./sidebar-workspace"
   import "./sidebar-workspace.css"

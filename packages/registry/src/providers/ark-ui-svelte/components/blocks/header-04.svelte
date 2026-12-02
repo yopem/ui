@@ -2,7 +2,7 @@
   import { Flex } from "@registry/providers/ark-ui-svelte/components/ui/flex/index"
   import { Grid } from "@registry/providers/ark-ui-svelte/components/ui/grid/index"
   import { Text } from "@registry/providers/ark-ui-svelte/components/ui/text/index"
-  import { ArrowUpRight as ArrowUpRightIcon } from "lucide-svelte"
+  import { ArrowUpRight as ArrowUpRightIcon } from "@lucide/svelte"
   import type { HeaderLink, HeaderProps } from "./header-navigation"
   import "./header-navigation.css"
   import HeaderAction from "./header-action.svelte"

@@ -9,7 +9,7 @@
   import { Form } from "@registry/providers/ark-ui-svelte/components/ui/form/index"
   import { Heading } from "@registry/providers/ark-ui-svelte/components/ui/heading/index"
   import { Input } from "@registry/providers/ark-ui-svelte/components/ui/input/index"
-  import { MailPlus as MailPlusIcon } from "lucide-svelte"
+  import { MailPlus as MailPlusIcon } from "@lucide/svelte"
 
   const styles = {
     card: "yp-block-onboarding-05-card",

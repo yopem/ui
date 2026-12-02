@@ -16,7 +16,7 @@
     ChevronRight as ChevronRightIcon,
     File as FileIcon,
     Folder as FolderIcon,
-  } from "lucide-svelte"
+  } from "@lucide/svelte"
 
   interface Entry {
     name: string

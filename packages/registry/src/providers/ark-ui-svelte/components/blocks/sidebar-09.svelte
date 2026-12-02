@@ -24,7 +24,7 @@
     Inbox as InboxIcon,
     Send as SendIcon,
     Trash as TrashIcon,
-  } from "lucide-svelte"
+  } from "@lucide/svelte"
   import SidebarAccount from "./sidebar-account.svelte"
 
   const messages = [

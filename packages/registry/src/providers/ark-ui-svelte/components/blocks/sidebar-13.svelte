@@ -30,7 +30,7 @@
     Paintbrush as PaintbrushIcon,
     Settings as SettingsIcon,
     Video as VideoIcon,
-  } from "lucide-svelte"
+  } from "@lucide/svelte"
   import SidebarNavigationGroups from "./sidebar-navigation-groups.svelte"
   import SidebarWorkspace from "./sidebar-workspace.svelte"
 

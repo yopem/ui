@@ -6,7 +6,7 @@
   import { Card, CardPanel } from "@registry/providers/ark-ui-svelte/components/ui/card/index"
   import { Heading } from "@registry/providers/ark-ui-svelte/components/ui/heading/index"
   import { List, ListItem } from "@registry/providers/ark-ui-svelte/components/ui/list/index"
-  import { Users as UsersIcon } from "lucide-svelte"
+  import { Users as UsersIcon } from "@lucide/svelte"
 
   const groups = [
     { name: "Design", members: ["Avery Morgan", "Mina Park"] },

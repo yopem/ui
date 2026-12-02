@@ -1,6 +1,6 @@
 <script lang="ts">
   import { clsx } from "clsx"
-  import { Menu as MenuIcon, X as XIcon } from "lucide-svelte"
+  import { Menu as MenuIcon, X as XIcon } from "@lucide/svelte"
   import { getHeaderDisclosure } from "./header-disclosure"
   import { styles } from "./header-navigation"
   import "./header-navigation.css"
