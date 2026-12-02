@@ -6,6 +6,17 @@ and static registry. Components use React 19, Base UI, StyleX, and TypeScript.
 catalogs, inline previews, guides, search, machine-readable docs, and registry hosting.
 The first release is copy/paste-only and does not publish an npm package.
 
+## Ark UI Svelte docs
+
+- Use `ark-ui-svelte` for native Svelte source. Keep `ark-ui` for Ark UI React.
+- Export components by name from `components/ui/<name>/index.ts`.
+- Use Svelte 5 examples. Do not copy React props, callbacks, or composition rules into Svelte guidance.
+- Keep SvelteKit setup separate from Astro setup. Use Astro's Svelte integration and hydrate interactive examples.
+- Publish the Svelte catalog only after the native registry, CLI setup, and all previews pass verification.
+- Read `docs/svelte-docs.md` for the registry handoff. Keep React routes and examples intact.
+
+The component, block, StyleX, and Oxlint instructions below apply to React unless stated otherwise.
+
 ## Blocks
 
 Install login, signup, and sidebar blocks by their numbered registry names.

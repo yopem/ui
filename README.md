@@ -73,6 +73,16 @@ except for local HTTP. It must not contain credentials, query strings, or
 fragments. The CLI rejects redirects. See
 [installation](https://ui.yopem.com/docs/installation).
 
+## Ark UI Svelte
+
+`ark-ui-svelte` is the ID for native Svelte source. `ark-ui` remains the ID for
+Ark UI React. For a SvelteKit or Astro with Svelte project, check the published
+[documentation index](https://ui.yopem.com/llms.txt) for Ark UI Svelte setup. If
+the index has no Svelte section, do not use React setup as a substitute.
+
+Use named exports from `components/ui/<name>/index.ts` in native Svelte source.
+Use the Svelte examples for part names, props, and events.
+
 ## Install a block
 
 [Browse blocks](https://ui.yopem.com/blocks). Select Base UI or Ark UI for the
