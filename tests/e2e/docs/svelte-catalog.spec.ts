@@ -65,7 +65,12 @@ test("publish Svelte docs and live previews for the native catalog @a11y", async
   await expect(svelte).toHaveAttribute("aria-current", "page")
 
   for (const route of setupPaths) {
-    const link = page.getByRole("main").locator(`a[href="${route}"]`)
+    const link = page.getByRole("main").getByRole("link", {
+      name: route.endsWith("/astro") ? "Astro with Svelte" : "SvelteKit",
+      exact: true,
+    })
+
+    await expect(link).toHaveAttribute("href", route)
     await expect(link).toBeVisible()
     const response = await request.get(`${route}.md`)
     expect(response.ok(), route).toBe(true)

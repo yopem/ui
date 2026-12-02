@@ -108,6 +108,7 @@ export function getSvelteDocumentation({ name, group }: SvelteCatalogItem) {
     ?.trim()
     .replaceAll(`${provider}/components/`, "./")
     .replaceAll(`${provider}/hooks/`, "../hooks/")
+    .replaceAll(`${provider}/theme/`, "../themes/")
 
   const entryPaths =
     group === "Hooks"
