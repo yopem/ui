@@ -1,0 +1,91 @@
+.yp-block-member-directory-shared-directory-styles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: calc(var(--spacing) * 4);
+}
+
+.yp-block-member-directory-shared-directory-styles-tight {
+  gap: var(--spacing);
+}
+
+.yp-block-member-directory-shared-directory-styles-name {
+  font-weight: 600;
+}
+
+.yp-block-member-directory-shared-directory-styles-meta {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.yp-block-member-directory-shared-directory-styles-row {
+  border-block-end: 1px solid var(--border);
+  padding-block: calc(var(--spacing) * 3);
+}
+
+.yp-block-member-directory-shared-directory-styles-wrap {
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+.yp-block-member-directory-shared-directory-styles-spread {
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+  justify-content: space-between;
+}
+
+.yp-block-member-directory-shared-root {
+  margin-inline: auto;
+  max-inline-size: 64rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  padding: calc(var(--spacing) * 4);
+}
+
+.yp-block-member-directory-shared-search {
+  max-inline-size: 24rem;
+}
+
+.yp-block-member-directory-shared-list {
+  list-style-type: "";
+  margin: 0;
+  padding: 0;
+}
+
+.yp-block-member-directory-shared-group-title {
+  color: var(--foreground);
+  font-family: var(--font-heading, var(--font-sans, "Geist Sans", sans-serif));
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.yp-block-member-directory-shared-link {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.yp-block-member-directory-shared-action {
+  color: var(--foreground);
+  outline-offset: 3px;
+}
+
+.yp-block-member-directory-shared-action:focus-visible {
+  outline: 2px solid var(--ring);
+}
+
+.yp-block-member-directory-shared-summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding-block: calc(var(--spacing) * 3);
+}
+
+.yp-block-member-directory-shared-details-body {
+  padding-block-end: calc(var(--spacing) * 3);
+}
+
+.yp-block-member-directory-shared-cell {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
