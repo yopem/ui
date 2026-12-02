@@ -23,7 +23,7 @@ const registryIndex = z.object({
   ),
 })
 
-test("publish Svelte docs and live previews only for a released native catalog @a11y", async ({
+test("publish Svelte docs and live previews for the native catalog @a11y", async ({
   page,
   request,
 }, testInfo) => {
@@ -53,18 +53,7 @@ test("publish Svelte docs and live previews only for a released native catalog @
     providers.getByRole("link", { name: "Ark UI", exact: true }),
   ).toHaveAttribute("href", "/components/ark-ui")
 
-  if (!catalog.ok()) {
-    expect(catalog.status()).toBe(404)
-    await expect(svelte).toHaveCount(0)
-    expect(llmsText).not.toContain(catalogPath)
-    expect(sitemapText).not.toContain(catalogPath)
-
-    for (const route of [catalogPath, `${catalogPath}/button`, ...setupPaths])
-      expect((await request.get(route)).status(), route).toBe(404)
-
-    return
-  }
-
+  expect(catalog.ok()).toBe(true)
   expect(catalog.headers()["content-type"]).toContain("text/markdown")
   expect(llmsText).toContain(`](${origin}${catalogPath}.md)`)
 
@@ -151,14 +140,6 @@ test("operate the native Checkbox preview and copy its Svelte source @a11y", asy
 }, testInfo) => {
   const route = `${catalogPath}/checkbox`
   const response = await page.goto(route)
-
-  if (response?.status() === 404) {
-    await expect(
-      page.getByRole("region", { name: "Live preview" }),
-    ).toHaveCount(0)
-
-    return
-  }
 
   expect(response?.ok()).toBe(true)
   const preview = page.getByRole("region", { name: "Live preview" })

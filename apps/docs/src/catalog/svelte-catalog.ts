@@ -1,3 +1,4 @@
+import generated from "@registry/providers/ark-ui-svelte/docs-index.generated.json"
 import { z } from "zod"
 
 export const svelteCatalogPath = "/components/ark-ui-svelte"
@@ -14,10 +15,9 @@ export const svelteGroups = [
 
 const slug = z.string().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/)
 
-const publishedIndex = z.object({ schemaVersion: z.literal(1) })
-
 const indexSchema = z
   .object({
+    schemaVersion: z.literal(1),
     items: z
       .array(
         z.object({
@@ -33,18 +33,9 @@ const indexSchema = z
     ({ items }) => new Set(items.map(({ name }) => name)).size === items.length,
   )
 
-const indexes = Object.values(
-  import.meta.glob<unknown>(
-    "../../../../packages/registry/src/providers/ark-ui-svelte/docs-index.generated.json",
-    { eager: true, import: "default" },
-  ),
-)
-
-const index = indexes[0]
-
-export const svelteCatalog = (
-  publishedIndex.safeParse(index).success ? indexSchema.parse(index).items : []
-).sort((a, b) => a.title.localeCompare(b.title, "en"))
+export const svelteCatalog = indexSchema
+  .parse(generated)
+  .items.sort((a, b) => a.title.localeCompare(b.title, "en"))
 
 export const svelteSetup = [
   {
