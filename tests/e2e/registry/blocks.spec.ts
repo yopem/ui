@@ -181,19 +181,18 @@ for (const provider of ["base-ui", "ark-ui"]) {
 
               await link.click()
               await expect(link).toHaveAttribute("data-active", "true")
-              await expect(
-                titleArea.getByRole("heading", { name: "Project Structure" }),
-              ).toBeVisible()
             } else if (number === 16) {
               await expect(
                 panel.getByRole("link", { name: "Starred", exact: true }),
               ).toHaveCount(0)
-              await panel
-                .getByRole("link", { name: "History", exact: true })
-                .click()
-              await expect(
-                titleArea.getByRole("heading", { name: "History" }),
-              ).toBeVisible()
+
+              const history = panel.getByRole("link", {
+                name: "History",
+                exact: true,
+              })
+
+              await history.click()
+              await expect(history).toHaveAttribute("data-active", "true")
             } else if (number === 6) {
               await panel
                 .getByRole("button", { name: "Getting Started", exact: true })
@@ -276,6 +275,14 @@ for (const provider of ["base-ui", "ark-ui"]) {
                 await expect
                   .poll(async () => (await workspace.boundingBox())?.width ?? 0)
                   .toBeGreaterThan(before?.width ?? 0)
+            }
+
+            if (number === 3 || number === 4 || number === 16) {
+              await expect(
+                titleArea.getByRole("heading", {
+                  name: number === 16 ? "History" : "Project Structure",
+                }),
+              ).toBeVisible()
             }
           }
         } else {
