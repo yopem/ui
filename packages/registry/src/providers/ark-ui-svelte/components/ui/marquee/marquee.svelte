@@ -28,12 +28,24 @@
       {#snippet render(api)}
         <Marquee.Viewport data-slot="marquee-viewport">
           {#each Array.from({ length: api().contentCount }) as _, index (index)}
-            <Ark as="div" {...api().getContentProps({ index })} data-slot="marquee-content" inert={index > 0}>
+            <Ark
+              as="div"
+              {...api().getContentProps({ index })}
+              data-slot="marquee-content"
+              inert={index > 0}
+            >
               {@render children?.()}
             </Ark>
           {/each}
         </Marquee.Viewport>
-        <button type="button" data-slot="marquee-pause" aria-label={api().paused ? "Resume scrolling content" : "Pause scrolling content"} onclick={() => api().togglePause()}>
+        <button
+          type="button"
+          data-slot="marquee-pause"
+          aria-label={api().paused
+            ? "Resume scrolling content"
+            : "Pause scrolling content"}
+          onclick={() => api().togglePause()}
+        >
           {api().paused ? "Resume" : "Pause"}
         </button>
       {/snippet}
