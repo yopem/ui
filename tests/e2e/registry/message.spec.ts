@@ -297,3 +297,31 @@ test("message uses portraits when available and falls back on image failure", as
   await expect(fallback).toHaveCount(1)
   await expect(fallback).toBeVisible()
 })
+
+test("Ark message keeps its actions and copyable example", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await openPreview(page, "ark-ui/message")
+
+  const actions = page.getByLabel("Actions live preview", { exact: true })
+
+  const like = actions.getByRole("button", {
+    name: "Like message",
+    exact: true,
+  })
+
+  await like.click()
+  await expect(like).toHaveAttribute("aria-pressed", "true")
+
+  const retry = actions.getByRole("button", { name: "Retry send" })
+  await retry.click()
+  await expect(retry).toBeDisabled()
+  await page
+    .getByRole("button", { name: "Copy Actions source", exact: true })
+    .click()
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toContain('from "./message-demo-parts"')
+})

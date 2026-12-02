@@ -13,14 +13,28 @@ import { componentPath } from "./provider"
 import { recordToolbarExample } from "./toolbar-example-details"
 
 const exampleModules = import.meta.glob<{ Preview: FunctionComponent }>([
-  "./previews/{base-ui,ark-ui}/message-examples/*.tsx",
+  "./previews/provider-shared/message-examples/*.tsx",
   "./previews/ark-ui/toolbar-examples/*.tsx",
 ])
+
+const arkSharedExamples = import.meta.glob<{ Preview: FunctionComponent }>(
+  "./previews/provider-shared/message-examples/*.tsx",
+  { query: "?ark-preview" },
+)
 
 const exampleDetails = [...messageExampleDetails, recordToolbarExample]
 
 const examplePreviews = new Map(
-  Object.entries(exampleModules).flatMap(([path, load]) => {
+  [
+    ...Object.entries(exampleModules).map(
+      ([path, load]) =>
+        [path.replace("/provider-shared/", "/base-ui/"), load] as const,
+    ),
+    ...Object.entries(arkSharedExamples).map(
+      ([path, load]) =>
+        [path.replace("/provider-shared/", "/ark-ui/"), load] as const,
+    ),
+  ].flatMap(([path, load]) => {
     const example = exampleDetails.find(({ id }) => path.endsWith(`/${id}.tsx`))
 
     return example
