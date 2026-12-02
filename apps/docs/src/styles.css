@@ -1,1 +1,10 @@
 @import "../../../packages/registry/src/styles/styles.css";
+
+[data-block-category-scroll]
+  [data-slot="scroll-area-scrollbar"][data-orientation="horizontal"] {
+  opacity: 1;
+}
+
+[data-block-category-scroll] [data-slot="scroll-area-thumb"] {
+  background-color: var(--muted-foreground);
+}

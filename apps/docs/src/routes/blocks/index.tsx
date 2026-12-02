@@ -164,6 +164,7 @@ function BlocksPage() {
             <Wrap xstyle={styles.controls}>
               <ScrollArea
                 aria-label="Block categories"
+                data-block-category-scroll=""
                 overscrollContain
                 scrollFade
                 scrollbarGutter
