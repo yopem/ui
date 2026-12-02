@@ -1,0 +1,41 @@
+.yp-block-blog-post-shared-article {
+  box-sizing: border-box;
+  color: var(--foreground);
+  font-family: var(--font-sans, "Geist Sans", sans-serif);
+  margin-inline: auto;
+  max-inline-size: 64rem;
+  overflow-wrap: anywhere;
+  padding: calc(var(--spacing) * 4);
+}
+
+.yp-block-blog-post-shared-intro {
+  gap: calc(var(--spacing) * 3);
+}
+
+.yp-block-blog-post-shared-title {
+  font-size: clamp(1.75rem, 5vw, 3rem);
+  font-weight: 600;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.yp-block-blog-post-shared-description {
+  color: var(--muted-foreground);
+  font-size: 1.125rem;
+  max-inline-size: 58ch;
+}
+
+.yp-block-blog-post-shared-meta {
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: calc(var(--spacing) * 3);
+  row-gap: var(--spacing);
+}
+
+.yp-block-blog-post-shared-body {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  align-content: start;
+}
