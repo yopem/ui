@@ -10,12 +10,15 @@ test("select providers, navigate the Ark catalog, and reload a component", async
   await openDocsPage(page, "/components/checkbox")
   const providers = page.getByRole("navigation", { name: "Component provider" })
   const base = providers.getByRole("link", { name: "Base UI" })
-  const ark = providers.getByRole("link", { name: "Ark UI" })
+  const ark = providers.getByRole("link", { name: "Ark UI", exact: true })
 
   await expect(base).toHaveAttribute("aria-current", "page")
   await ark.focus()
   await ark.press("Enter")
   await expect(page).toHaveURL(/\/components\/ark-ui\/checkbox$/)
+  await expect(
+    page.getByRole("button", { name: "Search docs", exact: true }),
+  ).toBeEnabled()
   await expect(ark).toHaveAttribute("aria-current", "page")
 
   const checkbox = page.getByRole("main").getByRole("checkbox").first()
