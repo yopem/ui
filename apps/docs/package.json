@@ -32,6 +32,7 @@
   "dependencies": {
     "@ark-ui/react": "^5.40.1",
     "@astrojs/react": "^7.1.9",
+    "@astrojs/svelte": "^9.1.6",
     "@daypicker/react": "catalog:",
     "@expo-google-fonts/inter": "^0.4.2",
     "@fontsource-variable/geist": "^5.3.0",
@@ -54,6 +55,7 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "satori": "^0.64.3",
+    "svelte": "^5.59.2",
     "zod": "catalog:"
   },
   "devDependencies": {
