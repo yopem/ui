@@ -181,11 +181,7 @@ async function resolvePaths(
   overrides: Partial<InstallPaths> | undefined,
   init: boolean,
 ) {
-  const content = (await existingFile(root, "ui.json"))
-    ? await readFile(join(root, "ui.json"), "utf8")
-    : null
-
-  const manifest = readManifest(content)
+  const { manifest } = await loadManifest(root)
   const prefix = importPrefix ?? manifest.importPrefix ?? "@"
 
   if (!validImportPrefix(prefix))
@@ -262,10 +258,47 @@ export interface InstallResult {
   warnings?: string[]
 }
 
-export type Provider = "base-ui" | "ark-ui"
+export type Provider = "base-ui" | "ark-ui" | "ark-ui-svelte"
+
+export const providerChoices = "base-ui|ark-ui|ark-ui-svelte"
 
 export function isProvider(value: JsonValue | undefined): value is Provider {
-  return value === "base-ui" || value === "ark-ui"
+  return value === "base-ui" || value === "ark-ui" || value === "ark-ui-svelte"
+}
+
+export async function resolveInitProvider(
+  root: string,
+  requested: Provider | undefined,
+  fallback: Provider,
+) {
+  const { manifest } = await loadManifest(root)
+
+  return selectProvider(
+    requested,
+    manifest.provider,
+    Object.keys(manifest.files).length > 0,
+    fallback,
+  )
+}
+
+function selectProvider(
+  requested: Provider | undefined,
+  previous: Provider | undefined,
+  tracked: boolean,
+  fallback: Provider = "base-ui",
+) {
+  if (requested !== undefined && !isProvider(requested))
+    throw new Error(`Invalid provider; use ${providerChoices}`)
+
+  const provider = requested ?? previous ?? (tracked ? "base-ui" : fallback)
+  const trackedProvider = previous ?? "base-ui"
+
+  if (tracked && provider !== trackedProvider)
+    throw new Error(
+      `Cannot change provider from ${trackedProvider} to ${provider} with tracked files`,
+    )
+
+  return provider
 }
 
 export interface InstallOptions {
@@ -312,11 +345,11 @@ function registryBaseUrl(value: string) {
 function registryProvider(registryUrl: string): Provider {
   const segment = new URL(registryUrl).pathname.split("/").at(-1)
 
-  return segment?.replace(/%[\da-f]{2}/gi, (code) =>
+  const provider = segment?.replace(/%[\da-f]{2}/gi, (code) =>
     String.fromCharCode(Number.parseInt(code.slice(1), 16)),
-  ) === "ark-ui"
-    ? "ark-ui"
-    : "base-ui"
+  )
+
+  return isProvider(provider) ? provider : "base-ui"
 }
 
 async function registryItemJson(
@@ -545,6 +578,14 @@ export async function existingFile(root: string, relative: string) {
   return true
 }
 
+async function loadManifest(root: string) {
+  const content = (await existingFile(root, "ui.json"))
+    ? await readFile(join(root, "ui.json"), "utf8")
+    : null
+
+  return { content, manifest: readManifest(content) }
+}
+
 function readManifest(content: string | null): Manifest {
   if (content === null) return { version: 1, files: {} }
 
@@ -560,7 +601,7 @@ function readManifest(content: string | null): Manifest {
   }
 
   if (value.provider !== undefined && !isProvider(value.provider))
-    throw new Error("Invalid provider in ui.json; use base-ui or ark-ui")
+    throw new Error(`Invalid provider in ui.json; use ${providerChoices}`)
 
   const paths = readPaths(value.paths)
 
@@ -844,9 +885,11 @@ export async function planInstall(name: string, options: InstallOptions = {}) {
     options.registryUrl ?? defaultRegistryUrl,
   )
 
-  if (registryProvider(registryRoot) === "ark-ui")
+  const registryNamespace = registryProvider(registryRoot)
+
+  if (registryNamespace !== "base-ui")
     throw new Error(
-      "Use the common registry root without /ark-ui in --registry",
+      `Use the common registry root without /${registryNamespace} in --registry`,
     )
 
   const requestTimeoutMs = options.requestTimeoutMs ?? 30_000
@@ -862,25 +905,20 @@ export async function planInstall(name: string, options: InstallOptions = {}) {
   }
 
   const root = await realpath(options.cwd ?? process.cwd())
-  const run = await packageRunner(root, options.run)
 
-  const manifestText = (await existingFile(root, "ui.json"))
-    ? await readFile(join(root, "ui.json"), "utf8")
-    : null
+  const [run, { content: manifestText, manifest }] = await Promise.all([
+    packageRunner(root, options.run),
+    loadManifest(root),
+  ])
 
-  const manifest = readManifest(manifestText)
   const originalManifest = JSON.stringify(manifest)
-  const previousProvider = manifest.provider ?? "base-ui"
-  const provider = options.provider ?? previousProvider
   const trackedFiles = Object.keys(manifest.files)
 
-  if (options.provider !== undefined && !isProvider(options.provider))
-    throw new Error("Invalid provider; use base-ui or ark-ui")
-
-  if (provider !== previousProvider && trackedFiles.length > 0)
-    throw new Error(
-      `Cannot change provider from ${previousProvider} to ${provider} with tracked files`,
-    )
+  const provider = selectProvider(
+    options.provider,
+    manifest.provider,
+    trackedFiles.length > 0,
+  )
 
   for (const path of trackedFiles) {
     const origin = manifest.provenance?.[path]
@@ -896,7 +934,7 @@ export async function planInstall(name: string, options: InstallOptions = {}) {
   }
 
   const registryUrl =
-    provider === "ark-ui" ? `${registryRoot}/ark-ui` : registryRoot
+    provider === "base-ui" ? registryRoot : `${registryRoot}/${provider}`
 
   const importPrefix = options.importPrefix ?? manifest.importPrefix ?? "@"
 

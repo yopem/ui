@@ -29,7 +29,25 @@ export function designGuidance(
 
   const providerName = provider === "ark-ui" ? "Ark UI" : "Base UI"
 
-  const block = `${begin}
+  const block =
+    provider === "ark-ui-svelte"
+      ? `${begin}
+## Yopem UI design system
+
+Yopem UI provides source-owned Svelte components with Ark UI Svelte and CSS.
+Init installs the base files. Install each component before you use it.
+
+- Use named imports from \`${imports.components}/<name>\`.
+- Keep the \`.svelte\` extension when you import an implementation file.
+- Keep \`${imports.css}\` loaded at the application root.
+- Use the installed source and component documentation as the API reference.
+- Use CSS custom properties for semantic colors, spacing, and typography.
+- Keep light and dark themes usable.
+- Keep accessible names, form labels, and visible focus styles.
+- Preserve keyboard operation, focus management, and reduced motion.
+- Add a client directive to interactive Svelte components in Astro.
+${end}`
+      : `${begin}
 ## Yopem UI design system
 
 ### Blocks

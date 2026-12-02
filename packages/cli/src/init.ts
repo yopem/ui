@@ -1,5 +1,6 @@
 import { readFile, realpath } from "node:fs/promises"
 import { join, relative, resolve } from "node:path"
+import { intersects, subset, validRange } from "semver"
 import ts from "typescript-api"
 
 import type { Guidance } from "./guidance.js"
@@ -18,6 +19,7 @@ import {
   isString,
   planInstall,
   resolveInitPaths,
+  resolveInitProvider,
   mapTargetPath,
   mapImportPath,
   writeFiles,
@@ -36,6 +38,7 @@ type Framework =
   | "react-router"
   | "next"
   | "astro"
+  | "sveltekit"
 
 interface SharedUI {
   name: string
@@ -1614,6 +1617,163 @@ async function chooseFile(root: string, names: string[], fallback?: string) {
   )
 }
 
+function svelteKitConfig(
+  content: string,
+  path: string,
+  root: string,
+  sourceRoot: "." | "src",
+) {
+  const source = parsed(path, content)
+  const config = configObject(source, path)
+  const edits: Edit[] = []
+  const aliasTarget = sourceRoot === "src" ? "./src" : "."
+  const aliasText = `"@": ${JSON.stringify(aliasTarget)}`
+  const kit = property(config, "kit")
+
+  if (!kit) {
+    addProperty(source, config, `kit: { alias: { ${aliasText} } }`, edits)
+  } else {
+    const options = objectValue(kit, path)
+    const alias = property(options, "alias")
+
+    if (!alias) {
+      addProperty(source, options, `alias: { ${aliasText} }`, edits)
+    } else {
+      const aliases = objectValue(alias, path)
+
+      const entries = ["@", "@/*"].flatMap((name) => {
+        const entry = property(aliases, name)
+
+        return entry ? [{ name, entry }] : []
+      })
+
+      for (const { name, entry } of entries) {
+        const value = entry.initializer
+        const target = name === "@/*" ? `${aliasTarget}/*` : aliasTarget
+
+        if (
+          !ts.isStringLiteral(value) ||
+          resolve(root, value.text) !== resolve(root, target)
+        ) {
+          throw new Error(`Incompatible ${name} alias in ${path}`)
+        }
+      }
+
+      if (!entries.length) addProperty(source, aliases, aliasText, edits)
+    }
+  }
+
+  return applyEdits(content, edits)
+}
+
+function astroSvelteConfig(content: string, path: string) {
+  const source = parsed(path, content)
+  const config = configObject(source, path)
+  const edits: Edit[] = []
+
+  const imported = source.statements.find(
+    (statement): statement is ts.ImportDeclaration =>
+      ts.isImportDeclaration(statement) &&
+      ts.isStringLiteral(statement.moduleSpecifier) &&
+      statement.moduleSpecifier.text === "@astrojs/svelte",
+  )
+
+  const binding = imported?.importClause?.name?.text
+
+  if (imported && !binding) {
+    throw new Error(`Unsupported Svelte integration import in ${path}`)
+  }
+
+  const integration = `${binding ?? "yopemSvelte"}()`
+  const integrations = property(config, "integrations")
+
+  if (integrations) {
+    const list = integrations.initializer
+
+    if (!ts.isArrayLiteralExpression(list)) {
+      throw new Error(`Unsupported integrations in ${path}`)
+    }
+
+    if (
+      list.elements.some(
+        (entry) =>
+          ts.isCallExpression(entry) &&
+          ts.isIdentifier(entry.expression) &&
+          entry.expression.text === binding,
+      )
+    )
+      return content
+
+    addArrayEntries(source, list, [integration], edits)
+  } else {
+    addProperty(source, config, `integrations: [${integration}]`, edits)
+  }
+
+  if (!imported)
+    edits.push({
+      start: 0,
+      end: 0,
+      text: 'import yopemSvelte from "@astrojs/svelte"\n',
+    })
+
+  return applyEdits(content, edits)
+}
+
+function importStyles(script: string, path: string, css: string) {
+  const source = parsed(`${path}.ts`, script)
+
+  const includesCss = source.statements.some(
+    (statement) =>
+      ts.isImportDeclaration(statement) &&
+      ts.isStringLiteral(statement.moduleSpecifier) &&
+      statement.moduleSpecifier.text === css,
+  )
+
+  return includesCss ? "" : `\nimport ${JSON.stringify(css)}\n`
+}
+
+function svelteLayout(content: string, path: string, css: string) {
+  const scripts = content.matchAll(
+    /<!--[\s\S]*?-->|<script\b([^>]*?)>([\s\S]*?)<\/script\s*>/gi,
+  )
+
+  for (const match of scripts) {
+    const [, attributes, script] = match
+
+    if (
+      attributes === undefined ||
+      /(?:^|\s)(?:module(?=\s|=|$)|context\s*=\s*["']module["'])/.test(
+        attributes,
+      )
+    )
+      continue
+
+    const start = match.index + match[0].indexOf(">") + 1
+    const addition = importStyles(script, path, css)
+
+    return content.slice(0, start) + addition + content.slice(start)
+  }
+
+  return `<script>${importStyles("", path, css)}</script>\n${content}`
+}
+
+function astroSvelteLayout(content: string, path: string, css: string) {
+  if (!content.startsWith("---")) content = `---\n---\n${content}`
+
+  const frontmatter = /^---[^\S\n]*\n([\s\S]*?)^---[^\S\n]*(?:\n|$)/m.exec(
+    content,
+  )
+
+  if (frontmatter?.index !== 0) {
+    throw new Error(`Expected Astro frontmatter in ${path}`)
+  }
+
+  const start = content.indexOf("\n")
+  const addition = importStyles(frontmatter[1], path, css)
+
+  return content.slice(0, start) + addition + content.slice(start)
+}
+
 function detectFramework(
   dependencies: JsonObject,
   chosen?: Framework,
@@ -1625,6 +1785,10 @@ function detectFramework(
 
   if (present("astro")) detected.push("astro")
 
+  const kit = present("@sveltejs/kit")
+
+  if (kit) detected.push("sveltekit")
+
   if (present("@tanstack/react-start")) detected.push("tanstack-start")
   else if (present("@tanstack/react-router")) detected.push("tanstack-router")
   else if (
@@ -1633,7 +1797,7 @@ function detectFramework(
     present("react-router-dom")
   )
     detected.push("react-router")
-  else if (present("vite") && present("react")) detected.push("vite")
+  else if (!kit && present("vite") && present("react")) detected.push("vite")
 
   if (chosen && detected.includes(chosen)) return chosen
 
@@ -1700,6 +1864,40 @@ export async function initProject(
       source: "",
       sourceRoot: "src",
       aliases: {},
+    }
+  }
+
+  const hasSvelte = isString(dependencies.svelte)
+
+  const inferSvelte =
+    framework === "sveltekit" ||
+    (framework === "astro" &&
+      (isString(dependencies["@astrojs/svelte"]) || hasSvelte) &&
+      !isString(dependencies["@astrojs/react"]) &&
+      !isString(dependencies.react))
+
+  const provider = await resolveInitProvider(
+    uiRoot,
+    options.provider,
+    inferSvelte ? "ark-ui-svelte" : "base-ui",
+  )
+
+  const nativeSvelte = provider === "ark-ui-svelte"
+
+  if (nativeSvelte && framework !== "sveltekit" && framework !== "astro") {
+    throw new Error("Ark Svelte requires SvelteKit or Astro")
+  }
+
+  if (framework === "sveltekit" && !nativeSvelte) {
+    throw new Error("SvelteKit requires the ark-ui-svelte provider")
+  }
+
+  if (nativeSvelte) {
+    const svelte = dependencies.svelte
+    const range = isString(svelte) ? validRange(svelte) : null
+
+    if (!hasSvelte || (range && !intersects(range, "^5.0.0"))) {
+      throw new Error("Ark Svelte requires Svelte 5 in package.json")
     }
   }
 
@@ -1815,7 +2013,7 @@ export async function initProject(
 
   let postcssPlugins: string[] = []
 
-  if (framework !== "next") {
+  if (!nativeSvelte && framework !== "next") {
     const babelPath = await chooseFile(
       root,
       [
@@ -1858,26 +2056,40 @@ export async function initProject(
       ? "tsconfig.app.json"
       : "tsconfig.json"
 
-  await plan(tsPath, (content) => tsconfig(content, tsPath, appSourceRoot))
-  await plan(
-    ".oxlintrc.json",
-    (content) => lintConfig(content, uiPath, componentSource),
-    "{}",
-  )
+  if (framework !== "sveltekit")
+    await plan(tsPath, (content) => tsconfig(content, tsPath, appSourceRoot))
+
+  if (!nativeSvelte)
+    await plan(
+      ".oxlintrc.json",
+      (content) => lintConfig(content, uiPath, componentSource),
+      "{}",
+    )
 
   if (shared) {
     const prefix = relative(root, uiRoot).replaceAll("\\", "/")
 
     const exportPaths = (
-      [
-        ["@/components", "/*", ".tsx"],
-        ["@/components/ui", "/*", ".tsx"],
-        ["@/hooks", "/*", ".ts"],
-        ["@/lib", "/*", ".ts"],
-        ["@/styles/tokens.stylex", "", ".ts"],
-        ["@/styles/styles.css", "", ""],
-        ["@/theme", "/*", ".tsx"],
-      ] as const
+      nativeSvelte
+        ? ([
+            ["@/components", "/*", ""],
+            ["@/components/ui", "/*.svelte", ""],
+            ["@/components/ui", "/*.ts", ""],
+            ["@/components/ui", "/*", "/index.ts"],
+            ["@/hooks", "/*", ""],
+            ["@/lib", "/*", ""],
+            ["@/styles", "/*", ""],
+            ["@/theme", "/*", ""],
+          ] as const)
+        : ([
+            ["@/components", "/*", ".tsx"],
+            ["@/components/ui", "/*", ".tsx"],
+            ["@/hooks", "/*", ".ts"],
+            ["@/lib", "/*", ".ts"],
+            ["@/styles/tokens.stylex", "", ".ts"],
+            ["@/styles/styles.css", "", ""],
+            ["@/theme", "/*", ".tsx"],
+          ] as const)
     ).map(
       ([canonical, pattern, extension]) =>
         [
@@ -1922,20 +2134,39 @@ export async function initProject(
     )
   }
 
-  const devDependencies = [
-    "oxlint@^1.79.0",
-    "@yopem-ui/oxlint-plugin@^0.1.0",
-    "@rolldown/plugin-babel@^0.2.4",
-    "@babel/core@^7.29.7",
-    "@stylexjs/babel-plugin@^0.19.0",
-    "@stylexjs/postcss-plugin@^0.19.0",
-  ]
+  const devDependencies = nativeSvelte
+    ? []
+    : [
+        "oxlint@^1.79.0",
+        "@yopem-ui/oxlint-plugin@^0.1.0",
+        "@rolldown/plugin-babel@^0.2.4",
+        "@babel/core@^7.29.7",
+        "@stylexjs/babel-plugin@^0.19.0",
+        "@stylexjs/postcss-plugin@^0.19.0",
+      ]
 
-  const runtimeDependencies: string[] = shared
-    ? [`${shared.name}@workspace:*`, "@stylexjs/stylex@^0.19.0"]
-    : []
+  const runtimeDependencies = shared ? [`${shared.name}@workspace:*`] : []
 
-  if (framework === "astro") {
+  if (shared && !nativeSvelte)
+    runtimeDependencies.push("@stylexjs/stylex@^0.19.0")
+
+  if (framework === "sveltekit") {
+    const config = await chooseFile(root, [
+      "svelte.config.js",
+      "svelte.config.ts",
+    ])
+
+    await plan(config, (content) =>
+      svelteKitConfig(content, config, root, appSourceRoot),
+    )
+
+    const layout = "src/routes/+layout.svelte"
+    await plan(
+      layout,
+      (content) => svelteLayout(content, layout, imports.css),
+      "<script>\n  let { children } = $props()\n</script>\n\n{@render children()}\n",
+    )
+  } else if (framework === "astro") {
     const config = await chooseFile(root, [
       "astro.config.mjs",
       "astro.config.ts",
@@ -1943,15 +2174,17 @@ export async function initProject(
     ])
 
     await plan(config, (content) =>
-      astroConfig(
-        content,
-        config,
-        babelConfig,
-        postcssPlugins,
-        shared,
-        directories,
-        appSourceRoot,
-      ),
+      nativeSvelte
+        ? astroSvelteConfig(content, config)
+        : astroConfig(
+            content,
+            config,
+            babelConfig,
+            postcssPlugins,
+            shared,
+            directories,
+            appSourceRoot,
+          ),
     )
 
     const layout = await chooseFile(root, [
@@ -1959,10 +2192,32 @@ export async function initProject(
       "src/layouts/layout.astro",
     ])
 
-    await plan(layout, (content) => astroLayout(content, layout, imports))
+    await plan(layout, (content) =>
+      nativeSvelte
+        ? astroSvelteLayout(content, layout, imports.css)
+        : astroLayout(content, layout, imports),
+    )
 
-    for (const name of ["@astrojs/react", "react", "react-dom"]) {
-      if (!(name in dependencies)) runtimeDependencies.push(name)
+    if (nativeSvelte) {
+      if (!isString(dependencies["@astrojs/svelte"])) {
+        const astro = dependencies.astro
+        const range = isString(astro) ? validRange(astro) : null
+
+        const major =
+          range && [5, 6, 7].find((version) => subset(range, `^${version}.0.0`))
+
+        if (!major) {
+          throw new Error(
+            "Install a compatible @astrojs/svelte integration before init",
+          )
+        }
+
+        runtimeDependencies.push(`@astrojs/svelte@^${major + 2}.0.0`)
+      }
+    } else {
+      for (const name of ["@astrojs/react", "react", "react-dom"]) {
+        if (!(name in dependencies)) runtimeDependencies.push(name)
+      }
     }
   } else if (framework === "next") {
     if (shared) {
@@ -2110,6 +2365,7 @@ export async function initProject(
 
   const basePlan = await planInstall("base", {
     ...options,
+    provider: nativeSvelte ? provider : options.provider,
     cwd: uiRoot,
     paths,
     sourceRoot,
@@ -2124,9 +2380,19 @@ export async function initProject(
 
   if (conflict) throw new Error(conflict.reason)
 
-  if (!basePlan.changes.get(cssPath)?.after?.includes("@stylex;")) {
-    throw new Error(`Add @stylex; to ${cssPath} before configuring StyleX`)
+  function validateStylesheet(content: string | null | undefined) {
+    if (nativeSvelte) {
+      if (!content?.trim() || content.includes("@stylex;")) {
+        throw new Error(
+          `Ark Svelte requires a plain CSS base stylesheet at ${cssPath}`,
+        )
+      }
+    } else if (!content?.includes("@stylex;")) {
+      throw new Error(`Add @stylex; to ${cssPath} before configuring StyleX`)
+    }
   }
+
+  validateStylesheet(basePlan.changes.get(cssPath)?.after)
 
   if (options.guidance === "design" || options.guidance === "agents") {
     const path = options.guidance === "design" ? "DESIGN.md" : "AGENTS.md"
@@ -2276,7 +2542,9 @@ export async function initProject(
         dependencies: dependencyTargets,
         prerequisites: [
           "Supported framework, safe project paths and configuration",
-          "Validated registry base with @stylex; stylesheet directive",
+          nativeSvelte
+            ? "Validated registry base with plain CSS"
+            : "Validated registry base with @stylex; stylesheet directive",
         ],
       },
     }
@@ -2288,9 +2556,7 @@ export async function initProject(
     const baseResult = await applyInstall(baseApplicationPlan, options)
     baseInstalled = true
 
-    if (!(await readFile(join(uiRoot, cssPath), "utf8")).includes("@stylex;")) {
-      throw new Error(`Add @stylex; to ${cssPath} before configuring StyleX`)
-    }
+    validateStylesheet(await readFile(join(uiRoot, cssPath), "utf8"))
 
     if (!(await existingFile(root, "package.json")))
       throw new Error("Missing package.json after installation")
