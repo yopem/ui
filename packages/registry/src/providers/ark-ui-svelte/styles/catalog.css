@@ -1163,6 +1163,101 @@
   ) {
     padding: calc(var(--spacing) * 3);
   }
+  @media (prefers-reduced-motion: no-preference) {
+    :where(
+      [data-slot="dialog-popup"],
+      [data-slot="alert-dialog-popup"],
+      [data-slot="popover-popup"]
+    ) {
+      --overlay-motion-scale: 0.98;
+    }
+    :where([data-slot="popover-popup"]) {
+      --overlay-motion-duration: 150ms;
+      transform-origin: var(--transform-origin);
+    }
+    :where([data-slot="drawer-popup"], [data-slot="drawer-backdrop"]) {
+      --overlay-motion-duration: 450ms;
+      --overlay-motion-easing: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    :where([data-slot="sheet-popup"], [data-slot="sidebar-mobile"]) {
+      --overlay-motion-offset: 2rem 0;
+    }
+    :where(
+      [data-slot="sheet-popup"][data-side="left"],
+      [data-slot="sidebar-positioner"][data-side="left"]
+        [data-slot="sidebar-mobile"]
+    ) {
+      --overlay-motion-offset: -2rem 0;
+    }
+    :where([data-slot="sheet-popup"][data-side="top"]) {
+      --overlay-motion-offset: 0 -2rem;
+    }
+    :where([data-slot="sheet-popup"][data-side="bottom"]) {
+      --overlay-motion-offset: 0 2rem;
+    }
+    :where([data-slot="drawer-popup"]) {
+      --overlay-motion-offset: 0 100%;
+    }
+    :where([data-slot="drawer-popup"][data-swipe-direction="up"]) {
+      --overlay-motion-offset: 0 -100%;
+    }
+    :where([data-slot="drawer-popup"][data-swipe-direction="left"]) {
+      --overlay-motion-offset: -100% 0;
+    }
+    :where([data-slot="drawer-popup"][data-swipe-direction="right"]) {
+      --overlay-motion-offset: 100% 0;
+    }
+    @media (max-width: 639px) {
+      :where([data-slot="dialog-popup"][data-variant="bottom-mobile"]) {
+        --overlay-motion-offset: 0 1rem;
+        --overlay-motion-scale: 1;
+      }
+    }
+    :where(
+      [data-slot="dialog-popup"],
+      [data-slot="alert-dialog-popup"],
+      [data-slot="sheet-popup"],
+      [data-slot="drawer-popup"],
+      [data-slot="popover-popup"],
+      [data-slot="sidebar-mobile"],
+      [data-slot="dialog-backdrop"],
+      [data-slot="alert-dialog-backdrop"],
+      [data-slot="sheet-backdrop"],
+      [data-slot="drawer-backdrop"],
+      [data-slot="sidebar-backdrop"]
+    ):where([data-state]:not([hidden], [data-swiping], [data-instant])) {
+      animation: yopem-overlay-in var(--overlay-motion-duration, 200ms)
+        var(--overlay-motion-easing, ease-in-out) backwards;
+      &:where([data-state="closed"]) {
+        animation-name: yopem-overlay-out;
+        animation-fill-mode: both;
+      }
+    }
+    @keyframes yopem-overlay-in {
+      from {
+        opacity: 0;
+        scale: var(--overlay-motion-scale, 1);
+        translate: var(--overlay-motion-offset, 0 0);
+      }
+      to {
+        opacity: 1;
+        scale: 1;
+        translate: 0 0;
+      }
+    }
+    @keyframes yopem-overlay-out {
+      from {
+        opacity: 1;
+        scale: 1;
+        translate: 0 0;
+      }
+      to {
+        opacity: 0;
+        scale: var(--overlay-motion-scale, 1);
+        translate: var(--overlay-motion-offset, 0 0);
+      }
+    }
+  }
   :where([data-slot="tooltip-popup"]) {
     font-size: 0.75rem;
     min-inline-size: 0;
