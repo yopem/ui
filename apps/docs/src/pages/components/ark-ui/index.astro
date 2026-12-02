@@ -1,9 +1,12 @@
 ---
-import Docs from "@/layouts/docs.astro"
-
 import { ComponentsPage } from "@/catalog/components-page"
+import Docs from "@/layouts/docs.astro"
 ---
 
-<Docs title="Components · Ark UI · Yopem UI" description="Try Ark UI component previews. Copy Yopem UI StyleX source." canonical="/components/ark-ui">
+<Docs
+  title="Components · Ark UI · Yopem UI"
+  description="Try Ark UI component previews. Copy Yopem UI StyleX source."
+  canonical="/components/ark-ui"
+>
   <ComponentsPage provider="ark-ui" client:load />
 </Docs>

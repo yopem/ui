@@ -28,6 +28,10 @@ export default defineConfig({
   },
   overrides: [
     {
+      files: ["**/*.astro"],
+      env: { astro: true },
+    },
+    {
       files: ["apps/docs/src/**/*.{tsx,jsx}"],
       rules: {
         "yopem-ui/enforce-styling-methods": [

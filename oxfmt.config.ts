@@ -1,6 +1,7 @@
 import { defineConfig } from "oxfmt"
 
 export default defineConfig({
+  astro: true,
   bracketSpacing: true,
   jsxSingleQuote: false,
   printWidth: 80,
@@ -21,6 +22,6 @@ export default defineConfig({
       "unknown",
     ],
   },
-  experimentalSortPackageJson: true,
+  sortPackageJson: true,
   ignorePatterns: ["**/bun.lock", "**/AGENTS.md"],
 })
