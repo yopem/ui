@@ -18,11 +18,12 @@ import { tokens } from "@registry/styles/tokens.stylex"
 import { RiGithubFill } from "@remixicon/react"
 import * as stylex from "@stylexjs/stylex"
 import { MenuIcon } from "lucide-react"
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 import { useHydrated } from "@/hooks/use-hydrated"
 
 import { DocsNavigation } from "./docs-navigation"
+import { takeDocsNavigationFocus } from "./docs-navigation-focus"
 import { DocsProviders } from "./docs-providers"
 import { GlobalSearch } from "./global-search"
 import { navigationPages } from "./navigation"
@@ -126,13 +127,42 @@ export function DocumentationLayout({
   const next = navigationPages[pageIndex + 1]
   const hydrated = useHydrated()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const mobileTriggerRef = useRef<HTMLButtonElement>(null)
 
   const handleNavigate = useEventCallback(() => {
     return setMobileOpen(false)
   })
 
+  const restoreNavigationFocus = useEventCallback(
+    (layout: HTMLDivElement | null) => {
+      if (
+        !layout ||
+        !takeDocsNavigationFocus() ||
+        document.activeElement !== document.body
+      )
+        return
+
+      const mobileTrigger = mobileTriggerRef.current
+
+      if (mobileTrigger?.getClientRects().length) {
+        mobileTrigger.focus({ preventScroll: true })
+
+        return
+      }
+
+      layout
+        .querySelector<HTMLAnchorElement>(
+          '[data-docs-sidebar] a[aria-current="page"]',
+        )
+        ?.focus()
+    },
+  )
+
   const layout = (
-    <Box xstyle={primitiveStyles.box}>
+    <Box
+      ref={hydrated ? restoreNavigationFocus : undefined}
+      xstyle={primitiveStyles.box}
+    >
       <UiLink href="#docs-content" xstyle={primitiveStyles.uiLink}>
         Skip to content
       </UiLink>
@@ -143,6 +173,7 @@ export function DocumentationLayout({
               <Button
                 variant="ghost"
                 size="icon"
+                ref={mobileTriggerRef}
                 aria-label="Open navigation"
                 disabled={!hydrated}
                 xstyle={primitiveStyles.openNavigation}
@@ -153,6 +184,7 @@ export function DocumentationLayout({
           </DialogTrigger>
           <DialogPopup
             xstyle={primitiveStyles.dialogPopup}
+            finalFocus={mobileTriggerRef}
             bottomStickOnMobile={false}
           >
             <DialogTitle>Documentation</DialogTitle>
@@ -192,7 +224,11 @@ export function DocumentationLayout({
         ]}
       >
         {navigation ? (
-          <Box render={<aside />} xstyle={primitiveStyles.aside}>
+          <Box
+            render={<aside />}
+            data-docs-sidebar=""
+            xstyle={primitiveStyles.aside}
+          >
             <DocsNavigation pathname={pathname} />
           </Box>
         ) : null}

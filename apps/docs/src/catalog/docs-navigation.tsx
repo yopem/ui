@@ -1,3 +1,5 @@
+import type { MouseEvent, MouseEventHandler } from "react"
+
 import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { Box } from "@registry/providers/base-ui/components/ui/box"
 import {
@@ -12,6 +14,10 @@ import * as stylex from "@stylexjs/stylex"
 import { ChevronDownIcon } from "lucide-react"
 import { useState } from "react"
 
+import {
+  isDocsNavigationClick,
+  rememberDocsNavigationFocus,
+} from "./docs-navigation-focus"
 import { navigationGroups } from "./navigation"
 import { componentPath, providerFromPath } from "./provider"
 
@@ -88,6 +94,21 @@ export function DocsNavigation({
     },
   )
 
+  const handlePageNavigation = useEventCallback(
+    (event: MouseEvent<HTMLAnchorElement>) => {
+      if (!isDocsNavigationClick(event)) return
+
+      rememberDocsNavigationFocus(event.currentTarget.href)
+      onNavigate?.()
+    },
+  )
+
+  const handleResourceNavigation = useEventCallback(
+    (event: MouseEvent<HTMLAnchorElement>) => {
+      if (isDocsNavigationClick(event)) onNavigate?.()
+    },
+  )
+
   return (
     <ScrollArea
       aria-label="Documentation navigation"
@@ -108,7 +129,7 @@ export function DocsNavigation({
               pathname={pathname}
               open={openGroups.has(group.name)}
               onOpenChange={handleGroupOpenChange}
-              onNavigate={onNavigate}
+              onNavigate={handlePageNavigation}
             />
           ))}
           <Box render={<li />} xstyle={primitiveStyles.li2}>
@@ -117,7 +138,7 @@ export function DocsNavigation({
           <Box render={<li />}>
             <UiLink
               href="/llms.txt"
-              onClick={onNavigate}
+              onClick={handleResourceNavigation}
               xstyle={primitiveStyles.uiLink}
             >
               llms.txt
@@ -140,7 +161,7 @@ export function DocsNavigationGroup({
   pathname: string
   open: boolean
   onOpenChange: (name: string, open: boolean) => void
-  onNavigate?: () => void
+  onNavigate: MouseEventHandler<HTMLAnchorElement>
 }) {
   const handleOpenChange = useEventCallback((nextOpen: boolean) => {
     onOpenChange(group.name, nextOpen)
