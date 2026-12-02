@@ -4,9 +4,10 @@ import { catalog } from "@/catalog/components"
 import { guidePages } from "@/catalog/docs-data"
 import { createLlms, textResponse } from "@/lib/plain-text"
 import { siteOrigin } from "@/lib/seo"
+import { createSvelteLlmsSection } from "@/lib/svelte-text"
 
 export const GET: APIRoute = () =>
-  textResponse(`${createLlms(siteOrigin, guidePages, catalog)}
+  textResponse(`${createLlms(siteOrigin, guidePages, catalog)}${createSvelteLlmsSection(siteOrigin)}
 ## Media, lists, and semantic text
 
 AspectRatio renders a div with CSS aspectRatio. Its optional numeric ratio defaults to 16 / 9.
