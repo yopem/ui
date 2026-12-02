@@ -24,10 +24,8 @@ import {
 } from "react"
 import { z } from "zod"
 
-import {
-  BlockGalleryCode,
-  blockInstallCommand,
-} from "@/catalog/block-gallery-code"
+import { BlockGalleryCode } from "@/catalog/block-gallery-code"
+import { blockInstallCommand } from "@/catalog/block-install-command"
 import { CopyableCode } from "@/catalog/code-block"
 import { DocumentationLayout } from "@/catalog/docs-layout"
 import { docsStyles } from "@/catalog/docs-styles"

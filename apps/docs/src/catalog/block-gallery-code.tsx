@@ -31,6 +31,7 @@ import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
 import type { ComponentProvider } from "./provider"
 
 import { BlockGalleryPreview } from "./block-gallery-preview"
+import { blockInstallCommand } from "./block-install-command"
 import { CopyableCode } from "./code-block"
 import { usePackageManagerCommand } from "./package-manager"
 
@@ -152,10 +153,6 @@ const styles = stylex.create({
   },
   icon: { inlineSize: "1rem", blockSize: "1rem" },
 })
-
-export function blockInstallCommand(name: string, provider: ComponentProvider) {
-  return `bunx --bun @yopem-ui/cli init --provider ${provider} &&\nbunx --bun @yopem-ui/cli add ${name}`
-}
 
 const devices = [
   ["Desktop", MonitorIcon],
