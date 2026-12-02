@@ -10,15 +10,16 @@ import type { InstallPaths } from "./install.js"
 import { isGuidance } from "./guidance.js"
 import { initProject } from "./init.js"
 import {
+  existingFile,
   installItem,
   isProvider,
   isRecord,
   isString,
+  providerChoices,
   resolveInitPaths,
 } from "./install.js"
 
-const usage =
-  "Usage: yopem-ui [--help | --version] | init [--provider base-ui|ark-ui] [--framework vite|tanstack-router|tanstack-start|react-router|next|astro] [--ui <path>] [--guidance design|agents|none] [--dry-run] [--cwd <path>] [--registry <URL>] | <add|update> <name> [--force] [--dry-run] [--cwd <path>] [--registry <URL>]"
+const usage = `Usage: yopem-ui [--help | --version] | init [--provider ${providerChoices}] [--framework vite|tanstack-router|tanstack-start|react-router|next|astro|sveltekit] [--ui <path>] [--guidance design|agents|none] [--dry-run] [--cwd <path>] [--registry <URL>] | <add|update> <name> [--force] [--dry-run] [--cwd <path>] [--registry <URL>]`
 
 function isFramework(
   value: string | undefined,
@@ -29,11 +30,31 @@ function isFramework(
     value === "tanstack-start" ||
     value === "react-router" ||
     value === "next" ||
-    value === "astro"
+    value === "astro" ||
+    value === "sveltekit"
+  )
+}
+
+async function canChooseUiFramework(cwd: string, root: string) {
+  if (await existingFile(root, "ui.json")) return false
+
+  const manifest: unknown = JSON.parse(
+    await readFile(resolve(cwd, "package.json"), "utf8"),
+  )
+
+  if (!isRecord(manifest)) return false
+
+  const groups = [manifest.dependencies, manifest.devDependencies].filter(
+    isRecord,
+  )
+
+  return ["astro", "react", "svelte"].every((name) =>
+    groups.some((group) => isString(group[name])),
   )
 }
 
 async function promptInit(
+  cwd: string,
   root: string,
   options: InitOptions,
   selectedGuidance: InitOptions["guidance"],
@@ -62,6 +83,25 @@ async function promptInit(
   }
 
   try {
+    let provider = options.provider
+
+    if (
+      !provider &&
+      (!options.framework || options.framework === "astro") &&
+      (await canChooseUiFramework(cwd, root))
+    ) {
+      let prompt =
+        "UI framework: 1. React (Base UI), 2. Svelte (Ark UI). Choose [1]: "
+
+      while (!provider) {
+        const choice = await answer(prompt, "UI framework")
+
+        if (!choice || choice === "1") provider = "base-ui"
+        else if (choice === "2") provider = "ark-ui-svelte"
+        else prompt = "Enter 1 or 2. Choose [1]: "
+      }
+    }
+
     let guidance = selectedGuidance
 
     if (guidance === undefined) {
@@ -88,7 +128,8 @@ async function promptInit(
       }
     }
 
-    if (options.paths !== undefined) return { guidance, paths: options.paths }
+    if (options.paths !== undefined)
+      return { provider, guidance, paths: options.paths }
 
     const defaults = await resolveInitPaths(root, options.importPrefix)
     let customize = await answer("Customize directories? [y/N]: ", "Directory")
@@ -98,7 +139,7 @@ async function promptInit(
     }
 
     if (!["y", "yes"].includes(customize.toLowerCase()))
-      return { guidance, paths: undefined }
+      return { provider, guidance, paths: undefined }
 
     const paths: Partial<InstallPaths> = {}
 
@@ -128,7 +169,7 @@ async function promptInit(
       }
     }
 
-    return { guidance, paths }
+    return { provider, guidance, paths }
   } finally {
     process.off("SIGINT", cancel)
     input.close()
@@ -220,16 +261,28 @@ export async function runCli(args: string[], options: InitOptions = {}) {
 
     const ui = flags.get("--ui") ?? options.ui
 
-    const { guidance, paths } =
-      metadata.main && process.stdin.isTTY && process.stdout.isTTY
-        ? await promptInit(resolve(cwd, ui ?? "."), options, selectedGuidance)
-        : { guidance: selectedGuidance ?? "none", paths: options.paths }
+    const {
+      provider: selectedProvider,
+      guidance,
+      paths,
+    } = metadata.main && process.stdin.isTTY && process.stdout.isTTY
+      ? await promptInit(
+          cwd,
+          resolve(cwd, ui ?? "."),
+          {
+            ...options,
+            provider,
+            framework: isFramework(framework) ? framework : options.framework,
+          },
+          selectedGuidance,
+        )
+      : { provider, guidance: selectedGuidance ?? "none", paths: options.paths }
 
     const result = await initProject({
       ...options,
       cwd,
       registryUrl,
-      provider,
+      provider: selectedProvider,
       guidance,
       paths,
       dryRun: flags.has("--dry-run") || options.dryRun,

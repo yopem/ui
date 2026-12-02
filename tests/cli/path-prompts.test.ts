@@ -202,6 +202,34 @@ function interactive(
   ])
 }
 
+test("mixed Astro offers UI framework selection before writing files", async () => {
+  const project = fixture()
+  project.put(
+    "package.json",
+    JSON.stringify({ dependencies: { astro: "*", react: "*", svelte: "*" } }),
+  )
+  const before = snapshot(project.root)
+
+  try {
+    const result = await interactive(
+      project,
+      [
+        ["UI framework", "invalid"],
+        ["Enter 1 or 2", "2"],
+        ["Customize directories", "EOF"],
+      ],
+      ["--guidance", "none"],
+    )
+
+    expect(result.stdout).toContain("React")
+    expect(result.stdout).toContain("Svelte")
+    expect(result.stdout).toContain("Directory selection cancelled")
+    expect(snapshot(project.root)).toEqual(before)
+  } finally {
+    await project.dispose()
+  }
+})
+
 for (const answer of ["", "n", "no"]) {
   test(`TTY directory opt-in decline ${JSON.stringify(answer)} keeps defaults`, async () => {
     const project = fixture()
