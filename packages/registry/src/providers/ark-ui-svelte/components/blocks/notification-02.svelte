@@ -57,7 +57,7 @@
                 type="button"
                 size="sm"
                 variant="outline"
-                aria-label={`Mark ${title} as read`}
+                aria-label={`${isRead ? "Read" : "Mark as read"}: ${title}`}
                 aria-disabled={isRead}
                 value={title}
                 onclick={markRead}
