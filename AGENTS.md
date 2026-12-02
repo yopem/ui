@@ -15,6 +15,21 @@ The first release is copy/paste-only and does not publish an npm package.
 - Publish the Svelte catalog only after the native registry, CLI setup, and all previews pass verification.
 - Read `docs/svelte-docs.md` for the registry handoff. Keep React routes and examples intact.
 
+Check native source and the packed CLI from the repository root. Use Bun,
+Node 24, and npm. The consumer test uses generated registry files and does not
+use port `3100`.
+
+```sh
+bun run --cwd packages/registry typecheck:svelte
+bun run registry:build
+bunx playwright install chromium
+NODE_OPTIONS=--max-old-space-size=1536 bun --smol test tests/consumer/svelte-native.test.ts
+```
+
+Set `TMPDIR` to a disk-backed directory if temporary storage has a quota or
+uses RAM. Check `test-results/cli/svelte-native.log` for command output. Check
+`test-results/cli/svelte-native/` for rendered HTML and dialog screenshots.
+
 The component, block, StyleX, and Oxlint instructions below apply to React unless stated otherwise.
 
 ## Blocks
