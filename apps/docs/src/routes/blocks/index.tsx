@@ -16,7 +16,12 @@ import {
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { createFileRoute, Link, useHydrated } from "@tanstack/react-router"
-import { useState, type ComponentProps } from "react"
+import {
+  useState,
+  type ComponentProps,
+  type MouseEvent,
+  type PointerEvent,
+} from "react"
 import { z } from "zod"
 
 import {
@@ -128,6 +133,144 @@ const styles = stylex.create({
   blockIntro: { gap: tokens["--spacing"] },
 })
 
+interface CategoryPress {
+  pointerId: number
+  tab: HTMLButtonElement
+  viewport: HTMLElement
+  x: number
+  y: number
+  scrollLeft: number
+  phase: "pressed" | "dragging" | "released" | "blocked"
+}
+
+function createCategoryEvents() {
+  let press: CategoryPress | null = null
+
+  function startPress(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== "mouse" || event.button !== 0) return
+
+    press = null
+
+    const tab =
+      event.target instanceof Element
+        ? event.target.closest<HTMLButtonElement>('button[role="tab"]')
+        : null
+
+    const viewport = event.currentTarget.closest<HTMLElement>(
+      '[data-slot="scroll-area-viewport"]',
+    )
+
+    if (!tab || !viewport || viewport.scrollWidth <= viewport.clientWidth)
+      return
+
+    event.preventDefault()
+    tab.setPointerCapture(event.pointerId)
+    press = {
+      pointerId: event.pointerId,
+      tab,
+      viewport,
+      x: event.clientX,
+      y: event.clientY,
+      scrollLeft: viewport.scrollLeft,
+      phase: "pressed",
+    }
+  }
+
+  function movePress(event: PointerEvent<HTMLDivElement>) {
+    const current = press
+
+    if (
+      current?.pointerId !== event.pointerId ||
+      (current.phase !== "pressed" && current.phase !== "dragging")
+    )
+      return
+
+    const dx = event.clientX - current.x
+    const dy = event.clientY - current.y
+
+    if (current.phase === "pressed" && Math.max(Math.abs(dx), Math.abs(dy)) < 5)
+      return
+
+    current.phase = "dragging"
+    current.viewport.scrollLeft = current.scrollLeft - dx
+  }
+
+  function finishPress(event: PointerEvent<HTMLDivElement>) {
+    const current = press
+
+    if (
+      current?.pointerId !== event.pointerId ||
+      (current.phase !== "pressed" && current.phase !== "dragging")
+    )
+      return
+
+    current.phase =
+      event.type === "pointerup" &&
+      current.phase === "pressed" &&
+      current.tab.contains(
+        current.tab.ownerDocument.elementFromPoint(
+          event.clientX,
+          event.clientY,
+        ),
+      )
+        ? "released"
+        : "blocked"
+  }
+
+  function finishClick(event: MouseEvent<HTMLDivElement>) {
+    const current = press
+
+    if (
+      !current ||
+      event.detail === 0 ||
+      (event.nativeEvent instanceof globalThis.PointerEvent &&
+        event.nativeEvent.pointerType !== "mouse") ||
+      !(event.target instanceof Node) ||
+      !current.tab.contains(event.target)
+    )
+      return
+
+    press = null
+
+    if (current.phase === "released") {
+      current.tab.focus({ preventScroll: true })
+    } else {
+      event.preventDefault()
+      event.stopPropagation()
+    }
+  }
+
+  return {
+    onPointerDownCapture: startPress,
+    onPointerMove: movePress,
+    onPointerUp: finishPress,
+    onPointerCancel: finishPress,
+    onLostPointerCapture: finishPress,
+    onClickCapture: finishClick,
+  }
+}
+
+function BlockCategoryTabs() {
+  const [events] = useState(createCategoryEvents)
+
+  return (
+    <TabsList
+      aria-label="Block type"
+      activateOnFocus={false}
+      xstyle={styles.categoryList}
+      {...events}
+    >
+      {filters.map((filter) => (
+        <TabsTab key={filter} value={filter} xstyle={styles.categoryTab}>
+          {filter === "blog-post"
+            ? "Blog Post"
+            : filter.charAt(0).toUpperCase() + filter.slice(1)}
+        </TabsTab>
+      ))}
+    </TabsList>
+  )
+}
+
 function BlocksPage() {
   const routeSearch = Route.useSearch()
   const { type, provider: queryProvider } = useHydrated() ? routeSearch : {}
@@ -170,19 +313,7 @@ function BlocksPage() {
                 scrollbarGutter
                 xstyle={styles.categoryScroll}
               >
-                <TabsList aria-label="Block type" xstyle={styles.categoryList}>
-                  {filters.map((filter) => (
-                    <TabsTab
-                      key={filter}
-                      value={filter}
-                      xstyle={styles.categoryTab}
-                    >
-                      {filter === "blog-post"
-                        ? "Blog Post"
-                        : filter.charAt(0).toUpperCase() + filter.slice(1)}
-                    </TabsTab>
-                  ))}
-                </TabsList>
+                <BlockCategoryTabs />
               </ScrollArea>
               <Box
                 render={<nav aria-label="Block provider" />}
