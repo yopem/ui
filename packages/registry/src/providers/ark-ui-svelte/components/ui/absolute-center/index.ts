@@ -9,3 +9,5 @@ export { default as AbsoluteCenter } from "./absolute-center.svelte"
 type AbsoluteCenterProps = ComponentProps<typeof AbsoluteCenter>
 
 export type { AbsoluteCenterProps }
+
+export type { AbsoluteCenterAxis } from "./types"
