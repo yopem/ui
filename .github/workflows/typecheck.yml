@@ -13,8 +13,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - uses: actions/setup-node@v4
         with:
-          node-version: 22.20.0
+          node-version: 24
       - run: bun install --frozen-lockfile
-      - run: bun run generate-routes
       - run: bun run --cwd packages/registry docs:generate
       - run: bun run typecheck

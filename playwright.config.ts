@@ -32,7 +32,7 @@ export default defineConfig({
     env: { X_LOCAL_OBSERVABILITY: "false" },
     command: production
       ? `PORT=${port} bun run start --inspector-port=0 --persist-to=${JSON.stringify(resolve(root, ".wrangler/test", port))}`
-      : `bun run dev -- --mode test --port ${port}`,
+      : `bun run dev --port ${port}`,
     cwd: resolve(root, "apps/docs"),
     reuseExistingServer: !process.env.CI && !production,
     timeout: 120_000,
