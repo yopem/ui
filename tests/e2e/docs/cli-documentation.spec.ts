@@ -39,7 +39,7 @@ test("CLI guide is reachable from installation, navigation, and search", async (
 }) => {
   await page.goto("/docs/installation")
   await expect(
-    page.getByRole("button", { name: "Search documentation", exact: true }),
+    page.getByRole("button", { name: "Search docs", exact: true }),
   ).toBeEnabled()
   await page
     .getByRole("main")
@@ -72,7 +72,7 @@ test("CLI guide is reachable from installation, navigation, and search", async (
       .getByRole("heading", { name: "CLI", exact: true, level: 1 }),
   ).toBeVisible()
   await page.goto("/docs/installation")
-  await page.getByRole("button", { name: "Search documentation" }).click()
+  await page.getByRole("button", { name: "Search docs" }).click()
   const dialog = page.getByRole("dialog", { name: "Search documentation" })
   await dialog.getByRole("searchbox").fill("CLI")
   await dialog.getByRole("link", { name: "CLI", exact: true }).click()

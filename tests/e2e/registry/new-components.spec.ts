@@ -8,7 +8,7 @@ test("@a11y rating supports keyboard selection and announces selected value", as
 }) => {
   await page.goto("/components/rating", { waitUntil: "domcontentloaded" })
   await expect(
-    page.getByRole("button", { name: "Search documentation", exact: true }),
+    page.getByRole("button", { name: "Search docs", exact: true }),
   ).toBeEnabled()
   await expect(
     page.getByRole("button", { name: "Copy Rating usage", exact: true }),
@@ -122,7 +122,7 @@ test("@a11y native select keeps aligned fields and keyboard behavior", async ({
 test("marquee can be paused and resumed", async ({ page }) => {
   await page.goto("/components/marquee", { waitUntil: "domcontentloaded" })
   await expect(
-    page.getByRole("button", { name: "Search documentation", exact: true }),
+    page.getByRole("button", { name: "Search docs", exact: true }),
   ).toBeEnabled()
   await expect(
     page.getByRole("button", { name: "Copy Marquee usage", exact: true }),
@@ -173,7 +173,7 @@ test("clipboard reports copied content", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"])
   await page.goto("/components/clipboard", { waitUntil: "domcontentloaded" })
   await expect(
-    page.getByRole("button", { name: "Search documentation", exact: true }),
+    page.getByRole("button", { name: "Search docs", exact: true }),
   ).toBeEnabled()
   await expect(
     page.getByRole("button", { name: "Copy Clipboard usage" }),

@@ -519,7 +519,7 @@ test("static navigation needs no server functions", async ({ page }) => {
   await page.getByRole("link", { name: "UI", exact: true }).click()
   await page.waitForURL((url) => url.pathname === "/")
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
-  await page.getByRole("button", { name: "Search documentation" }).click()
+  await page.getByRole("button", { name: "Search docs" }).click()
   const search = page.getByRole("dialog", { name: "Search documentation" })
   await expect(search).toBeVisible()
   await expect(search.getByRole("searchbox")).toBeFocused()

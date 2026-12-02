@@ -33,7 +33,7 @@ for (const [component, slot] of [
 test("radio indicators stay circular", async ({ page }) => {
   await page.goto("/components/radio-group", { waitUntil: "domcontentloaded" })
   await expect(
-    page.getByRole("button", { name: "Search documentation", exact: true }),
+    page.getByRole("button", { name: "Search docs", exact: true }),
   ).toBeEnabled()
   await expect(page.getByRole("radio").first()).toHaveCSS(
     "border-top-left-radius",

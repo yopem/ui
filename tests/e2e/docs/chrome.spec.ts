@@ -32,7 +32,7 @@ for (const theme of ["light", "dark"] as const) {
       await expect(header).toHaveCSS("border-bottom-width", "0px")
 
       const trigger = header.getByRole("button", {
-        name: "Search documentation",
+        name: "Search docs",
         exact: true,
       })
 

@@ -356,7 +356,7 @@ test("message homepage uses a compact conversation", async ({
 }, testInfo) => {
   await page.goto("/")
   await expect(
-    page.getByRole("button", { name: "Search documentation", exact: true }),
+    page.getByRole("button", { name: "Search docs", exact: true }),
   ).toBeEnabled({ timeout: 30_000 })
 
   const card = showcase(page, "message")

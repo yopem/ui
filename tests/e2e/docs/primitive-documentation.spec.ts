@@ -162,7 +162,7 @@ test("@a11y guides stay readable and navigable at 320px", async ({ page }) => {
   }
 
   const searchButton = page.getByRole("button", {
-    name: "Search documentation",
+    name: "Search docs",
   })
 
   await expect(searchButton).toBeVisible()

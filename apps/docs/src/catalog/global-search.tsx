@@ -30,9 +30,12 @@ import { useHydrated } from "@/hooks/use-hydrated"
 
 import { componentPath, type ComponentProvider } from "./provider"
 
+const searchLabel = "Search docs"
+
 const primitiveStyles = stylex.create({
+  triggerGroup: { display: "grid", marginInlineStart: "auto" },
   searchDocumentation: {
-    marginInlineStart: "auto",
+    gridArea: "1 / 1",
     inlineSize: { default: "15rem", "@media (max-width: 767.98px)": "2.5rem" },
     justifyContent: {
       default: "flex-start",
@@ -62,9 +65,17 @@ const primitiveStyles = stylex.create({
     display: { default: "inline", "@media (max-width: 767.98px)": "none" },
   },
   kbd: {
-    marginInlineStart: "auto",
+    gridArea: "1 / 1",
+    alignSelf: "center",
+    justifySelf: "end",
+    marginInlineEnd: "0.875rem",
+    pointerEvents: "none",
+    position: "relative",
+    color: tokens["--muted-foreground"],
     fontFamily: tokens["--font-mono"],
     fontSize: "0.6875rem",
+    fontWeight: 500,
+    lineHeight: "1.25rem",
     display: { default: "inline", "@media (max-width: 767.98px)": "none" },
   },
   dialogPopup: { maxBlockSize: "min(42rem, 85dvh)" },
@@ -205,25 +216,28 @@ export function GlobalSearch({ provider }: { provider: ComponentProvider }) {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger
-        disabled={!hydrated}
-        render={
-          <Button
-            variant="ghost"
-            ref={registerTrigger}
-            aria-label="Search documentation"
-            xstyle={primitiveStyles.searchDocumentation}
-          />
-        }
-      >
-        <SearchIcon size={20} aria-hidden="true" />
-        <Box render={<span />} xstyle={primitiveStyles.span}>
-          Search docs
-        </Box>
-        <Box render={<kbd />} xstyle={primitiveStyles.kbd}>
+      <Box xstyle={primitiveStyles.triggerGroup}>
+        <DialogTrigger
+          disabled={!hydrated}
+          render={
+            <Button
+              variant="ghost"
+              ref={registerTrigger}
+              aria-label={searchLabel}
+              aria-keyshortcuts="Meta+K Control+K"
+              xstyle={primitiveStyles.searchDocumentation}
+            />
+          }
+        >
+          <SearchIcon size={20} aria-hidden="true" />
+          <Box render={<span />} xstyle={primitiveStyles.span}>
+            {searchLabel}
+          </Box>
+        </DialogTrigger>
+        <Box render={<kbd />} aria-hidden="true" xstyle={primitiveStyles.kbd}>
           ⌘ / Ctrl K
         </Box>
-      </DialogTrigger>
+      </Box>
       <DialogPopup
         xstyle={primitiveStyles.dialogPopup}
         initialFocus={inputRef}

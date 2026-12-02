@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test"
 test("table preview preserves reservation cell content", async ({ page }) => {
   await page.goto("/components/table", { waitUntil: "domcontentloaded" })
   await expect(
-    page.getByRole("button", { name: "Search documentation", exact: true }),
+    page.getByRole("button", { name: "Search docs", exact: true }),
   ).toBeEnabled()
   const preview = page.locator('[aria-label$="live preview"]')
   await expect(

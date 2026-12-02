@@ -64,7 +64,7 @@ export function Preview() {
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbLink render={<Link aria-label="Docs" href="/docs/" />}>
+          <BreadcrumbLink render={<Link href="/components" />}>
             Components
           </BreadcrumbLink>
         </BreadcrumbItem>

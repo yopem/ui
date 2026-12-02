@@ -396,7 +396,7 @@ for (const theme of ["light", "dark"] as const) {
 test("homepage preview selects and removes a file", async ({ page }) => {
   await page.goto("/")
   await expect(
-    page.getByRole("button", { name: "Search documentation", exact: true }),
+    page.getByRole("button", { name: "Search docs", exact: true }),
   ).toBeEnabled()
 
   const showcase = page.locator(

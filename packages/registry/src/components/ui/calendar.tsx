@@ -4,7 +4,7 @@ import type { ClassNames } from "@daypicker/react"
 import type { StyleXComponentProps } from "@registry/lib/stylex"
 import type { ComponentProps } from "react"
 
-import { DayPicker } from "@daypicker/react"
+import { DayPicker, formatDay, labelDayButton } from "@daypicker/react"
 import { stylexProps } from "@registry/lib/stylex"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
@@ -247,6 +247,7 @@ export function Calendar({
   classNames,
   showOutsideDays = true,
   components: userComponents,
+  labels: userLabels,
   ...props
 }: StyleXComponentProps<ComponentProps<typeof DayPicker>>) {
   const defaultClassNames: [`${keyof ClassNames}`, string | undefined][] = [
@@ -286,6 +287,18 @@ export function Calendar({
       formatMonthDropdown: (date: Date) =>
         date.toLocaleString("default", { month: "short" }),
     } satisfies ComponentProps<typeof DayPicker>["formatters"],
+    labels: {
+      labelDayButton(date, modifiers, options, dateLib) {
+        const day = (props.formatters?.formatDay ?? formatDay)(
+          date,
+          options,
+          dateLib,
+        )
+
+        return `${day}, ${labelDayButton(date, modifiers, options, dateLib)}`
+      },
+      ...userLabels,
+    } satisfies ComponentProps<typeof DayPicker>["labels"],
     showOutsideDays,
     ...props,
     ...stylexProps(className, styles.root, consumerXstyle),

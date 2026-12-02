@@ -15,7 +15,7 @@ async function openLayoutPreview(
   )
   await page.goto("/docs/layout")
   await expect(
-    page.getByRole("button", { name: "Search documentation", exact: true }),
+    page.getByRole("button", { name: "Search docs", exact: true }),
   ).toBeEnabled()
   await page.getByText("Show live layout examples", { exact: true }).click()
   await expect(page.getByTestId("layout-root")).toBeVisible()

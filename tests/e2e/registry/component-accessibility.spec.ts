@@ -29,7 +29,7 @@ for (const provider of ["base-ui", "ark-ui"]) {
         )
         await expect(
           page.getByRole("button", {
-            name: "Search documentation",
+            name: "Search docs",
             exact: true,
           }),
         ).toBeEnabled()

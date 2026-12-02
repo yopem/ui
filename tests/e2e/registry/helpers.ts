@@ -31,9 +31,7 @@ export async function openPreview(page: Page, slug: string) {
   const response = await page.goto(`/components/${slug}`)
 
   const ready = page.getByRole("button", {
-    name: slug.startsWith("ark-ui/")
-      ? "Search documentation"
-      : /^Copy .* usage$/,
+    name: slug.startsWith("ark-ui/") ? "Search docs" : /^Copy .* usage$/,
   })
 
   await expect(ready.first()).toBeEnabled()

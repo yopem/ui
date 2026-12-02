@@ -78,7 +78,7 @@ for (const path of ["/components/skeleton", "/"]) {
   }, testInfo) => {
     await page.goto(path)
     await expect(
-      page.getByRole("button", { name: "Search documentation", exact: true }),
+      page.getByRole("button", { name: "Search docs", exact: true }),
     ).toBeEnabled()
 
     const preview =

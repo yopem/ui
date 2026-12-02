@@ -123,7 +123,7 @@ for (const path of [
       expect(response?.status(), path).toBe(200)
       await expect(page.locator("h1").first()).toBeVisible()
       await expect(
-        page.getByRole("button", { name: "Search documentation", exact: true }),
+        page.getByRole("button", { name: "Search docs", exact: true }),
       ).toBeEnabled()
       await expect(page.locator("html")).toHaveAttribute(
         "data-theme",

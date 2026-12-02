@@ -104,7 +104,7 @@ test("search waits for client hydration before accepting clicks", async ({
 
   try {
     await page.goto("/components/button", { waitUntil: "commit" })
-    const trigger = page.getByRole("button", { name: "Search documentation" })
+    const trigger = page.getByRole("button", { name: "Search docs" })
     await expect(trigger).toBeDisabled()
     scripts.resolve()
     await expect(trigger).toBeEnabled()
@@ -316,7 +316,7 @@ test("StyleX search opens, finds a component, and navigates", async ({
   page,
 }) => {
   await page.goto("/components/button")
-  await page.getByRole("button", { name: "Search documentation" }).click()
+  await page.getByRole("button", { name: "Search docs" }).click()
   const dialog = page.getByRole("dialog", { name: "Search documentation" })
   await expect(dialog).toBeVisible()
   await dialog
@@ -449,7 +449,7 @@ test("search supports keyboard opening, empty results, errors, and focus restora
   await expect(
     page.getByRole("button", { name: "Copy Button usage", exact: true }),
   ).toBeEnabled({ timeout: 25_000 })
-  const trigger = page.getByRole("button", { name: "Search documentation" })
+  const trigger = page.getByRole("button", { name: "Search docs" })
   await trigger.press("Control+KeyK")
   const dialog = page.getByRole("dialog", { name: "Search documentation" })
   const input = dialog.getByRole("searchbox", { name: "Search documentation" })

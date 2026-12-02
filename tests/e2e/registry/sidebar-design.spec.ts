@@ -12,7 +12,7 @@ for (const theme of ["light", "dark"] as const) {
     )
     await page.goto("/")
     await expect(
-      page.getByRole("button", { name: "Search documentation", exact: true }),
+      page.getByRole("button", { name: "Search docs", exact: true }),
     ).toBeEnabled()
     const card = page.getByRole("region", { name: "Sidebar", exact: true })
 

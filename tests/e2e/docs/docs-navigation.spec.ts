@@ -23,7 +23,7 @@ test("header action icons keep consistent dimensions", async ({
 }, testInfo) => {
   await openDocsPage(page, "/components/button")
   const header = page.getByRole("banner")
-  const search = header.getByRole("button", { name: "Search documentation" })
+  const search = header.getByRole("button", { name: "Search docs" })
 
   const theme = header.getByRole("button", {
     name: /^Switch to (light|dark) theme$/,

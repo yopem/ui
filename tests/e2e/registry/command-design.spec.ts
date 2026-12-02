@@ -105,7 +105,7 @@ test("homepage and docs use the same Command example", async ({
   for (const path of ["/components/command", "/"]) {
     await page.goto(path)
     await expect(
-      page.getByRole("button", { name: "Search documentation", exact: true }),
+      page.getByRole("button", { name: "Search docs", exact: true }),
     ).toBeEnabled()
 
     if (path === "/") {

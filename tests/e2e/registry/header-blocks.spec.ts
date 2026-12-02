@@ -76,7 +76,7 @@ for (const provider of ["base-ui", "ark-ui"]) {
     const response = await page.goto(`/blocks${query}`)
     expect(response?.status()).toBe(200)
     await expect(
-      page.getByRole("button", { name: "Search documentation", exact: true }),
+      page.getByRole("button", { name: "Search docs", exact: true }),
     ).toBeEnabled()
     await page.getByRole("tab", { name: "Header", exact: true }).click()
     const panel = page.getByRole("tabpanel", { name: "Header", exact: true })
