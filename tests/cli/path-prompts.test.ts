@@ -122,7 +122,13 @@ function fixture(src = true, shared = false) {
         peerDependencies: [],
         registryDependencies: [],
         files: files.map((path) => {
-          const content = path.endsWith(".css") ? "@stylex;\n" : "export {}\n"
+          const css = new URL(request.url).pathname.startsWith(
+            "/r/ark-ui-svelte/",
+          )
+            ? ":root { color-scheme: light; }\n"
+            : "@stylex;\n"
+
+          const content = path.endsWith(".css") ? css : "export {}\n"
 
           return {
             path,
@@ -206,7 +212,9 @@ test("mixed Astro offers UI framework selection before writing files", async () 
   const project = fixture()
   project.put(
     "package.json",
-    JSON.stringify({ dependencies: { astro: "*", react: "*", svelte: "*" } }),
+    JSON.stringify({
+      dependencies: { astro: "^7.4.14", react: "^19.3.1", svelte: "^5.59.2" },
+    }),
   )
   const before = snapshot(project.root)
 
@@ -229,6 +237,49 @@ test("mixed Astro offers UI framework selection before writing files", async () 
     await project.dispose()
   }
 })
+
+for (const [choice, suffix] of [
+  ["1", "/r/base.json"],
+  ["2", "/r/ark-ui-svelte/base.json"],
+] as const) {
+  test(`Astro UI framework choice ${choice} loads ${suffix}`, async () => {
+    const project = fixture()
+    project.put(
+      "package.json",
+      JSON.stringify({
+        dependencies: { astro: "^7.4.14", react: "^19.3.1", svelte: "^5.59.2" },
+      }),
+    )
+    project.put(
+      "astro.config.mjs",
+      'import { defineConfig } from "astro/config"\nexport default defineConfig({ integrations: [] })\n',
+    )
+    project.put(
+      "src/layouts/Layout.astro",
+      "---\n---\n<html><head></head><body><slot /></body></html>",
+    )
+    const before = snapshot(project.root)
+
+    try {
+      const result = await interactive(
+        project,
+        [
+          ["UI framework", choice],
+          ["Customize directories", "n"],
+        ],
+        ["--guidance", "none", "--dry-run"],
+      )
+
+      expect(result.status, result.stdout + result.stderr).toBe(0)
+      expect(project.requests.map((url) => new URL(url).pathname)).toContain(
+        suffix,
+      )
+      expect(snapshot(project.root)).toEqual(before)
+    } finally {
+      await project.dispose()
+    }
+  })
+}
 
 for (const answer of ["", "n", "no"]) {
   test(`TTY directory opt-in decline ${JSON.stringify(answer)} keeps defaults`, async () => {
