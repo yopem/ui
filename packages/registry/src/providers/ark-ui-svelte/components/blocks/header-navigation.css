@@ -1,0 +1,173 @@
+.yp-block-header-navigation-frame {
+  container-type: inline-size;
+  container-name: header-navigation;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans, "Geist Sans", sans-serif);
+  inline-size: 100%;
+}
+
+.yp-block-header-navigation-grid {
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  grid-template-areas: "brand toggle" "nav nav" "action action";
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-inline: auto;
+  max-inline-size: 90rem;
+  padding-block: calc(var(--spacing) * 2);
+  padding-inline: calc(var(--spacing) * 4);
+}
+
+.yp-block-header-navigation-brand {
+  grid-area: brand;
+  justify-self: start;
+  gap: calc(var(--spacing) * 2);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.yp-block-header-navigation-nav {
+  grid-area: nav;
+  display: none;
+  min-inline-size: 0;
+}
+
+@container header-navigation (min-width: 42rem) {
+  .yp-block-header-navigation-nav {
+    display: block;
+  }
+}
+
+.yp-block-header-navigation-nav-open {
+  display: block;
+}
+
+.yp-block-header-navigation-links {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: var(--spacing);
+}
+
+@container header-navigation (min-width: 42rem) {
+  .yp-block-header-navigation-links {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+.yp-block-header-navigation-control {
+  align-items: center;
+  border-radius: var(--radius-sm);
+  box-sizing: border-box;
+  display: inline-flex;
+  gap: var(--spacing);
+  min-block-size: 2.75rem;
+  min-inline-size: 0;
+  outline: none;
+  outline-offset: 2px;
+  overflow-wrap: anywhere;
+  padding-inline: calc(var(--spacing) * 2);
+}
+
+.yp-block-header-navigation-control:focus-visible {
+  outline: 2px solid var(--ring);
+}
+
+.yp-block-header-navigation-link {
+  background-color: transparent;
+  color: var(--foreground);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.yp-block-header-navigation-link:hover {
+  background-color: var(--accent);
+}
+
+.yp-block-header-navigation-current {
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.yp-block-header-navigation-toggle {
+  grid-area: toggle;
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--control-background);
+  color: var(--foreground);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.875rem;
+  padding-inline: calc(var(--spacing) * 3);
+}
+
+@container header-navigation (min-width: 42rem) {
+  .yp-block-header-navigation-toggle {
+    display: none;
+  }
+}
+
+.yp-block-header-navigation-toggle:hover {
+  background-color: var(--accent);
+}
+
+.yp-block-header-navigation-action {
+  grid-area: action;
+  justify-self: start;
+  border-radius: var(--radius);
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 550;
+  padding-inline: calc(var(--spacing) * 3);
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+}
+
+.yp-block-header-navigation-action:hover {
+  text-decoration: underline;
+}
+
+.yp-block-header-navigation-header-layouts-bar {
+  grid-template-areas: "brand toggle" "nav nav" "action action";
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+@container header-navigation (min-width: 42rem) {
+  .yp-block-header-navigation-header-layouts-bar {
+    grid-template-areas: "brand nav action";
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+
+.yp-block-header-navigation-header-layouts-band {
+  grid-template-areas: "brand brand" "action toggle" "nav nav";
+}
+
+@container header-navigation (min-width: 42rem) {
+  .yp-block-header-navigation-header-layouts-band {
+    grid-template-areas: "brand action" "nav nav";
+  }
+}
+
+.yp-block-header-navigation-header-layouts-end {
+  justify-self: start;
+}
+
+@container header-navigation (min-width: 42rem) {
+  .yp-block-header-navigation-header-layouts-end {
+    justify-self: end;
+  }
+}
+
+.yp-block-header-navigation-header-layouts-centered {
+  justify-content: start;
+}
+
+@container header-navigation (min-width: 42rem) {
+  .yp-block-header-navigation-header-layouts-centered {
+    justify-content: center;
+  }
+}
