@@ -161,6 +161,7 @@ export async function buildSvelteItems(version: string) {
     else if (item.name === "base") {
       visit("styles/styles.css")
       visit("styles/catalog.css")
+      visit("styles/tokens.css")
     } else if (item.name === "theme") visit("theme/index.ts")
     else if (item.type === "registry:hook")
       visit(
