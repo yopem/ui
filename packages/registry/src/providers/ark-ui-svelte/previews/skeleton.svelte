@@ -2,6 +2,7 @@
   import { Skeleton } from "@registry/providers/ark-ui-svelte/components/ui/skeleton"
 </script>
 
-<div aria-label="Loading profile">
-<Skeleton style="height: 1rem; width: 8rem" />
+<div role="status">
+  <Skeleton aria-hidden="true" style="height: 1rem; width: 8rem" />
+  Loading profile…
 </div>
