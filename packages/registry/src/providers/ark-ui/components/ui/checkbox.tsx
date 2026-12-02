@@ -68,7 +68,8 @@ const styles = stylex.create({
   },
 })
 
-function CheckboxIcon({ indeterminate }: { indeterminate: boolean }) {
+/** @internal */
+export function CheckboxIcon({ indeterminate }: { indeterminate: boolean }) {
   return (
     <svg
       aria-hidden="true"

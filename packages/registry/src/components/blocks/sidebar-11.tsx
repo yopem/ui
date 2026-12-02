@@ -96,7 +96,8 @@ const changedFiles: readonly Entry[] = [
   { name: "src/routes/__root.tsx" },
 ]
 
-function Files({
+/** @internal */
+export function Files({
   entries,
   path,
   selected,

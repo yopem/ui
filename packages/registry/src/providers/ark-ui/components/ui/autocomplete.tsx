@@ -221,7 +221,8 @@ type AutocompleteInputProps = StyleXComponentProps<
   }
 >
 
-function AutocompleteInputActions({
+/** @internal */
+export function AutocompleteInputActions({
   showTrigger,
   showClear,
   triggerProps,

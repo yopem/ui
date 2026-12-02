@@ -1,7 +1,6 @@
 "use client"
 
 import type { StyleXComponentProps } from "@registry/lib/stylex"
-// oxlint-disable jsx-a11y/prefer-tag-over-role -- Button group uses div+role=group for styling; fieldset not appropriate
 import type { ComponentProps, ReactNode } from "react"
 
 import { ark } from "@ark-ui/react"
@@ -338,14 +337,14 @@ export function Group({
     children: ReactNode
   }
 >) {
-  const props = restProps
+  const { role, ...props } = { role: "group", ...restProps }
   const xstyle = consumerXstyle
 
   return (
     <div
       data-orientation={orientation}
       data-slot="group"
-      role="group"
+      role={role}
       {...mergeStylexProps(
         stylexProps(
           className,

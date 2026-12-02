@@ -1,10 +1,11 @@
 "use client"
 
+import type { ClassNames } from "@daypicker/react"
 import type { StyleXComponentProps } from "@registry/lib/stylex"
 import type { ComponentProps } from "react"
 
 import { DayPicker } from "@daypicker/react"
-import { mergeStylexProps, stylexProps } from "@registry/lib/stylex"
+import { stylexProps } from "@registry/lib/stylex"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { clsx } from "clsx"
@@ -200,7 +201,8 @@ const styles = stylex.create({
 
 const buttonClassNames = stylex.props(styles.button).className
 
-function CalendarChevron({
+/** @internal */
+export function CalendarChevron({
   className: iconClassName,
   orientation,
   ...iconProps
@@ -245,45 +247,36 @@ export function Calendar({
   classNames,
   showOutsideDays = true,
   components: userComponents,
-  mode = "single",
-  ...restProps
+  ...props
 }: StyleXComponentProps<ComponentProps<typeof DayPicker>>) {
-  const props = restProps
-  const xstyle = consumerXstyle
+  const defaultClassNames: [`${keyof ClassNames}`, string | undefined][] = [
+    ["button_next", buttonClassNames],
+    ["button_previous", buttonClassNames],
+    ["caption_label", stylex.props(styles.captionLabel).className],
+    ["day", stylex.props(styles.day).className],
+    ["day_button", stylex.props(styles.button, styles.dayButton).className],
+    ["dropdown", stylex.props(styles.dropdown).className],
+    ["dropdown_root", stylex.props(styles.dropdownRoot).className],
+    ["dropdowns", stylex.props(styles.dropdowns).className],
+    ["hidden", stylex.props(styles.hidden).className],
+    ["month", stylex.props(styles.month).className],
+    ["month_caption", stylex.props(styles.monthCaption).className],
+    ["months", stylex.props(styles.months).className],
+    ["nav", stylex.props(styles.nav).className],
+    ["outside", stylex.props(styles.outside).className],
+    ["range_end", stylex.props(styles.rangeEnd).className],
+    ["range_middle", stylex.props(styles.rangeMiddle).className],
+    ["range_start", stylex.props(styles.rangeStart).className],
+    ["today", stylex.props(styles.today).className],
+    ["week_number", stylex.props(styles.weekCell).className],
+    ["weekday", stylex.props(styles.weekCell).className],
+  ]
 
-  const defaultClassNames = {
-    button_next: buttonClassNames,
-    button_previous: buttonClassNames,
-    caption_label: stylex.props(styles.captionLabel).className,
-    day: stylex.props(styles.day).className,
-    day_button: stylex.props(styles.button, styles.dayButton).className,
-    dropdown: stylex.props(styles.dropdown).className,
-    dropdown_root: stylex.props(styles.dropdownRoot).className,
-    dropdowns: stylex.props(styles.dropdowns).className,
-    hidden: stylex.props(styles.hidden).className,
-    month: stylex.props(styles.month).className,
-    month_caption: stylex.props(styles.monthCaption).className,
-    months: stylex.props(styles.months).className,
-    nav: stylex.props(styles.nav).className,
-    outside: stylex.props(styles.outside).className,
-    range_end: stylex.props(styles.rangeEnd).className,
-    range_middle: stylex.props(styles.rangeMiddle).className,
-    range_start: stylex.props(styles.rangeStart).className,
-    today: stylex.props(styles.today).className,
-    week_number: stylex.props(styles.weekCell).className,
-    weekday: stylex.props(styles.weekCell).className,
+  const mergedClassNames: Partial<ClassNames> = {}
+
+  for (const [name, defaultClassName] of defaultClassNames) {
+    mergedClassNames[name] = clsx(defaultClassName, classNames?.[name])
   }
-
-  const mergedClassNames = Object.keys(defaultClassNames).reduce(
-    (result, key) => {
-      // SAFETY: `key` comes from `Object.keys(defaultClassNames)`.
-      const name = key as keyof typeof defaultClassNames
-      result[name] = clsx(defaultClassNames[name], classNames?.[name])
-
-      return result
-    },
-    { ...defaultClassNames },
-  )
 
   const dayPickerProps = {
     classNames: mergedClassNames,
@@ -293,12 +286,14 @@ export function Calendar({
       formatMonthDropdown: (date: Date) =>
         date.toLocaleString("default", { month: "short" }),
     } satisfies ComponentProps<typeof DayPicker>["formatters"],
-    mode,
     showOutsideDays,
-    ...mergeStylexProps(stylexProps(className, styles.root, xstyle), props),
+    ...props,
+    ...stylexProps(className, styles.root, consumerXstyle),
   }
 
-  // SAFETY: `mode` and `props` derive from DayPicker input.
-  // DayPicker forwards data attributes to its root.
-  return <DayPicker {...(dayPickerProps as ComponentProps<typeof DayPicker>)} />
+  if (dayPickerProps.mode === undefined) {
+    return <DayPicker {...dayPickerProps} mode="single" />
+  }
+
+  return <DayPicker {...dayPickerProps} />
 }

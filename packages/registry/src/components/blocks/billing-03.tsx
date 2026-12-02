@@ -11,7 +11,7 @@ import { Card, CardPanel } from "@registry/providers/base-ui/components/ui/card"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { CreditCard } from "lucide-react"
+import { CreditCard as CreditCardIcon } from "lucide-react"
 import { useState } from "react"
 
 const styles = stylex.create({
@@ -54,7 +54,7 @@ export function Billing03() {
             <CardPanel>
               <Wrap xstyle={styles.row}>
                 <Wrap>
-                  <CreditCard size={20} aria-hidden="true" />
+                  <CreditCardIcon size={20} aria-hidden="true" />
                   <Text xstyle={styles.name}>{label}</Text>
                 </Wrap>
                 <Text xstyle={styles.detail}>Expires {card.expires}</Text>

@@ -295,7 +295,8 @@ function isToastType(type: string): type is keyof typeof TOAST_ICONS {
   return Object.hasOwn(TOAST_ICONS, type)
 }
 
-function ToastIcon({ type }: { type?: string }) {
+/** @internal */
+export function ToastIcon({ type }: { type?: string }) {
   const Icon = type != null && isToastType(type) ? TOAST_ICONS[type] : null
 
   if (!Icon) return null
@@ -313,7 +314,12 @@ function ToastIcon({ type }: { type?: string }) {
   )
 }
 
-function DefaultToastContent({ toast }: { toast: Toast.Root.Props["toast"] }) {
+/** @internal */
+export function DefaultToastContent({
+  toast,
+}: {
+  toast: Toast.Root.Props["toast"]
+}) {
   return (
     <Toast.Content {...stylex.props(styles.content)} data-slot="toast-content">
       <div {...stylex.props(styles.message)}>
@@ -348,7 +354,8 @@ function DefaultToastContent({ toast }: { toast: Toast.Root.Props["toast"] }) {
   )
 }
 
-function Toasts({
+/** @internal */
+export function Toasts({
   position,
   xstyle,
   portalProps,
@@ -402,7 +409,8 @@ function Toasts({
   )
 }
 
-function AnchoredToasts({
+/** @internal */
+export function AnchoredToasts({
   xstyle,
   portalProps,
 }: StyleXProps & {

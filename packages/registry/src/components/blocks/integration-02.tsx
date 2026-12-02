@@ -46,7 +46,8 @@ const styles = stylex.create({
   },
 })
 
-function PreferenceRow({
+/** @internal */
+export function PreferenceRow({
   option,
   labelId,
   checked,

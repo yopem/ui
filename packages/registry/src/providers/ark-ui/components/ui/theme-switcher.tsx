@@ -35,7 +35,8 @@ function getServerSnapshot() {
   return false
 }
 
-function useThemeControlReady() {
+/** @internal */
+export function useThemeControlReady() {
   return useSyncExternalStore(
     subscribeToHydration,
     getClientSnapshot,

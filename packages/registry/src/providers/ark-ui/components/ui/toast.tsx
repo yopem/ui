@@ -132,7 +132,8 @@ function isToastType(type: string): type is keyof typeof TOAST_ICONS {
   return Object.hasOwn(TOAST_ICONS, type)
 }
 
-function ToastIcon({ type }: { type?: string }) {
+/** @internal */
+export function ToastIcon({ type }: { type?: string }) {
   const Icon = type && isToastType(type) ? TOAST_ICONS[type] : null
 
   if (!Icon) return null

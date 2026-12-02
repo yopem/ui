@@ -12,7 +12,7 @@ import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import { List, ListItem } from "@registry/providers/base-ui/components/ui/list"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { Users } from "lucide-react"
+import { Users as UsersIcon } from "lucide-react"
 import { useId, useState } from "react"
 
 const styles = stylex.create({
@@ -60,7 +60,7 @@ export function Team05() {
             <Card key={name}>
               <CardPanel>
                 <Stack>
-                  <Users size={20} aria-hidden="true" />
+                  <UsersIcon size={20} aria-hidden="true" />
                   <Text xstyle={styles.name}>{name}</Text>
                   <Text>
                     {members.length}{" "}

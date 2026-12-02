@@ -8,7 +8,10 @@ import { useRender } from "@base-ui/react/use-render"
 import { mergeStylexProps, stylexProps } from "@registry/lib/stylex"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { ChevronRight, MoreHorizontal } from "lucide-react"
+import {
+  ChevronRight as ChevronRightIcon,
+  MoreHorizontal as MoreHorizontalIcon,
+} from "lucide-react"
 
 const styles = stylex.create({
   list: {
@@ -153,7 +156,7 @@ export function BreadcrumbSeparator({
         props,
       )}
     >
-      {children ?? <ChevronRight {...stylex.props(styles.icon)} />}
+      {children ?? <ChevronRightIcon {...stylex.props(styles.icon)} />}
     </li>
   )
 }
@@ -174,7 +177,7 @@ export function BreadcrumbEllipsis({
       role="presentation"
       {...mergeStylexProps(stylexProps(className, xstyle), props)}
     >
-      <MoreHorizontal {...stylex.props(styles.icon)} />
+      <MoreHorizontalIcon {...stylex.props(styles.icon)} />
       <span {...stylex.props(styles.srOnly)}>More</span>
     </span>
   )

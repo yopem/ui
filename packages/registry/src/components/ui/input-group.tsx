@@ -1,7 +1,6 @@
 "use client"
 
 import type { StyleXComponentProps } from "@registry/lib/stylex"
-// oxlint-disable jsx-a11y/prefer-tag-over-role -- input-group uses div+role=group intentionally; fieldset semantics not appropriate
 import type { ComponentProps, MouseEvent } from "react"
 
 import { mergeStylexProps, stylexProps } from "@registry/lib/stylex"
@@ -136,13 +135,13 @@ export function InputGroup({
   bordered = true,
   ...restProps
 }: StyleXComponentProps<ComponentProps<"div">, { bordered?: boolean }>) {
-  const props = restProps
+  const { role, ...props } = { role: "group", ...restProps }
   const xstyle = consumerXstyle
 
   return (
     <div
       data-slot="input-group"
-      role="group"
+      role={role}
       {...mergeStylexProps(
         stylexProps(
           className,

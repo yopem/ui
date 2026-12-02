@@ -25,7 +25,8 @@ const providers = [
   { name: "Facebook", Icon: FacebookIcon },
 ]
 
-function AuthProviderButton({
+/** @internal */
+export function AuthProviderButton({
   name,
   Icon,
   onProvider,

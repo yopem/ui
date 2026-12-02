@@ -491,8 +491,12 @@ export function extractDocs(ark = false) {
         if (!symbol) throw new Error(`Cannot extract ${file.path}`)
 
         return checker.getExportsOfModule(symbol).flatMap((exported) => {
-          const result = part(exported, exported.name)
           const target = resolveSymbol(exported)
+          const tags = target.getJsDocTags(checker)
+
+          if (tags.some((tag) => tag.name === "internal")) return []
+
+          const result = part(exported, exported.name)
           const node = target.valueDeclaration ?? target.declarations?.[0]
           const type = node && checker.getTypeOfSymbolAtLocation(target, node)
 

@@ -145,7 +145,8 @@ export const headerLayouts = stylex.create({
   },
 })
 
-function useHeaderDisclosure() {
+/** @internal */
+export function useHeaderDisclosure() {
   const id = useId()
   const triggerRef = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
@@ -193,7 +194,8 @@ const HeaderDisclosure = createContext<ReturnType<
   typeof useHeaderDisclosure
 > | null>(null)
 
-function useHeaderParts() {
+/** @internal */
+export function useHeaderParts() {
   const disclosure = use(HeaderDisclosure)
 
   if (!disclosure) {

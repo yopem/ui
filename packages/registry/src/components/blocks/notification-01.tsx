@@ -34,7 +34,8 @@ const options = [
   },
 ]
 
-function DeliveryChannel({
+/** @internal */
+export function DeliveryChannel({
   name,
   description,
   enabled,

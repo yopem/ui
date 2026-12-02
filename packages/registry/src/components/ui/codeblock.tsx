@@ -358,7 +358,8 @@ export function CodeblockCopyButton(props: CodeblockCopyButtonProps) {
   return <CodeblockCopyControl {...props} />
 }
 
-function CodeblockCopyControl({
+/** @internal */
+export function CodeblockCopyControl({
   value,
   codeRef,
   children,

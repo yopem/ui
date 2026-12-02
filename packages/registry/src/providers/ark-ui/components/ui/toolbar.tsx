@@ -181,7 +181,8 @@ function attachToolbar(
   }
 }
 
-function useToolbarHandlers({
+/** @internal */
+export function useToolbarHandlers({
   onClickCapture,
   onFocus,
   onKeyDown,

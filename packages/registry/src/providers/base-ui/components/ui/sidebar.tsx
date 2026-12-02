@@ -531,7 +531,8 @@ const menuButtonVariantStyles = {
   outline: styles.menuButtonOutline,
 } as const
 
-function useIsMobile() {
+/** @internal */
+export function useIsMobile() {
   const query = "(max-width: 799px)"
 
   function subscribe(callback: () => void) {

@@ -46,7 +46,8 @@ const styles = stylex.create({
   },
 })
 
-function SetupCheckbox({
+/** @internal */
+export function SetupCheckbox({
   checkId,
   labelId,
   checked,

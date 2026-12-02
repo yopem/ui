@@ -369,7 +369,8 @@ type ComboboxControlInputProps = ComboboxInputProps & {
   clearProps?: ComponentProps<typeof ComboboxPrimitive.ClearTrigger>
 }
 
-function ComboboxInputActions({
+/** @internal */
+export function ComboboxInputActions({
   showTrigger,
   showClear,
   triggerProps,
