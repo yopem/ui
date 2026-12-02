@@ -559,6 +559,15 @@ test("block category filters stay on one keyboard-accessible row", async ({
   await expect(
     list.getByRole("tab", { name: "File", exact: true }),
   ).toHaveAttribute("aria-selected", "true", { timeout: 90_000 })
+
+  const scrollbar = page.locator(
+    '[data-block-category-scroll] [data-orientation="horizontal"][data-slot="scroll-area-scrollbar"]',
+  )
+
+  await expect(scrollbar).toHaveCSS("opacity", "1")
+  await expect(
+    scrollbar.locator('[data-slot="scroll-area-thumb"]'),
+  ).toBeVisible()
   const first = list.getByRole("tab", { name: "All", exact: true })
   const last = list.getByRole("tab", { name: "Integration", exact: true })
   const firstBox = await first.boundingBox()
