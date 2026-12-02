@@ -16,6 +16,8 @@
       "outputs": [
         "dist/**",
         "src/docs.generated.json",
+        "src/providers/ark-ui-svelte/docs-index.generated.json",
+        "src/providers/ark-ui-svelte/docs/**",
         "$TURBO_ROOT$/apps/docs/public/r/**",
         "$TURBO_ROOT$/apps/docs/public/schema/**"
       ]
