@@ -166,6 +166,9 @@ Oxlint. Follow the CLI skill to set up the project.
 
 ## Development
 
+`apps/docs` uses Astro to build static pages. Existing component previews use
+React. The registry and CLI still install React source, not Svelte components.
+
 ```sh
 bun install
 bun run dev
@@ -177,28 +180,9 @@ bun run test:a11y
 bun run build
 ```
 
-Each workspace contains its tests. CLI and Oxlint tests use `bun:test`. Docs and
-registry tests use Playwright for browser and accessibility checks. Turborepo
-builds required fixtures. It runs workspace tasks in parallel within each phase:
-
-```sh
-bun run test && bun run test:e2e && bun run test:a11y
-```
-
-After the build, run a workspace directly:
-
-```sh
-bun run --cwd packages/cli test
-bun run --cwd packages/oxlint-plugin test
-bun run --cwd apps/docs test:e2e
-bun run --cwd apps/docs test:a11y
-bun run --cwd packages/registry test:e2e
-bun run --cwd packages/registry test:a11y
-```
-
-Browser suites use the built docs app on fixed test ports. Docs tests use port
-`3100`. Registry tests use port `3101`. Each workspace saves logs and reports in
-`test-results/`.
+CLI and Oxlint tests use `bun:test`. Docs and registry browser tests use
+Playwright. Both use the built docs site on port `3100`. Reports and failure
+artifacts are in `test-results/`.
 
 ## License
 

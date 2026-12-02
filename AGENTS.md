@@ -2,7 +2,7 @@
 
 Yopem UI is a Bun workspace for a source-owned StyleX React component library
 and static registry. Components use React 19, Base UI, StyleX, and TypeScript.
-`apps/docs` is a TanStack Start app (Vite + Nitro) that provides component
+`apps/docs` is an Astro static site that provides component
 catalogs, inline previews, guides, search, machine-readable docs, and registry hosting.
 The first release is copy/paste-only and does not publish an npm package.
 
@@ -36,7 +36,6 @@ Each family has five layouts. Connect actions to your application before use.
 
 ```sh
 bun run dev             # docs app at :3100
-bun run generate-routes # regenerate TanStack Router route tree
 bun run registry:build  # generate docs, registry files, schemas, and public copies
 bun run lint            # oxlint
 bun run fmt              # format with oxfmt
@@ -54,18 +53,20 @@ focused E2E tests for affected behavior. Before release work, run the full gate
 from `CONTRIBUTING.md`: registry build, lint, format check, typecheck, E2E,
 accessibility, and production build.
 
+Use kebab-case for source file names. Keep framework-required route syntax.
+Deploy the static docs site to Cloudflare Pages.
+
 ## Workspace structure
 
-- `apps/docs/` — TanStack Start catalog and static registry host.
+- `apps/docs/` — Astro catalog and static registry host.
   - `src/catalog/` — catalog data, source loading, API rendering, search,
     navigation, code blocks, page layout, and usage snippets.
   - Import shared components from `@registry/components/ui/*`.
     Import provider implementations from `@registry/providers/<provider>/components/ui/*`.
     Public examples import copied components from `@/components/ui/*`.
   - `src/catalog/previews/` — curated live previews shown in component docs.
-  - `src/routes/` — catalog, guide, API, SEO, and machine-readable
-    routes. Run `bun run generate-routes` after route changes; never edit
-    `routeTree.gen.ts`.
+  - `src/pages/` — Astro pages and static endpoints. Keep URLs stable.
+    Use framework components for interactive previews. Keep routing in Astro.
   - `src/styles.css` — docs application global styles only.
 - `packages/registry/` — canonical copyable source and registry generator.
   - `src/components/ui/` — shared component implementations.
@@ -169,7 +170,7 @@ Path aliases are `@registry/*` for registry source and `@/*` inside docs.
 Canonical sources live under `packages/registry/src/`. Never hand-edit
 `packages/registry/dist/`, `apps/docs/public/r/`,
 `apps/docs/public/schema/`, `packages/registry/src/docs.generated.json`, or
-TanStack-generated route files. `bun run registry:build` regenerates registry
+Astro-generated types. `bun run registry:build` regenerates registry
 artifacts; docs dev, registry build, and registry typecheck regenerate API data.
 
 ## Primitive providers
@@ -253,8 +254,7 @@ Do not import Base UI from an Ark installation. Check both registries after chan
   Unknown languages return plain text. Codeblock belongs to Components, not
   Typography. The hook belongs to Hooks. The Codeblock wrapper and internal pre
   cannot replace every native pre or its ref/events.
-- Link is excluded: prefer TanStack Router Link for app navigation; native anchors
-  remain valid for native navigation/downloads. Do not require registry Link or
+- Link is excluded: use native anchors for Astro navigation and downloads. Do not require registry Link or
   apply its default styling contracts to framework links.
 - Native controls, tables, document metadata, SVG, custom elements, and text tags
   without an equivalent (such as inline code) remain valid. Keep
