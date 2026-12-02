@@ -34,6 +34,26 @@ const options = [
   },
 ]
 
+function DeliveryChannel({
+  name,
+  description,
+  enabled,
+}: (typeof options)[number]) {
+  return (
+    <Wrap xstyle={styles.row}>
+      <Stack xstyle={styles.compact}>
+        <Text>{name}</Text>
+        <Text xstyle={styles.muted}>{description}</Text>
+      </Stack>
+      <Switch
+        data-block-hover="control"
+        aria-label={name}
+        defaultChecked={enabled}
+      />
+    </Wrap>
+  )
+}
+
 export function Notification01() {
   return (
     <Card xstyle={styles.card}>
@@ -44,18 +64,8 @@ export function Notification01() {
             Choose where this preview shows notifications.
           </Text>
           <Stack>
-            {options.map(({ name, description, enabled }) => (
-              <Wrap key={name} xstyle={styles.row}>
-                <Stack xstyle={styles.compact}>
-                  <Text>{name}</Text>
-                  <Text xstyle={styles.muted}>{description}</Text>
-                </Stack>
-                <Switch
-                  data-block-hover="control"
-                  aria-label={name}
-                  defaultChecked={enabled}
-                />
-              </Wrap>
+            {options.map((option) => (
+              <DeliveryChannel key={option.name} {...option} />
             ))}
           </Stack>
         </Stack>
