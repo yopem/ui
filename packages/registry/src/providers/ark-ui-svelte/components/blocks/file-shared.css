@@ -1,0 +1,36 @@
+.yp-block-file-shared-file-styles-root {
+  margin-inline: auto;
+  max-inline-size: 62rem;
+  overflow-wrap: anywhere;
+  padding: calc(var(--spacing) * 4);
+}
+
+.yp-block-file-shared-file-styles-compact {
+  max-inline-size: 34rem;
+}
+
+.yp-block-file-shared-file-styles-intro {
+  gap: var(--spacing);
+}
+
+.yp-block-file-shared-file-styles-muted {
+  color: var(--muted-foreground);
+}
+
+.yp-block-file-shared-file-styles-small {
+  font-size: 0.875rem;
+}
+
+.yp-block-file-shared-file-styles-surface {
+  background-color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: calc(var(--spacing) * 4);
+  min-inline-size: 0;
+}
+
+.yp-block-file-shared-file-styles-split {
+  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: calc(var(--spacing) * 4);
+}
