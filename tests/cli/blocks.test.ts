@@ -31,17 +31,16 @@ for (const provider of ["base-ui", "ark-ui"]) {
       expect(item.registryDependencies).toContain("select")
       expect(item.registryDependencies).toContain("use-event-callback")
       expect(item.registryDependencies).not.toContain("native-select")
-      expect(item.files).toContainEqual(
-        expect.objectContaining({
-          target: "@/components/blocks/block-select.tsx",
-        }),
+      expect(item.files.map(({ target }) => target)).toContain(
+        "@/components/blocks/block-select.tsx",
       )
-      expect(item.files).toContainEqual(
-        expect.objectContaining({
-          target: `@/components/blocks/${name}.tsx`,
-          content: expect.stringContaining('from "./block-select"'),
-        }),
-      )
+      expect(
+        item.files.some(
+          ({ target, content }) =>
+            target === `@/components/blocks/${name}.tsx` &&
+            content?.includes('from "./block-select"'),
+        ),
+      ).toBe(true)
       expect(
         item.dependencies.some((dependency) =>
           dependency.startsWith("@ark-ui/react@"),
@@ -100,17 +99,13 @@ for (const provider of ["base-ui", "ark-ui"]) {
         expect(item.registryDependencies).toContain("base")
 
         if (group === "login" || group === "signup") {
-          expect(item.files).toContainEqual(
-            expect.objectContaining({
-              target: `@/components/blocks/${number === 5 ? "auth-email" : "auth-form"}.tsx`,
-            }),
+          expect(item.files.map(({ target }) => target)).toContain(
+            `@/components/blocks/${number === 5 ? "auth-email" : "auth-form"}.tsx`,
           )
 
           if (number >= 4) {
-            expect(item.files).toContainEqual(
-              expect.objectContaining({
-                target: "@/components/blocks/auth-extras.tsx",
-              }),
+            expect(item.files.map(({ target }) => target)).toContain(
+              "@/components/blocks/auth-extras.tsx",
             )
           }
         }
@@ -134,10 +129,8 @@ for (const provider of ["base-ui", "ark-ui"]) {
         }
 
         if (group === "feed" || group === "blog-post") {
-          expect(item.files).toContainEqual(
-            expect.objectContaining({
-              target: `@/components/blocks/${group}-shared.tsx`,
-            }),
+          expect(item.files.map(({ target }) => target)).toContain(
+            `@/components/blocks/${group}-shared.tsx`,
           )
         }
 

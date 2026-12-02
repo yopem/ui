@@ -84,9 +84,11 @@ test("both provider inventories keep public file paths and resolve canonical sou
         )
         expect(await Bun.file(resolve(sourceRoot, path)).exists()).toBe(true)
         const published = listing.items.find(({ name }) => name === item.name)
-        expect(published?.files).toContainEqual(
-          expect.objectContaining({ path: file.path, target: file.target }),
-        )
+        expect(
+          published?.files.some(
+            ({ path, target }) => path === file.path && target === file.target,
+          ),
+        ).toBe(true)
         expect(file.path).not.toContain("providers/")
       }
 
@@ -126,8 +128,8 @@ test("both provider references keep consumer import paths", async () => {
 test("a fresh sidebar install includes its mobile content", async () => {
   for (const prefix of ["", "ark-ui/"]) {
     const sidebar = await resource(`${prefix}sidebar.json`)
-    expect(sidebar.files).toContainEqual(
-      expect.objectContaining({ target: "@/components/ui/sidebar-mobile.tsx" }),
+    expect(sidebar.files.map(({ target }) => target)).toContain(
+      "@/components/ui/sidebar-mobile.tsx",
     )
     expect(sidebar.registryDependencies).toContain("sheet")
   }
@@ -153,15 +155,17 @@ test("Ark references include the native composition and ref props", async () => 
       await readFile(resolve(root, `ark-ui/docs/${item}.json`), "utf8"),
     )
 
+    const props: unknown = expect.arrayContaining([
+      expect.objectContaining({ name: "asChild" }),
+      expect.objectContaining({ name: "ref" }),
+    ])
+
     expect(reference).toHaveProperty(
       "parts",
       expect.arrayContaining([
         expect.objectContaining({
           name: part,
-          props: expect.arrayContaining([
-            expect.objectContaining({ name: "asChild" }),
-            expect.objectContaining({ name: "ref" }),
-          ]),
+          props,
         }),
       ]),
     )
