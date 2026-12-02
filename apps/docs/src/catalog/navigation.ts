@@ -1,4 +1,13 @@
+import type { DocsProvider } from "./provider"
+
 import { catalog } from "./components"
+import { componentPath } from "./provider"
+import {
+  svelteCatalog,
+  svelteCatalogPath,
+  svelteGroups,
+  svelteSetupPages,
+} from "./svelte-catalog"
 
 const layoutSlugs = new Set([
   "absolute-center",
@@ -72,4 +81,35 @@ export const navigationGroups = [
   })),
 ]
 
-export const navigationPages = navigationGroups.flatMap((group) => group.pages)
+const svelteNavigationGroups = [
+  {
+    name: "Setup",
+    pages: svelteSetupPages.map(({ title, url }) => ({ name: title, url })),
+  },
+  ...svelteGroups.map((group) => ({
+    name: group,
+    pages: [
+      ...(group === "Components"
+        ? [{ name: "Ark UI Svelte catalog", url: svelteCatalogPath }]
+        : []),
+      ...svelteCatalog
+        .filter((item) => item.group === group)
+        .map(({ name, title }) => ({
+          name: title,
+          url: `${svelteCatalogPath}/${name}`,
+        })),
+    ],
+  })),
+].filter((group) => group.pages.length > 0)
+
+export function getNavigationGroups(provider: DocsProvider) {
+  if (provider === "ark-ui-svelte") return svelteNavigationGroups
+
+  return navigationGroups.map((group) => ({
+    ...group,
+    pages: group.pages.map((page) => ({
+      ...page,
+      url: componentPath(page.url, provider),
+    })),
+  }))
+}

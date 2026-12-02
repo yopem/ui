@@ -26,8 +26,8 @@ import { DocsNavigation } from "./docs-navigation"
 import { takeDocsNavigationFocus } from "./docs-navigation-focus"
 import { DocsProviders } from "./docs-providers"
 import { GlobalSearch } from "./global-search"
-import { navigationPages } from "./navigation"
-import { componentPath, providerFromPath } from "./provider"
+import { getNavigationGroups } from "./navigation"
+import { providerFromPath } from "./provider"
 
 const primitiveStyles = stylex.create({
   box: {
@@ -119,9 +119,11 @@ export function DocumentationLayout({
   const pathname = pagePath.replace(/\/+$/, "") || "/"
   const provider = providerFromPath(pathname)
 
-  const pageIndex = navigationPages.findIndex(
-    (page) => componentPath(page.url, provider) === pathname,
+  const navigationPages = getNavigationGroups(provider).flatMap(
+    (group) => group.pages,
   )
+
+  const pageIndex = navigationPages.findIndex((page) => page.url === pathname)
 
   const previous = navigationPages[pageIndex - 1]
   const next = navigationPages[pageIndex + 1]
@@ -250,7 +252,7 @@ export function DocumentationLayout({
             >
               {previous ? (
                 <a
-                  href={componentPath(previous.url, provider)}
+                  href={previous.url}
                   rel="prev"
                   {...stylex.props(styles.pageLink)}
                 >
@@ -261,7 +263,7 @@ export function DocumentationLayout({
               )}
               {next ? (
                 <a
-                  href={componentPath(next.url, provider)}
+                  href={next.url}
                   rel="next"
                   {...stylex.props(styles.pageLink)}
                 >

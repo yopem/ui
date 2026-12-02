@@ -28,7 +28,8 @@ import { z } from "zod"
 
 import { useHydrated } from "@/hooks/use-hydrated"
 
-import { componentPath, type ComponentProvider } from "./provider"
+import { componentPath, type DocsProvider } from "./provider"
+import { svelteCatalogPath } from "./svelte-catalog"
 
 const searchLabel = "Search docs"
 
@@ -128,7 +129,7 @@ type SearchResult = z.infer<typeof searchResultSchema>
 
 let searchClient = staticClient({ from: "/api/search.json" })
 
-export function GlobalSearch({ provider }: { provider: ComponentProvider }) {
+export function GlobalSearch({ provider }: { provider: DocsProvider }) {
   const hydrated = useHydrated()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
@@ -292,7 +293,13 @@ export function GlobalSearch({ provider }: { provider: ComponentProvider }) {
                 ? results.map((result) => (
                     <Box render={<li />} key={result.id}>
                       <a
-                        href={componentPath(result.url, provider)}
+                        href={
+                          provider === "ark-ui-svelte" ||
+                          result.url === svelteCatalogPath ||
+                          result.url.startsWith(`${svelteCatalogPath}/`)
+                            ? result.url
+                            : componentPath(result.url, provider)
+                        }
                         onClick={handleClick}
                         {...stylex.props(styles.result)}
                       >

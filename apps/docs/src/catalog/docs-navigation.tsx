@@ -18,8 +18,8 @@ import {
   isDocsNavigationClick,
   rememberDocsNavigationFocus,
 } from "./docs-navigation-focus"
-import { navigationGroups } from "./navigation"
-import { componentPath, providerFromPath } from "./provider"
+import { getNavigationGroups } from "./navigation"
+import { providerFromPath } from "./provider"
 
 const primitiveStyles = stylex.create({
   documentationNavigation: { flex: 1, minBlockSize: 0 },
@@ -71,14 +71,11 @@ export function DocsNavigation({
   onNavigate?: () => void
   pathname: string
 }) {
+  const navigationGroups = getNavigationGroups(providerFromPath(pathname))
+
   const [groupNames, setGroupNames] = useState(() =>
     navigationGroups
-      .filter((group) =>
-        group.pages.some(
-          (page) =>
-            componentPath(page.url, providerFromPath(pathname)) === pathname,
-        ),
-      )
+      .filter((group) => group.pages.some((page) => page.url === pathname))
       .map((group) => group.name),
   )
 
@@ -158,7 +155,7 @@ export function DocsNavigationGroup({
   onOpenChange,
   onNavigate,
 }: {
-  group: (typeof navigationGroups)[number]
+  group: ReturnType<typeof getNavigationGroups>[number]
   pathname: string
   open: boolean
   onOpenChange: (name: string, open: boolean) => void
@@ -182,7 +179,7 @@ export function DocsNavigationGroup({
         <CollapsiblePanel>
           <Box render={<ul />} xstyle={primitiveStyles.ul}>
             {group.pages.map((item) => {
-              const url = componentPath(item.url, providerFromPath(pathname))
+              const url = item.url
 
               return (
                 <Box render={<li />} key={item.url}>

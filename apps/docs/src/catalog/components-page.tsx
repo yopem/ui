@@ -21,12 +21,13 @@ import {
   DocsPage,
   DocsTitle,
 } from "@/catalog/docs-page"
-import { catalogStyles } from "@/catalog/docs-styles"
+import { catalogStyles, docsStyles } from "@/catalog/docs-styles"
 
-import type { ComponentProvider } from "./provider"
+import type { DocsProvider } from "./provider"
 
 import { componentPath } from "./provider"
 import { ProviderNavigation } from "./provider-navigation"
+import { svelteCatalog, svelteSetupPages } from "./svelte-catalog"
 
 const styles = stylex.create({
   section: {
@@ -120,8 +121,23 @@ const styles = stylex.create({
   },
 })
 
-export function ComponentsPage({ provider }: { provider: ComponentProvider }) {
-  const catalog = getCatalog(provider)
+export function ComponentsPage({ provider }: { provider: DocsProvider }) {
+  const native = provider === "ark-ui-svelte"
+
+  const catalog = native
+    ? svelteCatalog.map(({ name, title, description }) => ({
+        slug: name,
+        title,
+        description,
+        live: true,
+      }))
+    : getCatalog(provider).map(({ slug, title, preview }) => ({
+        slug,
+        title,
+        description: preview?.title ?? "Usage and API reference.",
+        live: Boolean(preview),
+      }))
+
   const [query, setQuery] = useState("")
   const searchRef = useRef<HTMLInputElement>(null)
   const normalizedQuery = query.trim().toLocaleLowerCase()
@@ -148,13 +164,24 @@ export function ComponentsPage({ provider }: { provider: ComponentProvider }) {
   return (
     <DocumentationLayout pathname={componentPath("/components", provider)}>
       <DocsPage full>
-        <DocsTitle>Components</DocsTitle>
+        <DocsTitle>
+          {native ? "Ark UI Svelte components" : "Components"}
+        </DocsTitle>
         <DocsDescription>
           Browse {catalog.length} components and patterns. Try live previews,
           read the API, and copy the source.
         </DocsDescription>
         <DocsBody>
           <ProviderNavigation provider={provider} />
+          {native ? (
+            <HStack>
+              {svelteSetupPages.map(({ title, url }) => (
+                <a key={url} href={url} {...stylex.props(docsStyles.link)}>
+                  {title}
+                </a>
+              ))}
+            </HStack>
+          ) : null}
           <Box render={<section />} xstyle={styles.section}>
             <Box xstyle={styles.filter}>
               <Label htmlFor="component-search" xstyle={styles.label}>
@@ -198,11 +225,9 @@ export function ComponentsPage({ provider }: { provider: ComponentProvider }) {
                     {...stylex.props(styles.arrow)}
                   />
                 </HStack>
-                <Text xstyle={styles.description}>
-                  {item.preview?.title ?? "Usage and API reference."}
-                </Text>
+                <Text xstyle={styles.description}>{item.description}</Text>
                 <Box render={<span />} xstyle={styles.metadata}>
-                  {item.preview ? "Live preview" : "Usage and API"}
+                  {item.live ? "Live preview" : "Usage and API"}
                 </Box>
               </a>
             ))}

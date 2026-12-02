@@ -5,6 +5,11 @@ import { createSearchAPI } from "fumadocs-core/search/server"
 
 import { guidePages } from "@/catalog/docs-data"
 import { getGuideSource } from "@/catalog/guide-sources"
+import {
+  svelteCatalog,
+  svelteCatalogPath,
+  svelteSetupPages,
+} from "@/catalog/svelte-catalog"
 
 const search = createSearchAPI("simple", {
   indexes: [
@@ -27,6 +32,26 @@ const search = createSearchAPI("simple", {
           ...(item.docs?.api ?? []),
         ].join("\n"),
       })),
+    ...(svelteCatalog.length
+      ? [
+          {
+            title: "Ark UI Svelte catalog",
+            url: svelteCatalogPath,
+            content:
+              "Native Svelte components for SvelteKit and Astro with Svelte.",
+          },
+        ]
+      : []),
+    ...svelteSetupPages.map(({ title, url, description }) => ({
+      title,
+      url,
+      content: description,
+    })),
+    ...svelteCatalog.map(({ name, title, description }) => ({
+      title: `${title} · Ark UI Svelte`,
+      url: `${svelteCatalogPath}/${name}`,
+      content: description,
+    })),
     {
       title: "Date Picker",
       url: "/components/date-picker",
