@@ -123,6 +123,16 @@ function isBoolean<Value>(value: Value): value is Value & boolean {
   return typeof value === "boolean"
 }
 
+function isPluginValue<Value>(value: Value): value is Value & PluginValue {
+  return (
+    value === null ||
+    isObject(value) ||
+    isString(value) ||
+    isBoolean(value) ||
+    Number.isFinite(value)
+  )
+}
+
 function isNode(value: PluginValue, type?: string): value is SourceNode {
   if (!isObject(value)) return false
 
@@ -134,12 +144,9 @@ function isNode(value: PluginValue, type?: string): value is SourceNode {
 function getProperty(value: PluginValue, key: string): PluginValue {
   if (!isObject(value)) return undefined
 
-  const property: PluginValue = Object.getOwnPropertyDescriptor(
-    value,
-    key,
-  )?.value
+  const property: unknown = Object.getOwnPropertyDescriptor(value, key)?.value
 
-  return property
+  return isPluginValue(property) ? property : undefined
 }
 
 function getIdentifier(value: PluginValue) {
@@ -186,17 +193,21 @@ function getStylingOptions(context: RuleContext): StylingOptions {
 
   const methodOption = getProperty(record, "methods")
 
-  // SAFETY: STYLE_METHODS lists every StylingMethod before building this record.
-  const methods = Object.fromEntries(
-    STYLE_METHODS.map((method) => [
-      method,
-      isObject(methodOption) &&
-      !Array.isArray(methodOption) &&
-      isBoolean(getProperty(methodOption, method))
-        ? getProperty(methodOption, method)
-        : method === "className" || method === "xstyle",
-    ]),
-  ) as Record<StylingMethod, boolean>
+  function enabled(method: StylingMethod, fallback: boolean) {
+    const optionValue = Array.isArray(methodOption)
+      ? undefined
+      : getProperty(methodOption, method)
+
+    return isBoolean(optionValue) ? optionValue : fallback
+  }
+
+  const methods = {
+    className: enabled("className", true),
+    css: enabled("css", false),
+    reactStyle: enabled("reactStyle", false),
+    stylexStyle: enabled("stylexStyle", false),
+    xstyle: enabled("xstyle", true),
+  }
 
   return {
     componentSources: getStringArray(
