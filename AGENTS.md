@@ -87,7 +87,7 @@ focused E2E tests for affected behavior. Before release work, run the full gate
 from `CONTRIBUTING.md`: registry build, lint, format check, typecheck, E2E,
 accessibility, and production build.
 
-Use kebab-case for source file names. Keep framework-required route syntax.
+Use lowercase kebab-case for all file and folder names, including Svelte components, tests, and fixtures. Never use PascalCase for a file or folder name. Keep reserved names such as `AGENTS.md` and `SKILL.md`. Preserve required framework route syntax and tool-specific paths.
 Deploy the static docs site to Cloudflare Pages.
 
 ## Workspace structure

@@ -62,10 +62,10 @@ execFileSync(
 
 const template = await readFile(new URL("index.html", import.meta.url), "utf8")
 
-const entry = template.replace("./Parity.svelte", `/@fs${root}/Parity.svelte`)
+const entry = template.replace("./parity.svelte", `/@fs${root}/parity.svelte`)
 
 const installedEntry = template
-  .replace("./Parity.svelte", `/@fs${root}/Installed.svelte`)
+  .replace("./parity.svelte", `/@fs${root}/installed.svelte`)
   .replace(
     "@registry/providers/ark-ui-svelte/styles/styles.css",
     "@/styles/styles.css",
