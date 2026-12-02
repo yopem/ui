@@ -18,6 +18,7 @@ import { tmpdir } from "node:os"
 import { basename, join, resolve } from "node:path"
 
 import { snapshot } from "./files"
+import { readJson, uiManifestSchema } from "./json-fixtures"
 
 const results = resolve(import.meta.dirname, "../../test-results/cli")
 
@@ -241,14 +242,10 @@ for (const mode of ["add", "update"] as const) {
         }
 
         if (state === "mixed") {
-          const manifest: {
-            version: number
-            files: Record<string, string>
-            provenance?: Record<
-              string,
-              { registryUrl: string; items: Record<string, string> }
-            >
-          } = JSON.parse(readFileSync(join(project.root, "ui.json"), "utf8"))
+          const manifest = readJson(
+            uiManifestSchema,
+            join(project.root, "ui.json"),
+          )
 
           delete manifest.files[paths[2]]
 

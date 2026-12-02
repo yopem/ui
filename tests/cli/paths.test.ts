@@ -13,6 +13,7 @@ import { tmpdir } from "node:os"
 import { basename, join, resolve } from "node:path"
 
 import { snapshot } from "./files"
+import { uiManifestSchema } from "./json-fixtures"
 
 const evidence: object[] = []
 
@@ -133,13 +134,13 @@ test("custom paths rewrite all imports, retain suffixes, track hashes, and updat
     expect(project.read("assets/styles/styles.css")).toContain(
       '@import "@acme/design/assets/styles/reset.css"',
     )
-    const manifest = JSON.parse(project.read("ui.json"))
+    const manifest = uiManifestSchema.parse(JSON.parse(project.read("ui.json")))
     expect(manifest.paths).toEqual(customPaths)
     expect(manifest.files["design/controls/nested/button.tsx"]).toBe(
       integrity(content),
     )
     expect(
-      manifest.provenance["design/controls/nested/button.tsx"],
+      manifest.provenance?.["design/controls/nested/button.tsx"],
     ).toMatchObject({
       registryUrl: project.options.registryUrl,
       items: { sample: "1.0.0" },
@@ -167,7 +168,9 @@ test("missing paths retain defaults; partial paths do not change other roots", a
     expect(project.read("src/components/ui/nested/button.tsx")).toBe(
       project.files.get("@/components/ui/nested/button.tsx")!,
     )
-    expect(JSON.parse(project.read("ui.json")).paths).toBeUndefined()
+    expect(
+      uiManifestSchema.parse(JSON.parse(project.read("ui.json"))).paths,
+    ).toBeUndefined()
     const fresh = fixture()
 
     try {
@@ -336,7 +339,7 @@ test("reject changed tracked destinations when adding a different item", async (
 
   try {
     await installItem("sample", project.options)
-    const manifest = JSON.parse(project.read("ui.json"))
+    const manifest = uiManifestSchema.parse(JSON.parse(project.read("ui.json")))
 
     manifest.paths = { ui: "design/widgets" }
     project.put("ui.json", JSON.stringify(manifest))
@@ -362,7 +365,10 @@ for (const legacy of [false, true]) {
           JSON.stringify({ version: 1, files: {}, paths: customPaths }),
         )
       await installItem("sample", project.options)
-      const manifest = JSON.parse(project.read("ui.json"))
+
+      const manifest = uiManifestSchema.parse(
+        JSON.parse(project.read("ui.json")),
+      )
 
       if (legacy) delete manifest.provenance
       manifest.paths = { ...manifest.paths, lib: "new/lib" }
@@ -528,7 +534,10 @@ test("explicit path options merge, plan persistence, and dry run without writes"
     const before = snapshot(project.root)
     const plan = await planInstall("sample", options)
     expect(plan.paths.hooks).toBe("existing/hooks")
-    expect(JSON.parse(plan.changes.get("ui.json")!.after!).paths).toEqual({
+    expect(
+      uiManifestSchema.parse(JSON.parse(plan.changes.get("ui.json")!.after!))
+        .paths,
+    ).toEqual({
       hooks: "existing/hooks",
       ui: "controls",
       theme: "themes",
@@ -541,7 +550,9 @@ test("explicit path options merge, plan persistence, and dry run without writes"
     })
     expect(snapshot(project.root)).toEqual(before)
     await installItem("sample", options)
-    expect(JSON.parse(project.read("ui.json")).paths).toEqual({
+    expect(
+      uiManifestSchema.parse(JSON.parse(project.read("ui.json"))).paths,
+    ).toEqual({
       hooks: "existing/hooks",
       ui: "controls",
       theme: "themes",
@@ -586,7 +597,10 @@ for (const legacy of [false, true]) {
 
     try {
       await installItem("sample", project.options)
-      const manifest = JSON.parse(project.read("ui.json"))
+
+      const manifest = uiManifestSchema.parse(
+        JSON.parse(project.read("ui.json")),
+      )
 
       if (legacy) delete manifest.provenance
       manifest.paths = { hooks: "src/hooks" }
@@ -633,7 +647,9 @@ test("no-src init installs root imports without parent traversal and persists so
     expect(content).toContain('"@/styles/styles.css"')
     expect(content).toContain('"@/themes/theme"')
     expect(content).not.toContain("@/../")
-    expect(JSON.parse(project.read("ui.json")).sourceRoot).toBe(".")
+    expect(
+      uiManifestSchema.parse(JSON.parse(project.read("ui.json"))).sourceRoot,
+    ).toBe(".")
     expect((await resolveInitPaths(project.root)).sourceRoot).toBe(".")
     const beforeChange = snapshot(project.root)
     expect(

@@ -18,6 +18,8 @@ import * as fs from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { basename, join, resolve } from "node:path"
 
+import { jsonObject, packageExportsSchema } from "./json-fixtures"
+
 const results = resolve(import.meta.dirname, "../../test-results/cli")
 
 function integrity(content: string) {
@@ -580,7 +582,10 @@ for (const conflict of [false, true]) {
         ui: "packages/ui",
         fetcher: project.fetcher,
         run() {
-          const ui = JSON.parse(project.read("packages/ui/package.json"))
+          const ui = jsonObject.parse(
+            JSON.parse(project.read("packages/ui/package.json")),
+          )
+
           ui.dependencies = { react: `installed-${++calls}` }
 
           if (conflict && calls === 3) ui.exports = { "./other": "./other.ts" }
@@ -602,8 +607,14 @@ for (const conflict of [false, true]) {
         expect(existsSync(join(project.root, ".oxlintrc.json"))).toBe(false)
       } else {
         await operation
-        const ui = JSON.parse(project.read("packages/ui/package.json"))
-        expect(ui.dependencies.react).toBe(`installed-${calls}`)
+
+        const ui = packageExportsSchema.parse(
+          JSON.parse(project.read("packages/ui/package.json")),
+        )
+
+        expect(jsonObject.parse(ui.dependencies).react).toBe(
+          `installed-${calls}`,
+        )
         expect(ui.exports["./components/ui/*"]).toBe("./components/ui/*.tsx")
         expect(ui.sideEffects).toEqual(["**/*.css"])
       }
@@ -774,7 +785,10 @@ test("Next scripts conflict is detected before any config commits", () => {
         fetcher: project.fetcher,
         run() {
           if (++calls === 1) {
-            const value = JSON.parse(project.read("package.json"))
+            const value = jsonObject
+              .extend({ scripts: jsonObject })
+              .parse(JSON.parse(project.read("package.json")))
+
             value.scripts.build = "next build --debug"
             writeFileSync(
               join(project.root, "package.json"),
@@ -828,7 +842,10 @@ test("Next package write failure rolls back config but keeps package manager edi
         cwd: project.root,
         fetcher: project.fetcher,
         run() {
-          const value = JSON.parse(project.read("package.json"))
+          const value = jsonObject
+            .extend({ dependencies: jsonObject })
+            .parse(JSON.parse(project.read("package.json")))
+
           value.dependencies.react = "installed"
           latest = JSON.stringify(value)
           writeFileSync(destination, latest)

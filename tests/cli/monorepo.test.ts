@@ -1,5 +1,6 @@
 import { runCli } from "@cli/cli"
 import { packageRunner } from "@cli/project"
+import { childEnvironment } from "@tests/env"
 import { expect, setDefaultTimeout, test } from "bun:test"
 import { spawnSync } from "node:child_process"
 import {
@@ -12,6 +13,8 @@ import {
 } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
+
+import { packageExportsSchema, readJson } from "./json-fixtures"
 
 const repositoryRoot = resolve(import.meta.dirname, "../..")
 
@@ -129,8 +132,9 @@ test("shared UI init, add, repeat and modified update stay workspace-local", asy
       'from "@acme/ui/styles/tokens.stylex"',
     )
 
-    const manifest = JSON.parse(
-      readFileSync(join(root, "packages/ui/package.json"), "utf8"),
+    const manifest = readJson(
+      packageExportsSchema,
+      join(root, "packages/ui/package.json"),
     )
 
     expect(manifest.sideEffects).toEqual(["**/*.css"])
@@ -246,8 +250,8 @@ for (const manager of ["npm", "pnpm", "yarn"] as const) {
       const result = spawnSync("bun", ["-e", script], {
         encoding: "utf8",
         env: {
-          ...process.env,
-          PATH: `${join(root, "bin")}:${process.env.PATH}`,
+          ...childEnvironment,
+          PATH: `${join(root, "bin")}:${childEnvironment.PATH}`,
           CLI_COMMAND_LOG: output,
         },
       })

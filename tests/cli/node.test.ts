@@ -1,6 +1,4 @@
-import type { JsonValue } from "@cli/install"
-
-import { isRecord, isString } from "@cli/install"
+import { childEnvironment } from "@tests/env"
 import { expect, test } from "bun:test"
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
@@ -17,6 +15,13 @@ import {
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
+import { z } from "zod"
+
+import {
+  jsonObject,
+  packageDependenciesSchema,
+  readJson,
+} from "./json-fixtures"
 
 const cliRoot = resolve(import.meta.dirname, "../../packages/cli")
 
@@ -24,7 +29,7 @@ function command(
   command: string,
   args: string[],
   cwd: string,
-  env = process.env,
+  env = childEnvironment,
 ) {
   const result = spawnSync(command, args, {
     cwd,
@@ -104,17 +109,14 @@ test("packed CLI runs on Node without Bun and installs through every manager", a
     logs.push(command("bun", ["pm", "pack", "--filename", archive], cliRoot))
     command("tar", ["-xzf", archive, "-C", root], root)
 
-    const manifest: JsonValue = JSON.parse(
-      readFileSync(join(root, "package/package.json"), "utf8"),
+    const manifest = readJson(
+      z.object({
+        bin: jsonObject,
+        engines: jsonObject,
+        version: z.string(),
+      }),
+      join(root, "package/package.json"),
     )
-
-    if (
-      !isRecord(manifest) ||
-      !isRecord(manifest.bin) ||
-      !isRecord(manifest.engines) ||
-      !isString(manifest.version)
-    )
-      throw new Error("Invalid packed package manifest")
 
     expect(manifest.bin["yopem-ui"]).toBe("./dist/cli.js")
     expect(manifest.engines.bun).toBeUndefined()
@@ -204,7 +206,7 @@ if (typeof runCli !== "function") throw new Error("Missing runCli export")
       const output = join(project, "commands.log")
 
       const env: NodeJS.ProcessEnv = {
-        ...process.env,
+        ...childEnvironment,
         PATH: bin,
         CLI_COMMAND_LOG: output,
       }
@@ -312,7 +314,7 @@ if (typeof runCli !== "function") throw new Error("Missing runCli export")
     }
 
     const realEnv = {
-      ...process.env,
+      ...childEnvironment,
       PATH: `${realBin}:/usr/bin:/bin`,
       COREPACK_ENABLE_PROJECT_SPEC: "0",
       YARN_CACHE_FOLDER: join(root, "yarn-cache"),
@@ -367,12 +369,13 @@ if (typeof runCli !== "function") throw new Error("Missing runCli export")
       logs.push(`real ${manager}: exit ${status}\n${stdout}${stderr}`)
       expect(status, stderr).toBe(0)
 
-      const installed = JSON.parse(
-        readFileSync(join(project, "package.json"), "utf8"),
+      const installed = readJson(
+        packageDependenciesSchema,
+        join(project, "package.json"),
       )
 
       expect(installed.dependencies["is-number"]).toBe("^7.0.0")
-      expect(installed.devDependencies["is-odd"]).toBe("^3.0.1")
+      expect(installed.devDependencies?.["is-odd"]).toBe("^3.0.1")
       expect(readFileSync(join(project, "src/lib/sample.ts"), "utf8")).toBe(
         "export const sample = 1\n",
       )

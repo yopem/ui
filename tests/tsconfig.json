@@ -6,7 +6,8 @@
     "paths": {
       "@registry/*": ["../packages/registry/src/*"],
       "@cli/*": ["../packages/cli/src/*"],
-      "@docs/*": ["../apps/docs/*"]
+      "@docs/*": ["../apps/docs/*"],
+      "@tests/*": ["./*"]
     }
   },
   "include": ["**/*.ts", "../playwright.config.ts"]

@@ -15,6 +15,8 @@ import {
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 
+import { jsonObject, readJson } from "./json-fixtures"
+
 const results = resolve(import.meta.dirname, "../../test-results/cli")
 
 const logs: string[] = []
@@ -240,9 +242,7 @@ test("Ark selection persists for init, add, update, and registry dependencies", 
     )
     expect(project.snapshot()).toEqual(installed)
 
-    const tracked: { provider?: string } = JSON.parse(
-      readFileSync(config, "utf8"),
-    )
+    const tracked = readJson(jsonObject, config)
 
     project.put("ui.json", JSON.stringify({ ...tracked, provider: "base-ui" }))
 

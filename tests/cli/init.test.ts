@@ -13,6 +13,15 @@ import {
 } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
+import { z } from "zod"
+
+import { jsonObject, lintConfigSchema, readJson } from "./json-fixtures"
+
+const packageScripts = z.object({ scripts: jsonObject })
+
+const tsconfigSchema = z.object({
+  compilerOptions: jsonObject.extend({ paths: jsonObject }),
+})
 
 const repositoryRoot = resolve(import.meta.dirname, "../..")
 
@@ -60,7 +69,7 @@ test("Next.js uses the shared stylesheet for StyleX", async () => {
     expect(commands.flat()).toContain("oxlint@^1.79.0")
     expect(commands.flat()).toContain("@yopem-ui/oxlint-plugin@^0.1.0")
     expect(
-      JSON.parse(readFileSync(join(root, "package.json"), "utf8")).scripts.lint,
+      readJson(packageScripts, join(root, "package.json")).scripts.lint,
     ).toBe("eslint && oxlint .")
     const babelPath = join(root, "babel.config.js")
     const original = readFileSync(babelPath, "utf8")
@@ -87,9 +96,7 @@ test("Next.js uses the shared stylesheet for StyleX", async () => {
       "@stylex;",
     )
 
-    const tsconfig = JSON.parse(
-      readFileSync(join(root, "tsconfig.json"), "utf8"),
-    )
+    const tsconfig = readJson(tsconfigSchema, join(root, "tsconfig.json"))
 
     expect(tsconfig.compilerOptions.baseUrl).toBeUndefined()
     expect(tsconfig.compilerOptions.paths["@/*"]).toEqual(["./src/*"])
@@ -232,9 +239,7 @@ for (const fixture of [
       expect(commands.flat()).toContain("oxlint@^1.79.0")
       expect(commands.flat()).toContain("@yopem-ui/oxlint-plugin@^0.1.0")
 
-      const lint = JSON.parse(
-        readFileSync(join(root, ".oxlintrc.json"), "utf8"),
-      )
+      const lint = readJson(lintConfigSchema, join(root, ".oxlintrc.json"))
 
       expect(lint.jsPlugins).toContainEqual({
         name: "yopem-ui",
@@ -388,7 +393,7 @@ test("CLI preserves existing lint rules, plugins, and explicit opt-out", async (
 
     await initProject(options)
     const lintText = readFileSync(join(root, ".oxlintrc.json"), "utf8")
-    const lint = JSON.parse(lintText)
+    const lint = lintConfigSchema.parse(JSON.parse(lintText))
     expect(lint.rules["no-console"]).toBe("warn")
     expect(lint.rules["yopem-ui/prefer-layout-primitives"]).toBe("off")
     expect(lint.rules["yopem-ui/static-stylex"]).toBe("error")

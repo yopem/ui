@@ -12,8 +12,20 @@ import {
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import ts from "typescript-api"
+import { z } from "zod"
 
 import { snapshot } from "./files"
+import {
+  jsonObject,
+  lintConfigSchema,
+  packageExportsSchema,
+  readJson,
+  uiManifestSchema,
+} from "./json-fixtures"
+
+const lintOverrides = z.array(z.object({ files: z.array(z.string()) }))
+
+const noRestyleRule = z.tuple([z.unknown(), jsonObject]).rest(z.unknown())
 
 const repositoryRoot = resolve(import.meta.dirname, "../..")
 
@@ -110,16 +122,21 @@ for (const framework of ["vite", "next", "astro"] as const) {
       )
       expect(existsSync(join(root, "src/utils/stylex.ts"))).toBe(true)
 
-      const lint = JSON.parse(
-        readFileSync(join(root, ".oxlintrc.json"), "utf8"),
-      )
+      const lint = readJson(lintConfigSchema, join(root, ".oxlintrc.json"))
 
       expect(
-        lint.overrides.some((entry: { files: string[] }) =>
-          entry.files.includes("design/widgets/**/*.{tsx,jsx}"),
-        ),
+        lintOverrides
+          .parse(lint.overrides)
+          .some((entry) =>
+            entry.files.includes("design/widgets/**/*.{tsx,jsx}"),
+          ),
       ).toBe(true)
-      expect(lint.rules["yopem-ui/no-restyle"][1].componentSources).toEqual(
+
+      const [, noRestyle] = noRestyleRule.parse(
+        lint.rules["yopem-ui/no-restyle"],
+      )
+
+      expect(noRestyle.componentSources).toEqual(
         expect.arrayContaining([
           "@/../design/widgets/",
           "@registry/providers/base-ui/components/ui/",
@@ -203,8 +220,9 @@ test("shared init maps package exports, root imports and guidance", async () => 
 
     await initProject(options)
 
-    const manifest = JSON.parse(
-      readFileSync(join(root, "packages/ui/package.json"), "utf8"),
+    const manifest = readJson(
+      packageExportsSchema,
+      join(root, "packages/ui/package.json"),
     )
 
     expect(manifest.exports["./src/widgets/*"]).toBe("./src/widgets/*.tsx")
@@ -274,7 +292,7 @@ for (const source of [true, false]) {
           ),
         ).toBe(true)
         await initProject(options)
-        const manifest = JSON.parse(readFileSync(join(root, "ui.json"), "utf8"))
+        const manifest = readJson(uiManifestSchema, join(root, "ui.json"))
         expect(manifest.sourceRoot).toBe(source ? "src" : ".")
         expect(manifest.paths).toEqual({
           components: `${prefix}components`,
@@ -353,9 +371,9 @@ test("init persists selected directories and keeps them on repeat init", async (
     await initProject({ ...options, dryRun: true })
     expect(snapshot(root)).toEqual(before)
     await initProject(options)
-    expect(
-      JSON.parse(readFileSync(join(root, "ui.json"), "utf8")).paths,
-    ).toEqual(options.paths)
+    expect(readJson(uiManifestSchema, join(root, "ui.json")).paths).toEqual(
+      options.paths,
+    )
     expect(existsSync(join(root, "design/styles/tokens.stylex.ts"))).toBe(true)
     const installed = snapshot(root)
     await initProject({ cwd: root, fetcher, run })
@@ -407,18 +425,20 @@ for (const source of [true, false]) {
       await initProject(options)
       const prefix = source ? "src/" : ""
 
-      const manifest = JSON.parse(
-        readFileSync(join(root, "packages/ui/ui.json"), "utf8"),
+      const manifest = readJson(
+        uiManifestSchema,
+        join(root, "packages/ui/ui.json"),
       )
 
-      expect(manifest.paths.styles).toBe(`${prefix}styles`)
-      expect(manifest.paths.theme).toBe(`${prefix}themes`)
+      expect(manifest.paths?.styles).toBe(`${prefix}styles`)
+      expect(manifest.paths?.theme).toBe(`${prefix}themes`)
       expect(readFileSync(join(root, entry), "utf8")).toContain(
         '"@acme/ui/styles/styles.css"',
       )
 
-      const pkg = JSON.parse(
-        readFileSync(join(root, "packages/ui/package.json"), "utf8"),
+      const pkg = readJson(
+        packageExportsSchema,
+        join(root, "packages/ui/package.json"),
       )
 
       expect(pkg.exports["./themes/*"]).toBe(`./${prefix}themes/*.tsx`)
@@ -440,9 +460,9 @@ test("init preserves tracked legacy paths including singular theme", async () =>
     put("vite.config.ts", "export default {}")
     put("src/main.tsx", 'import React from "react"')
     await installItem("base", { cwd: root, fetcher, run })
-    const before = JSON.parse(readFileSync(join(root, "ui.json"), "utf8"))
+    const before = readJson(uiManifestSchema, join(root, "ui.json"))
     await initProject({ cwd: root, fetcher, run })
-    const manifest = JSON.parse(readFileSync(join(root, "ui.json"), "utf8"))
+    const manifest = readJson(uiManifestSchema, join(root, "ui.json"))
     expect(manifest.paths?.theme ?? "src/theme").toBe("src/theme")
     expect(Object.keys(manifest.files)).toEqual(Object.keys(before.files))
     expect(existsSync(join(root, "src/styles/tokens.stylex.ts"))).toBe(true)

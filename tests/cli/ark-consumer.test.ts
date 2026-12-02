@@ -1,11 +1,9 @@
-import type { JsonValue } from "@cli/install"
-
-import { isRecord } from "@cli/install"
 import { afterAll, beforeAll, expect, test } from "bun:test"
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 
+import { jsonObject, readJson } from "./json-fixtures"
 import { packPublicCli, run, saveLogs, writeViteApp } from "./public-fixture"
 
 const root = resolve(import.meta.dirname, "../..")
@@ -150,9 +148,7 @@ createRoot(container).render(<App />)
 
     if (provider === "base-ui") {
       const path = join(project, "ui.json")
-      const manifest: JsonValue = await Bun.file(path).json()
-
-      if (!isRecord(manifest)) throw new Error(`Invalid ${path}`)
+      const manifest = readJson(jsonObject, path)
 
       delete manifest.provider
       writeFileSync(path, JSON.stringify(manifest))

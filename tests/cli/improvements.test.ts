@@ -14,6 +14,12 @@ import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 
 import { snapshot } from "./files"
+import {
+  jsonObject,
+  packageDependenciesSchema,
+  readJson,
+  uiManifestSchema,
+} from "./json-fixtures"
 
 const evidence: object[] = []
 
@@ -423,11 +429,9 @@ test("provenance tracks transitive and overlapping owners, warns registry switch
   try {
     await installItem("button", project.options)
 
-    const tracked = JSON.parse(
-      readFileSync(join(project.root, "ui.json"), "utf8"),
-    )
+    const tracked = readJson(uiManifestSchema, join(project.root, "ui.json"))
 
-    expect(tracked.provenance["src/lib/button.ts"]).toEqual({
+    expect(tracked.provenance?.["src/lib/button.ts"]).toEqual({
       registryUrl: project.options.registryUrl,
       items: { shared: "2.0.0", button: "1.0.0" },
       target: "@/lib/button.ts",
@@ -457,8 +461,7 @@ test("provenance tracks transitive and overlapping owners, warns registry switch
 
     expect(skipped.warnings).toEqual(warnings)
     expect(
-      JSON.parse(readFileSync(join(project.root, "ui.json"), "utf8"))
-        .provenance,
+      readJson(uiManifestSchema, join(project.root, "ui.json")).provenance,
     ).toEqual(tracked.provenance)
     expect(warnings[0]).toContain(project.options.registryUrl)
     // Applied update records new origins, warning delivered before file commit.
@@ -474,8 +477,9 @@ test("provenance tracks transitive and overlapping owners, warns registry switch
       },
     })
     expect(
-      JSON.parse(readFileSync(join(project.root, "ui.json"), "utf8"))
-        .provenance["src/lib/button.ts"].registryUrl,
+      readJson(uiManifestSchema, join(project.root, "ui.json")).provenance?.[
+        "src/lib/button.ts"
+      ]?.registryUrl,
     ).toBe(registryUrl)
   } finally {
     await project.dispose()
@@ -488,22 +492,17 @@ test("legacy ui.json migrates only applied/identical files; no-op preserves cust
   try {
     await installItem("button", project.options)
 
-    const manifest = JSON.parse(
-      readFileSync(join(project.root, "ui.json"), "utf8"),
-    )
+    const manifest = readJson(uiManifestSchema, join(project.root, "ui.json"))
 
     delete manifest.provenance
     project.put("ui.json", JSON.stringify(manifest))
     await installItem("button", project.options)
     expect(
-      JSON.parse(readFileSync(join(project.root, "ui.json"), "utf8"))
-        .provenance,
+      readJson(uiManifestSchema, join(project.root, "ui.json")).provenance,
     ).toBeDefined()
     project.put(
       "ui.json",
-      JSON.stringify(
-        JSON.parse(readFileSync(join(project.root, "ui.json"), "utf8")),
-      ),
+      JSON.stringify(readJson(jsonObject, join(project.root, "ui.json"))),
     )
     const before = snapshot(project.root)
     await installItem("button", project.options)
@@ -541,9 +540,7 @@ for (const provenance of [
     try {
       await installItem("button", project.options)
 
-      const manifest = JSON.parse(
-        readFileSync(join(project.root, "ui.json"), "utf8"),
-      )
+      const manifest = readJson(jsonObject, join(project.root, "ui.json"))
 
       project.put("ui.json", JSON.stringify({ ...manifest, provenance }))
       project.calls.length = 0
@@ -732,8 +729,9 @@ test("identical tracked files keep applied item versions when fetched version ch
     expect(result.installed).toBe(0)
     expect(snapshot(project.root)).toEqual(before)
     expect(
-      JSON.parse(readFileSync(join(project.root, "ui.json"), "utf8"))
-        .provenance["src/lib/button.ts"].items.button,
+      readJson(uiManifestSchema, join(project.root, "ui.json")).provenance?.[
+        "src/lib/button.ts"
+      ]?.items.button,
     ).toBe("1.0.0")
   } finally {
     await project.dispose()
@@ -806,10 +804,10 @@ for (const existing of [false, true]) {
         async run(args, cwd) {
           await project.options.run(args, cwd)
 
-          const value: {
-            dependencies: Record<string, string>
-            devDependencies?: Record<string, string>
-          } = JSON.parse(readFileSync(join(cwd, "package.json"), "utf8"))
+          const value = readJson(
+            packageDependenciesSchema,
+            join(cwd, "package.json"),
+          )
 
           const dev = args.includes("-d")
 
@@ -937,10 +935,10 @@ for (const existing of [false, true]) {
             readFileSync(join(project.root, "vite.config.ts"), "utf8"),
           ).toBe(configBefore)
 
-          const value: {
-            dependencies: Record<string, string>
-            devDependencies?: Record<string, string>
-          } = JSON.parse(readFileSync(join(cwd, "package.json"), "utf8"))
+          const value = readJson(
+            packageDependenciesSchema,
+            join(cwd, "package.json"),
+          )
 
           const dev = args.includes("-d")
 
@@ -977,10 +975,10 @@ for (const existing of [false, true]) {
       expect(runtime).toEqual(group.dependencies)
       expect(dev).toEqual(group.devDependencies)
 
-      const manifest: {
-        dependencies: Record<string, string>
-        devDependencies: Record<string, string>
-      } = JSON.parse(readFileSync(join(project.root, "package.json"), "utf8"))
+      const manifest = readJson(
+        packageDependenciesSchema.required({ devDependencies: true }),
+        join(project.root, "package.json"),
+      )
 
       expect(manifest.dependencies["@babel/core"]).toBe("^7.29.7")
       expect(manifest.devDependencies["@babel/core"]).toBeUndefined()

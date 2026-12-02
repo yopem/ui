@@ -1,3 +1,4 @@
+import { registrySchema } from "@registry/schema"
 import { afterAll, beforeAll, expect, test } from "bun:test"
 import { spawnSync } from "node:child_process"
 import {
@@ -11,6 +12,7 @@ import {
 } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
+import { z } from "zod"
 
 import { snapshot } from "./files"
 import { packPublicCli, run, saveLogs, writeViteApp } from "./public-fixture"
@@ -75,9 +77,9 @@ async function installPackedCli(
     expect(manifest.status, `${archive}: ${manifest.stderr}`).toBe(0)
     expect(manifest.stdout).not.toContain("catalog:")
 
-    const metadata: { name: string; version: string } = JSON.parse(
-      manifest.stdout,
-    )
+    const metadata = z
+      .object({ name: z.string(), version: z.string() })
+      .parse(JSON.parse(manifest.stdout))
 
     if (metadata.name === "@yopem-ui/cli") version = metadata.version
   }
@@ -264,9 +266,9 @@ test("packed CLI installs BrandLogo from a private registry", async () => {
       expect(await Bun.file(join(publicRegistry, path)).exists()).toBe(false)
     }
 
-    const inventory: { items: { name: string }[] } = await Bun.file(
-      join(publicRegistry, "registry.json"),
-    ).json()
+    const inventory = registrySchema.parse(
+      await Bun.file(join(publicRegistry, "registry.json")).json(),
+    )
 
     expect(inventory.items.some(({ name }) => name === "brand-logo")).toBe(
       false,

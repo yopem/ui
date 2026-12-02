@@ -1,3 +1,4 @@
+import { testRegistryUrl } from "@tests/env"
 import { afterAll, beforeAll, expect, test } from "bun:test"
 import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -14,7 +15,7 @@ const directory = mkdtempSync(join(tmpdir(), "yopem-navigation-blocks-"))
 
 const logs: string[] = []
 
-const registryUrl = process.env.YOPEM_TEST_REGISTRY
+const registryUrl = testRegistryUrl
 
 const server = registryUrl
   ? undefined

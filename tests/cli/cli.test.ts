@@ -1,16 +1,17 @@
 import { expect, test } from "bun:test"
 import { spawnSync } from "node:child_process"
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs"
+import { mkdtempSync, readdirSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
+import { z } from "zod"
+
+import { readJson } from "./json-fixtures"
 
 const cli = resolve(import.meta.dirname, "../../packages/cli/src/cli.ts")
 
-const manifest: { version: string } = JSON.parse(
-  readFileSync(
-    resolve(import.meta.dirname, "../../packages/cli/package.json"),
-    "utf8",
-  ),
+const manifest = readJson(
+  z.object({ version: z.string() }),
+  resolve(import.meta.dirname, "../../packages/cli/package.json"),
 )
 
 for (const args of [[], ["--help"], ["-h"], ["--version"], ["-v"]]) {

@@ -1,3 +1,4 @@
+import { childEnvironment } from "@tests/env"
 import { expect } from "bun:test"
 import { mkdirSync, readdirSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
@@ -12,7 +13,7 @@ export async function run(logs: string[], cwd: string, ...args: string[]) {
     stdout: "pipe",
     stderr: "pipe",
     timeout: 120_000,
-    env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
+    env: { ...childEnvironment, NEXT_TELEMETRY_DISABLED: "1" },
   })
 
   const [status, stdout, stderr] = await Promise.all([
