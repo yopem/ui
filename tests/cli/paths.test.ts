@@ -12,6 +12,7 @@ import {
 import { tmpdir } from "node:os"
 import { basename, join, resolve } from "node:path"
 
+import { expectRejection } from "./assertions"
 import { snapshot } from "./files"
 import { uiManifestSchema } from "./json-fixtures"
 
@@ -253,7 +254,7 @@ for (const paths of [
     try {
       project.put("ui.json", JSON.stringify({ version: 1, files: {}, paths }))
       const before = snapshot(project.root)
-      expect(installItem("sample", project.options)).rejects.toThrow()
+      await expectRejection(installItem("sample", project.options))
       expect(snapshot(project.root)).toEqual(before)
     } finally {
       await project.dispose()
@@ -305,7 +306,7 @@ test("reject destination collisions even when contents match", async () => {
       }),
     )
     const before = snapshot(project.root)
-    expect(installItem("sample", project.options)).rejects.toThrow(/collision/i)
+    await expectRejection(installItem("sample", project.options), /collision/i)
     expect(snapshot(project.root)).toEqual(before)
   } finally {
     await project.dispose()
@@ -323,7 +324,8 @@ test("reject symlink directories outside src", async () => {
     )
     symlinkSync(outside, join(project.root, "design"))
     const before = snapshot(project.root)
-    expect(installItem("sample", project.options)).rejects.toThrow(
+    await expectRejection(
+      installItem("sample", project.options),
       "Unsafe existing path",
     )
     expect(snapshot(project.root)).toEqual(before)
@@ -347,7 +349,7 @@ test("reject changed tracked destinations when adding a different item", async (
     project.files.set("@/hooks/other.ts", "export const other = 1\n")
     const before = snapshot(project.root)
 
-    expect(installItem("other", project.options)).rejects.toThrow(/tracked/i)
+    await expectRejection(installItem("other", project.options), /tracked/i)
     expect(snapshot(project.root)).toEqual(before)
   } finally {
     await project.dispose()
@@ -374,13 +376,14 @@ for (const legacy of [false, true]) {
       manifest.paths = { ...manifest.paths, lib: "new/lib" }
       project.put("ui.json", JSON.stringify(manifest))
       const before = snapshot(project.root)
-      expect(
+      await expectRejection(
         installItem("sample", {
           ...project.options,
           mode: "update",
           force: true,
         }),
-      ).rejects.toThrow(/tracked/i)
+        /tracked/i,
+      )
       expect(snapshot(project.root)).toEqual(before)
     } finally {
       await project.dispose()
@@ -579,10 +582,10 @@ for (const paths of [
 
     try {
       const before = snapshot(project.root)
-      expect(resolveInitPaths(project.root, undefined, paths)).rejects.toThrow()
-      expect(
+      await expectRejection(resolveInitPaths(project.root, undefined, paths))
+      await expectRejection(
         installItem("sample", { ...project.options, paths }),
-      ).rejects.toThrow()
+      )
       expect(snapshot(project.root)).toEqual(before)
       expect(project.calls).toEqual([])
     } finally {
@@ -619,13 +622,14 @@ for (const legacy of [false, true]) {
       const before = snapshot(project.root)
       project.files.clear()
       project.files.set("@/hooks/other.ts", "export const other = 1\n")
-      expect(
+      await expectRejection(
         installItem("other", {
           ...project.options,
           paths: { theme: "src/themes" },
           force: true,
         }),
-      ).rejects.toThrow(/tracked/i)
+        /tracked/i,
+      )
       expect(snapshot(project.root)).toEqual(before)
     } finally {
       await project.dispose()
@@ -652,9 +656,10 @@ test("no-src init installs root imports without parent traversal and persists so
     ).toBe(".")
     expect((await resolveInitPaths(project.root)).sourceRoot).toBe(".")
     const beforeChange = snapshot(project.root)
-    expect(
+    await expectRejection(
       installItem("sample", { ...options, sourceRoot: "src" }),
-    ).rejects.toThrow(/source root.*tracked/i)
+      /source root.*tracked/i,
+    )
     expect(snapshot(project.root)).toEqual(beforeChange)
     evidence.push({ name: "no-src-imports", files: snapshot(project.root) })
   } finally {
@@ -694,13 +699,13 @@ for (const sourceRoot of [null, "other", "../", 1]) {
       const options = { ...project.options }
       Reflect.set(options, "sourceRoot", sourceRoot)
       const before = snapshot(project.root)
-      expect(installItem("sample", options)).rejects.toThrow(/source root/i)
+      await expectRejection(installItem("sample", options), /source root/i)
       expect(snapshot(project.root)).toEqual(before)
       project.put(
         "ui.json",
         JSON.stringify({ version: 1, files: {}, sourceRoot }),
       )
-      expect(resolveInitPaths(project.root)).rejects.toThrow(/source root/i)
+      await expectRejection(resolveInitPaths(project.root), /source root/i)
     } finally {
       await project.dispose()
     }

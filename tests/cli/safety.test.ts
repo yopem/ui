@@ -18,6 +18,7 @@ import * as fs from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { basename, join, resolve } from "node:path"
 
+import { expectRejection } from "./assertions"
 import { jsonObject, packageExportsSchema } from "./json-fixtures"
 
 const results = resolve(import.meta.dirname, "../../test-results/cli")
@@ -166,13 +167,13 @@ function fixture(framework?: "vite" | "next") {
 }
 
 for (const force of [false, true]) {
-  test(`late install conflict preflights every file before source writes (force=${force})`, () => {
+  test(`late install conflict preflights every file before source writes (force=${force})`, async () => {
     const project = fixture()
     const { root, source, second, manifest, fetcher } = project
     let calls = 0
 
     try {
-      expect(
+      await expectRejection(
         installItem("base", {
           cwd: root,
           mode: "update",
@@ -185,7 +186,8 @@ for (const force of [false, true]) {
             return Promise.resolve()
           },
         }),
-      ).rejects.toThrow(second)
+        second,
+      )
       expect(calls).toBeGreaterThan(0)
       project.unchanged([source, manifest])
       expect(project.read(second)).toBe("concurrent edit\n")
@@ -197,13 +199,13 @@ for (const force of [false, true]) {
 }
 
 for (const failure of [1, 2]) {
-  test(`dependency command ${failure} failure leaves sources and tracking intact`, () => {
+  test(`dependency command ${failure} failure leaves sources and tracking intact`, async () => {
     const project = fixture()
     const { root, source, second, manifest, fetcher } = project
     let calls = 0
 
     try {
-      expect(
+      await expectRejection(
         installItem("base", {
           cwd: root,
           mode: "update",
@@ -224,7 +226,6 @@ for (const failure of [1, 2]) {
             return Promise.resolve()
           },
         }),
-      ).rejects.toThrow(
         /dependency command failed[\s\S]*[Dd]ependencies may have changed/,
       )
       expect(calls).toBe(failure)
@@ -239,7 +240,7 @@ for (const failure of [1, 2]) {
   })
 }
 
-test("staging failure cleans partial temporary files before dependencies", () => {
+test("staging failure cleans partial temporary files before dependencies", async () => {
   const project = fixture()
   const writeFile = fs.writeFile
   let staged = 0
@@ -264,7 +265,7 @@ test("staging failure cleans partial temporary files before dependencies", () =>
   let calls = 0
 
   try {
-    expect(
+    await expectRejection(
       installItem("base", {
         cwd: project.root,
         mode: "update",
@@ -275,7 +276,8 @@ test("staging failure cleans partial temporary files before dependencies", () =>
           return Promise.resolve()
         },
       }),
-    ).rejects.toThrow("staging write denied")
+      "staging write denied",
+    )
     expect(calls).toBe(0)
     project.unchanged([project.source, project.manifest])
     expect(existsSync(join(project.root, project.second))).toBe(false)
@@ -286,7 +288,7 @@ test("staging failure cleans partial temporary files before dependencies", () =>
   }
 })
 
-test("tracking manifest write failure rolls back replaced and new sources", () => {
+test("tracking manifest write failure rolls back replaced and new sources", async () => {
   const project = fixture()
   const destination = join(project.root, project.manifest)
   const rename = fs.rename
@@ -310,14 +312,13 @@ test("tracking manifest write failure rolls back replaced and new sources", () =
   chmodSync(destination, 0o640)
 
   try {
-    expect(
+    await expectRejection(
       installItem("base", {
         cwd: project.root,
         mode: "update",
         fetcher: project.fetcher,
         run: () => Promise.resolve(),
       }),
-    ).rejects.toThrow(
       /manifest commit denied[\s\S]*[Dd]ependencies may have changed/,
     )
     project.unchanged([project.source, project.manifest])
@@ -441,12 +442,12 @@ test("successful update uses atomic replacement and preserves modes", async () =
 })
 
 for (const path of ["src/styles/second.ts", "ui.json"]) {
-  test(`install rejects symlink introduced during dependencies at ${path}`, () => {
+  test(`install rejects symlink introduced during dependencies at ${path}`, async () => {
     const project = fixture()
     project.put("outside.txt", "outside original\n")
 
     try {
-      expect(
+      await expectRejection(
         installItem("base", {
           cwd: project.root,
           mode: "update",
@@ -462,7 +463,8 @@ for (const path of ["src/styles/second.ts", "ui.json"]) {
             return Promise.resolve()
           },
         }),
-      ).rejects.toThrow("Unsafe existing path")
+        "Unsafe existing path",
+      )
       project.unchanged([project.source, "outside.txt"])
       project.clean()
     } finally {
@@ -471,13 +473,13 @@ for (const path of ["src/styles/second.ts", "ui.json"]) {
   })
 }
 
-test("unsafe late directory fails before dependencies or earlier source writes", () => {
+test("unsafe late directory fails before dependencies or earlier source writes", async () => {
   const project = fixture()
   mkdirSync(join(project.root, project.second))
   let calls = 0
 
   try {
-    expect(
+    await expectRejection(
       installItem("base", {
         cwd: project.root,
         mode: "update",
@@ -488,7 +490,8 @@ test("unsafe late directory fails before dependencies or earlier source writes",
           return Promise.resolve()
         },
       }),
-    ).rejects.toThrow("Not a regular file")
+      "Not a regular file",
+    )
     expect(calls).toBe(0)
     project.unchanged([project.source, project.manifest])
     project.clean()
@@ -497,12 +500,12 @@ test("unsafe late directory fails before dependencies or earlier source writes",
   }
 })
 
-test("concurrent tracking manifest edit is preserved without source writes", () => {
+test("concurrent tracking manifest edit is preserved without source writes", async () => {
   const project = fixture()
   const current = '{"version":1,"files":{}}\n'
 
   try {
-    expect(
+    await expectRejection(
       installItem("base", {
         cwd: project.root,
         mode: "update",
@@ -513,7 +516,8 @@ test("concurrent tracking manifest edit is preserved without source writes", () 
           return Promise.resolve()
         },
       }),
-    ).rejects.toThrow(project.manifest)
+      project.manifest,
+    )
     project.unchanged([project.source])
     expect(project.read(project.manifest)).toBe(current)
     expect(existsSync(join(project.root, project.second))).toBe(false)
@@ -523,7 +527,7 @@ test("concurrent tracking manifest edit is preserved without source writes", () 
   }
 })
 
-test("install refuses symlinked parent before staging or dependencies", () => {
+test("install refuses symlinked parent before staging or dependencies", async () => {
   const project = fixture()
   const path = "src/linked/late.ts"
   project.put("outside/late.ts", "outside original\n")
@@ -531,7 +535,7 @@ test("install refuses symlinked parent before staging or dependencies", () => {
   let calls = 0
 
   try {
-    expect(
+    await expectRejection(
       installItem("base", {
         cwd: project.root,
         force: true,
@@ -550,7 +554,8 @@ test("install refuses symlinked parent before staging or dependencies", () => {
           return Promise.resolve()
         },
       }),
-    ).rejects.toThrow("Unsafe existing path")
+      "Unsafe existing path",
+    )
     expect(calls).toBe(0)
     project.unchanged([project.source, project.manifest, "outside/late.ts"])
     project.clean()
@@ -599,7 +604,8 @@ for (const conflict of [false, true]) {
       })
 
       if (conflict) {
-        expect(operation).rejects.toThrow(
+        await expectRejection(
+          operation,
           /UI package exports changed during installation[\s\S]*base install may have changed/,
         )
         project.unchanged(viteFiles)
@@ -636,12 +642,12 @@ const viteFiles = [
 ]
 
 for (const framework of ["vite", "next"] as const) {
-  test(`init ${framework} dependency failure preserves config and reports prior base install`, () => {
+  test(`init ${framework} dependency failure preserves config and reports prior base install`, async () => {
     const project = fixture(framework)
     let calls = 0
 
     try {
-      expect(
+      await expectRejection(
         initProject({
           cwd: project.root,
           fetcher: project.fetcher,
@@ -653,7 +659,6 @@ for (const framework of ["vite", "next"] as const) {
             return Promise.resolve()
           },
         }),
-      ).rejects.toThrow(
         /init dependency failed[\s\S]*[Dd]ependencies may have changed[\s\S]*base install may have changed/,
       )
       project.unchanged(
@@ -672,12 +677,12 @@ for (const framework of ["vite", "next"] as const) {
 }
 
 for (const path of ["src/main.tsx", "postcss.config.cjs"]) {
-  test(`init preflights late edit at ${path} without earlier config writes`, () => {
+  test(`init preflights late edit at ${path} without earlier config writes`, async () => {
     const project = fixture("vite")
     let calls = 0
 
     try {
-      expect(
+      await expectRejection(
         initProject({
           cwd: project.root,
           fetcher: project.fetcher,
@@ -688,7 +693,8 @@ for (const path of ["src/main.tsx", "postcss.config.cjs"]) {
             return Promise.resolve()
           },
         }),
-      ).rejects.toThrow(/base install may have changed/)
+        /base install may have changed/,
+      )
       project.unchanged(viteFiles.filter((file) => file !== path))
       expect(project.read(path)).toBe("concurrent edit\n")
       expect(existsSync(join(project.root, ".oxlintrc.json"))).toBe(false)
@@ -699,7 +705,7 @@ for (const path of ["src/main.tsx", "postcss.config.cjs"]) {
   })
 }
 
-test("init retirement failure restores Babel, config sources, modes and removes staged files", () => {
+test("init retirement failure restores Babel, config sources, modes and removes staged files", async () => {
   const project = fixture("vite")
   const unlink = fs.unlink
 
@@ -715,13 +721,12 @@ test("init retirement failure restores Babel, config sources, modes and removes 
   chmodSync(join(project.root, "tsconfig.json"), 0o640)
 
   try {
-    expect(
+    await expectRejection(
       initProject({
         cwd: project.root,
         fetcher: project.fetcher,
         run: () => Promise.resolve(),
       }),
-    ).rejects.toThrow(
       /PostCSS retirement denied[\s\S]*base install may have changed/,
     )
     project.unchanged(viteFiles)
@@ -740,13 +745,13 @@ test("init retirement failure restores Babel, config sources, modes and removes 
   }
 })
 
-test("init rechecks retired symlink after dependencies without following it", () => {
+test("init rechecks retired symlink after dependencies without following it", async () => {
   const project = fixture("vite")
   project.put("outside.txt", "outside original\n")
   let calls = 0
 
   try {
-    expect(
+    await expectRejection(
       initProject({
         cwd: project.root,
         fetcher: project.fetcher,
@@ -762,7 +767,8 @@ test("init rechecks retired symlink after dependencies without following it", ()
           return Promise.resolve()
         },
       }),
-    ).rejects.toThrow("Unsafe existing path")
+      "Unsafe existing path",
+    )
     project.unchanged([
       ...viteFiles.filter((path) => path !== "postcss.config.cjs"),
       "outside.txt",
@@ -774,12 +780,12 @@ test("init rechecks retired symlink after dependencies without following it", ()
   }
 })
 
-test("Next scripts conflict is detected before any config commits", () => {
+test("Next scripts conflict is detected before any config commits", async () => {
   const project = fixture("next")
   let calls = 0
 
   try {
-    expect(
+    await expectRejection(
       initProject({
         cwd: project.root,
         fetcher: project.fetcher,
@@ -799,7 +805,6 @@ test("Next scripts conflict is detected before any config commits", () => {
           return Promise.resolve()
         },
       }),
-    ).rejects.toThrow(
       /Next.js scripts changed during init[\s\S]*base install may have changed/,
     )
     project.unchanged(["tsconfig.json", "src/app/layout.tsx"])
@@ -812,7 +817,7 @@ test("Next scripts conflict is detected before any config commits", () => {
   }
 })
 
-test("Next package write failure rolls back config but keeps package manager edits", () => {
+test("Next package write failure rolls back config but keeps package manager edits", async () => {
   const project = fixture("next")
   const destination = join(project.root, "package.json")
   const rename = fs.rename
@@ -837,7 +842,7 @@ test("Next package write failure rolls back config but keeps package manager edi
   let latest = ""
 
   try {
-    expect(
+    await expectRejection(
       initProject({
         cwd: project.root,
         fetcher: project.fetcher,
@@ -853,7 +858,6 @@ test("Next package write failure rolls back config but keeps package manager edi
           return Promise.resolve()
         },
       }),
-    ).rejects.toThrow(
       /Next scripts commit denied[\s\S]*base install may have changed/,
     )
     project.unchanged(["tsconfig.json", "src/app/layout.tsx"])

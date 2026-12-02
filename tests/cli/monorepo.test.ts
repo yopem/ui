@@ -14,6 +14,7 @@ import {
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 
+import { expectRejection } from "./assertions"
 import { packageExportsSchema, readJson } from "./json-fixtures"
 
 const repositoryRoot = resolve(import.meta.dirname, "../..")
@@ -94,16 +95,18 @@ test("CLI targets workspace app without changing root", async () => {
     expect(
       readFileSync(join(root, "apps/web/src/styles/styles.css"), "utf8"),
     ).toContain("@stylex;")
-    expect(
+    await expectRejection(
       runCli(["add", "button", "--cwd"], { cwd: root, run, fetcher }),
-    ).rejects.toThrow("Usage:")
-    expect(
+      "Usage:",
+    )
+    await expectRejection(
       runCli(["init", "--cwd", "apps/web", "--cwd", "apps/web"], {
         cwd: root,
         run,
         fetcher,
       }),
-    ).rejects.toThrow("Usage:")
+      "Usage:",
+    )
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
@@ -174,13 +177,14 @@ test("shared UI init, add, repeat and modified update stay workspace-local", asy
       config,
     )
     put("packages/ui/components/ui/button.tsx", `${button}\n`)
-    expect(
+    await expectRejection(
       runCli(["update", "button", "--cwd", "packages/ui"], {
         cwd: root,
         run,
         fetcher,
       }),
-    ).rejects.toThrow("Modified file:")
+      "Modified file:",
+    )
     await runCli(["update", "button", "--force", "--cwd", "packages/ui"], {
       cwd: root,
       run,
@@ -204,22 +208,24 @@ test("shared UI init, add, repeat and modified update stay workspace-local", asy
   }
 })
 
-test("workspace manager conflicts and unrelated shared packages fail before writes", () => {
+test("workspace manager conflicts and unrelated shared packages fail before writes", async () => {
   const { root, put, calls, run, fetcher } = fixture()
 
   try {
     put("apps/web/bun.lock", "")
-    expect(packageRunner(join(root, "apps/web"))).rejects.toThrow(
+    await expectRejection(
+      packageRunner(join(root, "apps/web")),
       "Package manager",
     )
     put("packages/ui/package.json", JSON.stringify({ name: "invalid/name" }))
-    expect(
+    await expectRejection(
       runCli(["init", "--cwd", "apps/web", "--ui", "../../packages/ui"], {
         cwd: root,
         run,
         fetcher,
       }),
-    ).rejects.toThrow("package name")
+      "package name",
+    )
     expect(calls).toHaveLength(0)
   } finally {
     rmSync(root, { recursive: true, force: true })
@@ -291,13 +297,14 @@ test("pnpm YAML membership supports shared install and rejects excluded targets"
       JSON.stringify({ dependencies: { react: "*", vite: "*" } }),
     )
     const before = calls.length
-    expect(
+    await expectRejection(
       runCli(["add", "button", "--cwd", "apps/private"], {
         cwd: root,
         run,
         fetcher,
       }),
-    ).rejects.toThrow("Not a workspace member")
+      "Not a workspace member",
+    )
     expect(calls).toHaveLength(before)
   } finally {
     rmSync(root, { recursive: true, force: true })
@@ -305,18 +312,19 @@ test("pnpm YAML membership supports shared install and rejects excluded targets"
 })
 
 for (const name of ["-unsafe", "@acme/ui;command"] as const) {
-  test(`shared init rejects unsafe package name ${name}`, () => {
+  test(`shared init rejects unsafe package name ${name}`, async () => {
     const { root, put, calls, run, fetcher } = fixture()
 
     try {
       put("packages/ui/package.json", JSON.stringify({ name }))
-      expect(
+      await expectRejection(
         runCli(["init", "--cwd", "apps/web", "--ui", "../../packages/ui"], {
           cwd: root,
           run,
           fetcher,
         }),
-      ).rejects.toThrow("valid package name")
+        "valid package name",
+      )
       expect(calls).toHaveLength(0)
     } finally {
       rmSync(root, { recursive: true, force: true })

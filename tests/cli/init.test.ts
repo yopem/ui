@@ -15,6 +15,7 @@ import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { z } from "zod"
 
+import { expectRejection } from "./assertions"
 import { jsonObject, lintConfigSchema, readJson } from "./json-fixtures"
 
 const packageScripts = z.object({ scripts: jsonObject })
@@ -89,7 +90,8 @@ test("Next.js uses the shared stylesheet for StyleX", async () => {
       babelPath,
       afterFormat.replace("runtimeInjection: false", "runtimeInjection: true"),
     )
-    expect(initProject({ cwd: root, run, fetcher })).rejects.toThrow(
+    await expectRejection(
+      initProject({ cwd: root, run, fetcher }),
       "Existing Babel config requires manual review",
     )
     expect(readFileSync(join(root, "src/styles/styles.css"), "utf8")).toContain(
@@ -284,9 +286,10 @@ for (const fixture of [
         await initProject({ cwd: root, run, fetcher })
         await installItem("button", { cwd: root, run, fetcher })
         expect(readFileSync(tokensPath, "utf8")).toBe(editedTokens)
-        expect(
+        await expectRejection(
           installItem("base", { cwd: root, run, fetcher, mode: "update" }),
-        ).rejects.toThrow("Modified file: src/styles/tokens.stylex.ts")
+          "Modified file: src/styles/tokens.stylex.ts",
+        )
         mkdirSync(join(root, "node_modules/@yopem-ui"), {
           recursive: true,
         })
@@ -562,7 +565,7 @@ export default { plugins: [babel({ plugins: yopemBabelConfig.plugins })], resolv
   }
 })
 
-test("CLI refuses customized StyleX options rather than discarding them", () => {
+test("CLI refuses customized StyleX options rather than discarding them", async () => {
   const root = mkdtempSync(join(tmpdir(), "yopem-custom-stylex-config-"))
 
   try {
@@ -580,7 +583,8 @@ test("CLI refuses customized StyleX options rather than discarding them", () => 
       'module.exports = { plugins: [["@stylexjs/babel-plugin", { aliases: { "~/*": ["./src/*"] } }]] }'
 
     writeFileSync(join(root, "babel.config.cjs"), custom)
-    expect(initProject({ cwd: root })).rejects.toThrow(
+    await expectRejection(
+      initProject({ cwd: root }),
       "Unsupported Babel config in babel.config.cjs",
     )
     expect(readFileSync(join(root, "babel.config.cjs"), "utf8")).toBe(custom)
@@ -592,7 +596,7 @@ test("CLI refuses customized StyleX options rather than discarding them", () => 
   }
 })
 
-test("CLI preserves unsupported dynamic configuration without changes", () => {
+test("CLI preserves unsupported dynamic configuration without changes", async () => {
   const root = mkdtempSync(join(tmpdir(), "yopem-dynamic-postcss-"))
 
   try {
@@ -607,7 +611,8 @@ test("CLI preserves unsupported dynamic configuration without changes", () => {
     )
     const custom = "module.exports = { plugins: makePlugins() }"
     writeFileSync(join(root, "postcss.config.cjs"), custom)
-    expect(initProject({ cwd: root })).rejects.toThrow(
+    await expectRejection(
+      initProject({ cwd: root }),
       "Unsupported PostCSS config in postcss.config.cjs",
     )
     expect(readFileSync(join(root, "vite.config.ts"), "utf8")).toBe(

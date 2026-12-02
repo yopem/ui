@@ -13,6 +13,7 @@ import {
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 
+import { expectRejection } from "./assertions"
 import { snapshot } from "./files"
 import {
   jsonObject,
@@ -248,7 +249,7 @@ for (const manifest of [
     const before = snapshot(project.root)
 
     try {
-      expect(installItem("button", project.options)).rejects.toThrow()
+      await expectRejection(installItem("button", project.options))
       expect(snapshot(project.root)).toEqual(before)
       expect(project.calls).toEqual([])
     } finally {
@@ -406,7 +407,8 @@ test("init dry run lists retired deletion and rejects base without @stylex befor
     base.files[0].integrity = `sha256-${createHash("sha256").update(base.files[0].content).digest("base64")}`
 
     for (const dryRun of [true, false]) {
-      expect(initProject({ ...project.options, dryRun })).rejects.toThrow(
+      await expectRejection(
+        initProject({ ...project.options, dryRun }),
         "Add @stylex;",
       )
       expect(snapshot(project.root)).toEqual(before)
@@ -545,7 +547,8 @@ for (const provenance of [
       project.put("ui.json", JSON.stringify({ ...manifest, provenance }))
       project.calls.length = 0
       const before = snapshot(project.root)
-      expect(installItem("button", project.options)).rejects.toThrow(
+      await expectRejection(
+        installItem("button", project.options),
         "Invalid ui.json",
       )
       expect(snapshot(project.root)).toEqual(before)
@@ -638,7 +641,7 @@ test("injected redirect rejected; fetch receives redirect:error and abort signal
   const before = snapshot(project.root)
 
   try {
-    expect(
+    await expectRejection(
       installItem("button", {
         ...project.options,
         fetcher(_url, init) {
@@ -653,7 +656,8 @@ test("injected redirect rejected; fetch receives redirect:error and abort signal
           )
         },
       }),
-    ).rejects.toThrow(/redirect.*--registry/i)
+      /redirect.*--registry/i,
+    )
     expect(snapshot(project.root)).toEqual(before)
     expect(project.calls).toEqual([])
   } finally {
@@ -703,7 +707,8 @@ test("incompatible runtime/dev requirements fail before package-manager or file 
   const before = snapshot(project.root)
 
   try {
-    expect(installItem("button", project.options)).rejects.toThrow(
+    await expectRejection(
+      installItem("button", project.options),
       "Conflicting package requirements",
     )
     expect(snapshot(project.root)).toEqual(before)
@@ -756,7 +761,8 @@ for (const existing of [false, true]) {
       const before = snapshot(project.root)
 
       try {
-        expect(initProject({ ...project.options, dryRun })).rejects.toThrow(
+        await expectRejection(
+          initProject({ ...project.options, dryRun }),
           "Conflicting package requirements",
         )
         expect(snapshot(project.root)).toEqual(before)

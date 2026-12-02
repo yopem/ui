@@ -17,6 +17,7 @@ import {
 import { tmpdir } from "node:os"
 import { basename, join, resolve } from "node:path"
 
+import { expectRejection } from "./assertions"
 import { snapshot } from "./files"
 import { readJson, uiManifestSchema } from "./json-fixtures"
 
@@ -288,9 +289,10 @@ for (const mode of ["add", "update"] as const) {
         )
 
         if (conflicts.length) {
-          expect(
+          await expectRejection(
             installItem("button", { ...project.options, mode }),
-          ).rejects.toThrow(/Modified file:|Existing file:/)
+            /Modified file:|Existing file:/,
+          )
           project.unchanged(`real ${state} ${mode} rejected`, before)
         } else {
           expect(
@@ -457,13 +459,14 @@ for (const failure of [
     const before = snapshot(project.root)
 
     try {
-      expect(
+      await expectRejection(
         installItem("button", {
           ...project.options,
           registryUrl,
           dryRun: true,
         }),
-      ).rejects.toThrow(expected)
+        expected,
+      )
       project.unchanged(`validation ${failure}`, before)
 
       if (failure === "URL" || failure === "manifest")
@@ -479,14 +482,15 @@ test("dry add retains registry timeout protection", async () => {
   const before = snapshot(project.root)
 
   try {
-    expect(
+    await expectRejection(
       installItem("button", {
         ...project.options,
         dryRun: true,
         requestTimeoutMs: 20,
         fetcher: () => Promise.withResolvers<Response>().promise,
       }),
-    ).rejects.toThrow("Registry request timed out")
+      "Registry request timed out",
+    )
     project.unchanged("dry timeout", before)
   } finally {
     await project.dispose()
@@ -521,7 +525,8 @@ for (const args of [
     const before = snapshot(project.root)
 
     try {
-      expect(runCli(args, project.options)).rejects.toThrow(
+      await expectRejection(
+        runCli(args, project.options),
         /Usage:|dry-run.*init/i,
       )
       project.unchanged(args.join(" "), before)
@@ -545,7 +550,7 @@ for (const cwd of ["valid", "missing"]) {
       })
 
       if (cwd === "valid") expect((await operation).preview).toBeDefined()
-      else expect(operation).rejects.toThrow("ENOENT")
+      else await expectRejection(operation, "ENOENT")
       project.unchanged(`programmatic init ${cwd}`, before)
       expect(project.requests).toEqual(cwd === "valid" ? ["/r/base.json"] : [])
     } finally {
