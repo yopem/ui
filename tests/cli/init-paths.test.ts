@@ -89,7 +89,7 @@ for (const framework of ["vite", "next", "astro"] as const) {
         framework === "next"
           ? "src/app/layout.tsx"
           : framework === "astro"
-            ? "src/layouts/Layout.astro"
+            ? "src/layouts/layout.astro"
             : "src/main.tsx"
 
       put(

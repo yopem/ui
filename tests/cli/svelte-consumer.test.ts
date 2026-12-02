@@ -163,7 +163,7 @@ for (const framework of ["sveltekit", "astro"] as const) {
 
     const layout = kit
       ? "src/routes/+layout.svelte"
-      : "src/layouts/Layout.astro"
+      : "src/layouts/layout.astro"
 
     const config = kit ? "svelte.config.js" : "astro.config.mjs"
 
@@ -271,14 +271,14 @@ for (const framework of ["sveltekit", "astro"] as const) {
       )
       write(
         project,
-        "src/Smoke.svelte",
+        "src/smoke.svelte",
         `<script lang="ts">import { Checkbox } from '@fixture/ui/widgets/checkbox'\nimport { build } from '@/build.ts'</script><span>{build}</span><Checkbox />`,
       )
       write(project, "src/build.ts", 'export const build = "Svelte build"\n')
       write(
         project,
         "src/pages/index.astro",
-        `---\nimport Layout from '@/layouts/Layout.astro'\nimport Smoke from '@/Smoke.svelte'\n---\n<Layout><Smoke client:load /></Layout>\n`,
+        `---\nimport Layout from '@/layouts/layout.astro'\nimport Smoke from '@/smoke.svelte'\n---\n<Layout><Smoke client:load /></Layout>\n`,
       )
     }
 

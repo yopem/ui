@@ -2243,8 +2243,8 @@ export async function initProject(
     )
 
     const layout = await chooseFile(root, [
-      "src/layouts/Layout.astro",
       "src/layouts/layout.astro",
+      "src/layouts/Layout.astro",
     ])
 
     await plan(layout, (content) =>

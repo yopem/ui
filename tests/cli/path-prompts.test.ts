@@ -255,7 +255,7 @@ for (const [choice, suffix] of [
       'import { defineConfig } from "astro/config"\nexport default defineConfig({ integrations: [] })\n',
     )
     project.put(
-      "src/layouts/Layout.astro",
+      "src/layouts/layout.astro",
       "---\n---\n<html><head></head><body><slot /></body></html>",
     )
     const before = snapshot(project.root)

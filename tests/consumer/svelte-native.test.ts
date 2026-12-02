@@ -100,7 +100,7 @@ function createApp(project: string, framework: "sveltekit" | "astro") {
     }),
   )
   mkdirSync(join(shared, "src"), { recursive: true })
-  write(project, "src/Example.svelte", example)
+  write(project, "src/example.svelte", example)
 
   if (kit) {
     write(project, "bunfig.toml", '[install]\nprefer = "offline"\n')
@@ -128,7 +128,7 @@ function createApp(project: string, framework: "sveltekit" | "astro") {
     write(
       project,
       "src/routes/+page.svelte",
-      '<script lang="ts">import Example from "../Example.svelte"</script><Example />',
+      '<script lang="ts">import Example from "../example.svelte"</script><Example />',
     )
   } else {
     write(project, ".npmrc", "prefer-offline=true\naudit=false\nfund=false\n")
@@ -144,13 +144,13 @@ function createApp(project: string, framework: "sveltekit" | "astro") {
     )
     write(
       project,
-      "src/layouts/Layout.astro",
+      "src/layouts/layout.astro",
       '<html lang="en"><head><title>Native Svelte</title></head><body><slot /></body></html>',
     )
     write(
       project,
       "src/pages/index.astro",
-      '---\nimport Layout from "../layouts/Layout.astro"\nimport Example from "../Example.svelte"\n---\n<Layout><Example client:load /></Layout>',
+      '---\nimport Layout from "../layouts/layout.astro"\nimport Example from "../example.svelte"\n---\n<Layout><Example client:load /></Layout>',
     )
   }
 

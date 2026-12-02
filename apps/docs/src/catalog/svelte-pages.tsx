@@ -163,7 +163,7 @@ export function SvelteSetupGuide({ guide }: { guide: SvelteSetupPage }) {
               </Text>
               <CopyableCode
                 code={
-                  '---\nimport Example from "../components/Example.svelte"\nimport Layout from "../layouts/Layout.astro"\n---\n\n<Layout>\n  <Example client:load />\n</Layout>'
+                  '---\nimport Example from "../components/example.svelte"\nimport Layout from "../layouts/layout.astro"\n---\n\n<Layout>\n  <Example client:load />\n</Layout>'
                 }
                 language="astro"
                 title="Astro Svelte example"

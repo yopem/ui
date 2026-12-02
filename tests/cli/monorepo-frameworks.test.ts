@@ -37,7 +37,7 @@ for (const framework of ["next", "astro", "tanstack-start"] as const) {
       framework === "next"
         ? "src/app/layout.tsx"
         : framework === "astro"
-          ? "src/layouts/Layout.astro"
+          ? "src/layouts/layout.astro"
           : "src/routes/__root.tsx"
 
     try {

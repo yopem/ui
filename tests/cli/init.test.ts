@@ -152,13 +152,13 @@ for (const fixture of [
     framework: "astro",
     dependency: "astro",
     config: "astro.config.mjs",
-    layout: "src/layouts/Layout.astro",
+    layout: "src/layouts/layout.astro",
   },
   {
     framework: "astro",
     dependency: "astro",
     config: "astro.config.mjs",
-    layout: "src/layouts/Layout.astro",
+    layout: "src/layouts/layout.astro",
     variant: "no frontmatter",
   },
 ] as const) {
@@ -476,7 +476,7 @@ test("CLI migrates JSON Babel and ESM PostCSS configs for Astro", async () => {
       'import { defineConfig } from "astro/config"\nexport default defineConfig({ integrations: [] })',
     )
     writeFileSync(
-      join(root, "src/layouts/Layout.astro"),
+      join(root, "src/layouts/layout.astro"),
       "---\n---\n<html><head></head><body></body></html>",
     )
     writeFileSync(

@@ -290,7 +290,7 @@ for (const framework of [
       if (framework === "astro") {
         project.put("astro.config.mjs", "export default { integrations: [] }\n")
         project.put(
-          "src/layouts/Layout.astro",
+          "src/layouts/layout.astro",
           "---\n---\n<html><head></head><body></body></html>",
         )
       } else if (framework === "next") {

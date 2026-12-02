@@ -54,7 +54,7 @@ export const svelteSetup = [
       "Set up native Ark UI Svelte components in Astro with the Svelte integration.",
     url: "/docs/ark-ui-svelte/astro",
     prerequisite:
-      "Use an existing Astro project with Svelte 5 and TypeScript. Use a layout in src/layouts/Layout.astro or src/layouts/layout.astro.",
+      "Use an existing Astro project with Svelte 5 and TypeScript. Use a layout in src/layouts/layout.astro.",
   },
 ] as const
 
