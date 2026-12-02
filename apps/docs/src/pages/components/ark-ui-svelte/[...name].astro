@@ -1,0 +1,53 @@
+---
+import type { InferGetStaticPropsType } from "astro"
+
+import { ComponentsPage } from "@/catalog/components-page"
+import { svelteCatalog, svelteCatalogPath } from "@/catalog/svelte-catalog"
+import {
+  assertSvelteCatalogMatchesRegistry,
+  getSvelteDocumentation,
+} from "@/catalog/svelte-documentation"
+import { SvelteComponentPage } from "@/catalog/svelte-pages"
+import SveltePreview from "@/catalog/svelte-preview.svelte"
+import { development } from "@/env"
+import Docs from "@/layouts/docs.astro"
+
+export async function getStaticPaths() {
+  if (!svelteCatalog.length) return []
+
+  if (!development) await assertSvelteCatalogMatchesRegistry()
+
+  return [
+    { params: { name: undefined }, props: { item: null } },
+    ...svelteCatalog.map((item) => ({
+      params: { name: item.name },
+      props: { item },
+    })),
+  ]
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+
+const { item } = Astro.props
+
+const data = item && getSvelteDocumentation(item)
+---
+
+<Docs
+  title={`${item?.title ?? "Components"} · Ark UI Svelte · Yopem UI`}
+  description={
+    item?.description ??
+    "Browse native Ark UI Svelte components. Open previews, read the API, and copy the source."
+  }
+  canonical={item ? `${svelteCatalogPath}/${item.name}` : svelteCatalogPath}
+>
+  {item && data ? (
+    <SvelteComponentPage {item} {data} client:load>
+      <SveltePreview name={item.name} client:only="svelte">
+        <p slot="fallback">Loading preview…</p>
+      </SveltePreview>
+    </SvelteComponentPage>
+  ) : (
+    <ComponentsPage provider="ark-ui-svelte" client:load />
+  )}
+</Docs>

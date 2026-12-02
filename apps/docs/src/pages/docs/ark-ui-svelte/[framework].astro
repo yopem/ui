@@ -1,0 +1,26 @@
+---
+import type { InferGetStaticPropsType } from "astro"
+
+import { svelteSetupPages } from "@/catalog/svelte-catalog"
+import { SvelteSetupGuide } from "@/catalog/svelte-pages"
+import Docs from "@/layouts/docs.astro"
+
+export function getStaticPaths() {
+  return svelteSetupPages.map((guide) => ({
+    params: { framework: guide.name },
+    props: { guide },
+  }))
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+
+const { guide } = Astro.props
+---
+
+<Docs
+  title={`${guide.title} · Ark UI Svelte · Yopem UI`}
+  description={guide.description}
+  canonical={guide.url}
+>
+  <SvelteSetupGuide {guide} client:load />
+</Docs>
