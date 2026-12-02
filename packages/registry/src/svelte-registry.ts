@@ -4,7 +4,7 @@ import { sourceItems } from "@registry/items/index"
 import { registryItemSchema } from "@registry/schema"
 import { createHash } from "node:crypto"
 import { readFile, readdir } from "node:fs/promises"
-import { dirname, join, normalize, relative } from "node:path"
+import { join, posix, relative, sep } from "node:path"
 import ts from "typescript-api"
 
 import manifest from "#manifest"
@@ -68,7 +68,7 @@ export async function buildSvelteItems(version: string) {
           const file = join(entry.parentPath, entry.name)
 
           return [
-            relative(directory, file),
+            relative(directory, file).split(sep).join("/"),
             await readFile(file, "utf8"),
           ] as const
         }),
@@ -127,7 +127,7 @@ export async function buildSvelteItems(version: string) {
         }
 
         const candidate = spec.startsWith(".")
-          ? normalize(join(dirname(path), spec))
+          ? posix.join(posix.dirname(path), spec)
           : spec.replace(/^@registry\/(?:providers\/ark-ui-svelte\/)?/, "")
 
         const target = [
@@ -144,7 +144,10 @@ export async function buildSvelteItems(version: string) {
           registryDependencies.add(dependency)
         else visit(target)
 
-        if (dirname(path) !== dirname(target) || !spec.startsWith(".")) {
+        if (
+          posix.dirname(path) !== posix.dirname(target) ||
+          !spec.startsWith(".")
+        ) {
           for (const quote of ['"', "'"])
             file.content = file.content.replaceAll(
               `${quote}${spec}${quote}`,
