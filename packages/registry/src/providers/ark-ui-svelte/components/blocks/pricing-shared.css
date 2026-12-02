@@ -1,0 +1,119 @@
+.yp-block-pricing-shared-pricing-styles-panel {
+  background-color: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  color: var(--card-foreground);
+  padding: clamp(1rem, 4vi, var(--spacing) * 8);
+}
+
+.yp-block-pricing-shared-pricing-styles-muted {
+  color: var(--muted-foreground);
+}
+
+.yp-block-pricing-shared-pricing-styles-name {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.yp-block-pricing-shared-section {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans, "Geist Sans", sans-serif);
+  overflow-wrap: anywhere;
+  padding-block: calc(var(--spacing) * 12);
+}
+
+.yp-block-pricing-shared-content {
+  box-sizing: border-box;
+  max-inline-size: 68rem;
+}
+
+.yp-block-pricing-shared-intro {
+  gap: calc(var(--spacing) * 2);
+}
+
+.yp-block-pricing-shared-centered {
+  margin-inline: auto;
+  max-inline-size: 36rem;
+  text-align: center;
+}
+
+.yp-block-pricing-shared-heading {
+  font-size: clamp(1.75rem, 5vi, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.yp-block-pricing-shared-amount {
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.yp-block-pricing-shared-features {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  list-style-type: disc;
+  margin: 0;
+  padding-inline-start: calc(var(--spacing) * 5);
+}
+
+.yp-block-pricing-shared-link {
+  align-content: center;
+  background-color: var(--secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--secondary-foreground);
+  display: grid;
+  font-weight: 600;
+  min-block-size: 2.5rem;
+  outline-offset: 2px;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+  text-align: center;
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+}
+
+@media (pointer: coarse) {
+  .yp-block-pricing-shared-link {
+    min-block-size: 2.75rem;
+  }
+}
+
+.yp-block-pricing-shared-link:focus-visible {
+  outline: 2px solid var(--ring);
+}
+
+.yp-block-pricing-shared-link:hover {
+  text-decoration: underline;
+}
+
+.yp-block-pricing-shared-primary {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.yp-block-pricing-shared-featured {
+  background-color: var(--muted);
+  border-color: var(--border);
+}
+
+.yp-block-pricing-shared-badge {
+  align-self: start;
+  background-color: var(--secondary);
+  border-radius: var(--radius-sm);
+  color: var(--secondary-foreground);
+  font-size: 0.875rem;
+  padding-inline: calc(var(--spacing) * 2);
+}
+
+.yp-block-pricing-shared-card-body {
+  flex-grow: 1;
+}
