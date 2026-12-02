@@ -37,3 +37,5 @@ export { default as CommandFooter } from "./command-footer.svelte"
 export { createListCollection } from "@ark-ui/svelte/collection"
 
 export { createListCollection as CommandCollection } from "@ark-ui/svelte/collection"
+
+export { Dialog as CommandDialogPrimitive } from "@ark-ui/svelte/dialog"

@@ -1,3 +1,5 @@
+import type { useSidebar } from "@registry/providers/ark-ui-svelte/lib/sidebar"
+
 import "@registry/providers/ark-ui-svelte/styles/catalog.css"
 
 export { default as SidebarInset } from "./sidebar-inset.svelte"
@@ -49,3 +51,9 @@ export { default as SidebarProvider } from "./sidebar-provider.svelte"
 export { default as Sidebar } from "./sidebar.svelte"
 
 export { useSidebar } from "@registry/providers/ark-ui-svelte/lib/sidebar"
+
+export { default as SidebarMobileContent } from "./sidebar-mobile-content.svelte"
+
+type SidebarContextProps = ReturnType<typeof useSidebar>
+
+export type { SidebarContextProps }

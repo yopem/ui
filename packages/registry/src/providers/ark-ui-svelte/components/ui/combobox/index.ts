@@ -46,3 +46,5 @@ export {
 } from "@ark-ui/svelte/combobox"
 
 export { createListCollection as ComboboxCollection } from "@ark-ui/svelte/collection"
+
+export { useFilter as useComboboxFilter } from "@ark-ui/svelte/locale"

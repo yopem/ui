@@ -33,3 +33,7 @@ export { default as AutocompleteStatus } from "./autocomplete-status.svelte"
 export { createListCollection } from "@ark-ui/svelte/collection"
 
 export { createListCollection as AutocompleteCollection } from "@ark-ui/svelte/collection"
+
+export { Combobox as AutocompletePrimitive } from "@ark-ui/svelte/combobox"
+
+export { useFilter as useAutocompleteFilter } from "@ark-ui/svelte/locale"

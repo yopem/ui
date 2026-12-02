@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url"
 
 export default defineConfig({
   testDir: ".",
-  testMatch: "parity.spec.ts",
+  testMatch: ["parity.spec.ts", "installed.spec.ts"],
   outputDir: "../../../test-results/svelte-parity",
   reporter: [
     ["list"],

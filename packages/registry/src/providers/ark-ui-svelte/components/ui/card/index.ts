@@ -25,3 +25,5 @@ export { default as CardAction } from "./card-action.svelte"
 export { default as CardPanel } from "./card-panel.svelte"
 
 export { default as CardFooter } from "./card-footer.svelte"
+
+export { default as CardContent } from "./card-panel.svelte"

@@ -3,6 +3,7 @@
   import { Portal } from "@ark-ui/svelte/portal"
   import type { SvelteHTMLElements } from "svelte/elements"
   import { useSidebar as getSidebar } from "@registry/providers/ark-ui-svelte/lib/sidebar"
+  import SidebarMobileContent from "./sidebar-mobile-content.svelte"
 
   type Props = SvelteHTMLElements["aside"] & {
     ref?: HTMLElement | null
@@ -31,10 +32,7 @@
     <Portal>
       <Dialog.Backdrop data-slot="sidebar-backdrop" />
       <Dialog.Positioner data-slot="sidebar-positioner" data-side={side}>
-        <Dialog.Content
-          data-slot="sidebar-mobile"
-          aria-label={props["aria-label"] ?? "Sidebar"}
-        >
+        <SidebarMobileContent aria-label={props["aria-label"] ?? "Sidebar"}>
           <aside data-slot="sidebar" {...props} id={sidebar.id} bind:this={ref}>
             <Dialog.CloseTrigger
               data-slot="sidebar-close"
@@ -44,7 +42,7 @@
             </Dialog.CloseTrigger>
             {@render children?.()}
           </aside>
-        </Dialog.Content>
+        </SidebarMobileContent>
       </Dialog.Positioner>
     </Portal>
   </Dialog.Root>

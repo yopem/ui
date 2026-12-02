@@ -13,3 +13,5 @@ export { default as NumberFieldInput } from "./number-field-input.svelte"
 export { default as NumberFieldScrubArea } from "./number-field-scrub-area.svelte"
 
 export { default as CursorGrowIcon } from "./cursor-grow-icon.svelte"
+
+export { NumberInput as NumberFieldPrimitive } from "@ark-ui/svelte/number-input"

@@ -11,3 +11,7 @@ export { default as PopoverClose } from "./popover-close.svelte"
 export { default as PopoverTitle } from "./popover-title.svelte"
 
 export { default as PopoverDescription } from "./popover-description.svelte"
+
+export { default as PopoverContent } from "./popover-popup.svelte"
+
+export { Popover as PopoverPrimitive } from "@ark-ui/svelte/popover"

@@ -33,3 +33,33 @@ export { default as MenuPortal } from "./menu-portal.svelte"
 export { default as MenuShortcut } from "./menu-shortcut.svelte"
 
 export { Menu as MenuPrimitive } from "@ark-ui/svelte/menu"
+
+export { default as DropdownMenu } from "./menu.svelte"
+
+export { default as DropdownMenuPortal } from "./menu-portal.svelte"
+
+export { default as DropdownMenuTrigger } from "./menu-trigger.svelte"
+
+export { default as DropdownMenuContent } from "./menu-popup.svelte"
+
+export { default as DropdownMenuGroup } from "./menu-group.svelte"
+
+export { default as DropdownMenuItem } from "./menu-item.svelte"
+
+export { default as DropdownMenuCheckboxItem } from "./menu-checkbox-item.svelte"
+
+export { default as DropdownMenuRadioGroup } from "./menu-radio-group.svelte"
+
+export { default as DropdownMenuRadioItem } from "./menu-radio-item.svelte"
+
+export { default as DropdownMenuLabel } from "./menu-group-label.svelte"
+
+export { default as DropdownMenuSeparator } from "./menu-separator.svelte"
+
+export { default as DropdownMenuShortcut } from "./menu-shortcut.svelte"
+
+export { default as DropdownMenuSub } from "./menu-sub.svelte"
+
+export { default as DropdownMenuSubTrigger } from "./menu-sub-trigger.svelte"
+
+export { default as DropdownMenuSubContent } from "./menu-sub-popup.svelte"

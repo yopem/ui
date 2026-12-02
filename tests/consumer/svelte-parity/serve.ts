@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process"
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import { createRequire } from "node:module"
 import { fileURLToPath } from "node:url"
@@ -35,9 +37,40 @@ function hasSveltePlugin<Value>(
 if (!hasSveltePlugin(sveltePlugin))
   throw new Error("Cannot load Astro's Svelte Vite plugin.")
 
-const entry = (
-  await readFile(new URL("index.html", import.meta.url), "utf8")
-).replace("./Parity.svelte", `/@fs${root}/Parity.svelte`)
+const artifacts = `${workspace}/test-results`
+
+mkdirSync(artifacts, { recursive: true })
+
+const installed = mkdtempSync(`${artifacts}/svelte-exports-`)
+
+process.on("exit", () => rmSync(installed, { recursive: true, force: true }))
+
+process.on("SIGTERM", () => process.exit())
+
+symlinkSync(`${registry}node_modules`, `${installed}/node_modules`, "junction")
+
+execFileSync(
+  "bun",
+  [
+    "--tsconfig-override",
+    `${registry}tsconfig.json`,
+    `${root}/install.ts`,
+    installed,
+  ],
+  { stdio: "inherit" },
+)
+
+const template = await readFile(new URL("index.html", import.meta.url), "utf8")
+
+const entry = template.replace("./Parity.svelte", `/@fs${root}/Parity.svelte`)
+
+const installedEntry = template
+  .replace("./Parity.svelte", `/@fs${root}/Installed.svelte`)
+  .replace(
+    "@registry/providers/ark-ui-svelte/styles/styles.css",
+    "@/styles/styles.css",
+  )
+  .replace('<main id="fixture"></main>', '<div id="fixture"></div>')
 
 const server = await createServer({
   configFile: false,
@@ -53,7 +86,15 @@ const server = await createServer({
 
           async function respond() {
             try {
-              const html = await vite.transformIndexHtml("/", entry)
+              const scenario = new URL(
+                request.url ?? "/",
+                "http://localhost",
+              ).searchParams.get("parity")
+
+              const html = await vite.transformIndexHtml(
+                "/",
+                scenario === "installed" ? installedEntry : entry,
+              )
 
               response.setHeader("Content-Type", "text/html")
               response.end(html)
@@ -77,7 +118,7 @@ const server = await createServer({
     sveltePlugin.svelte(),
   ],
   resolve: {
-    alias: { "@registry/providers/ark-ui-svelte": provider },
+    alias: { "@registry/providers/ark-ui-svelte": provider, "@": installed },
     dedupe: ["svelte"],
   },
   server: {

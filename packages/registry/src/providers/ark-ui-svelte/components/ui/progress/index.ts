@@ -9,3 +9,5 @@ export { default as ProgressTrack } from "./progress-track.svelte"
 export { default as ProgressIndicator } from "./progress-indicator.svelte"
 
 export { default as ProgressValue } from "./progress-value.svelte"
+
+export { Progress as ProgressPrimitive } from "@ark-ui/svelte/progress"

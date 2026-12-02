@@ -13,3 +13,5 @@ export { default as FieldError } from "./field-error.svelte"
 export { default as FieldControl } from "./field-control.svelte"
 
 export { FieldContext as FieldValidity } from "@ark-ui/svelte/field"
+
+export { Field as FieldPrimitive } from "@ark-ui/svelte/field"
