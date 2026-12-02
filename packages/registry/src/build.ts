@@ -151,8 +151,7 @@ const svelteRoot = resolve(root, "src/providers/ark-ui-svelte")
 const svelteCatalog = []
 
 for (const item of svelteItems) {
-  if (item.type !== "registry:ui" || item.categories.includes("blocks"))
-    continue
+  if (item.type !== "registry:ui" && item.type !== "registry:hook") continue
 
   const preview = await readFile(
     resolve(svelteRoot, "previews", `${item.name}.svelte`),
@@ -162,17 +161,18 @@ for (const item of svelteItems) {
   const api = getSvelteApi(item, preview)
   item.docs = {
     api: api.exports.map((part) => part.name),
-    usage: preview.replaceAll(
-      "@registry/providers/ark-ui-svelte/components/ui/",
-      "@/components/ui/",
-    ),
+    usage: preview.replaceAll("@registry/providers/ark-ui-svelte/", "@/"),
   }
 
-  const group = item.categories.includes("layout")
-    ? "Layout"
-    : item.categories.includes("typography")
-      ? "Typography"
-      : "Components"
+  const group = item.categories.includes("blocks")
+    ? "Blocks"
+    : item.type === "registry:hook"
+      ? "Hooks"
+      : item.categories.includes("layout")
+        ? "Layout"
+        : item.categories.includes("typography")
+          ? "Typography"
+          : "Components"
 
   svelteCatalog.push({
     name: item.name,
@@ -188,6 +188,7 @@ for (const item of svelteItems) {
 }
 
 await writeJson(resolve(svelteRoot, "docs-index.generated.json"), {
+  schemaVersion: 1,
   items: svelteCatalog,
 })
 

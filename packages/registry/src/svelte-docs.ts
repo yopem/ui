@@ -42,6 +42,51 @@ function componentProps(source: string) {
 }
 
 export function getSvelteApi(item: RegistryItem, preview: string) {
+  if (item.categories.includes("blocks")) {
+    const name = item.name
+      .split("-")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join("")
+
+    const component = item.files.find(
+      (file) => file.path === `components/blocks/${item.name}.svelte`,
+    )
+
+    if (!component?.content)
+      throw new Error(`Missing Svelte block ${item.name}`)
+
+    return {
+      exports: [
+        {
+          name,
+          description: item.description,
+          props: componentProps(component.content),
+        },
+      ],
+      install: [item.name],
+      notes: [
+        "Import the default component from the installed .svelte file.",
+        "Replace example content and connect actions to your application.",
+      ],
+    }
+  }
+
+  if (item.type === "registry:hook") {
+    const source = item.files.find((file) => file.path.startsWith("hooks/"))
+    const name = /export function (\w+)/.exec(source?.content ?? "")?.[1]
+
+    if (!name) throw new Error(`Missing native hook export: ${item.name}`)
+
+    return {
+      exports: [{ name, description: item.description, props: [] }],
+      install: [item.name],
+      notes: [
+        "Import the function into a Svelte component script.",
+        "Use the example to supply reactive inputs.",
+      ],
+    }
+  }
+
   const barrel = item.files.find(
     (file) => file.path === `components/ui/${item.name}/index.ts`,
   )
