@@ -83,6 +83,22 @@ the index has no Svelte section, do not use React setup as a substitute.
 Use named exports from `components/ui/<name>/index.ts` in native Svelte source.
 Use the Svelte examples for part names, props, and events.
 
+In a fresh Astro project with React and Svelte installed, interactive init asks which UI framework to use.
+Choose React for Base UI or Svelte for Ark UI Svelte. An explicit provider skips this prompt.
+Use the saved `ui.json` provider for later add and update commands.
+
+For SvelteKit, run one command with your package manager:
+
+```sh
+bunx --bun @yopem-ui/cli init --framework sveltekit --provider ark-ui-svelte
+npx @yopem-ui/cli init --framework sveltekit --provider ark-ui-svelte
+pnpm dlx @yopem-ui/cli init --framework sveltekit --provider ark-ui-svelte
+yarn dlx @yopem-ui/cli init --framework sveltekit --provider ark-ui-svelte
+```
+
+For Astro with Svelte, replace `sveltekit` with `astro`. Put interactive parts in one Svelte component.
+Apply `client:load` to that component in the Astro page. SvelteKit hydrates its page components without that directive.
+
 ## Install a block
 
 [Browse blocks](https://ui.yopem.com/blocks). Select Base UI or Ark UI for the
@@ -176,8 +192,8 @@ Oxlint. Follow the CLI skill to set up the project.
 
 ## Development
 
-`apps/docs` uses Astro to build static pages. Existing component previews use
-React. The registry and CLI still install React source, not Svelte components.
+`apps/docs` uses Astro to build static pages. React and Svelte previews use
+their respective integrations. The CLI installs source for the saved provider.
 
 ```sh
 bun install
