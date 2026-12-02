@@ -5,8 +5,12 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**", ".output/**"],
-      "env": ["VITE_*", "NODE_ENV"]
+      "outputs": ["dist/**"]
+    },
+    "@yopem-ui/docs#build": {
+      "dependsOn": ["^build"],
+      "outputs": [".output/public/**"],
+      "env": ["PUBLIC_*", "VITE_*", "NODE_ENV"]
     },
     "@yopem-ui/registry#build": {
       "outputs": [

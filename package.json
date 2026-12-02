@@ -14,8 +14,7 @@
   "scripts": {
     "dev": "bun run --cwd apps/docs dev",
     "deploy": "bun run build && bun run --cwd apps/docs deploy",
-    "generate-routes": "bun run --cwd apps/docs generate-routes",
-    "build": "bun run --cwd packages/oxlint-plugin build && bun run registry:build && bun run --cwd apps/docs build",
+    "build": "turbo run build --filter=@yopem-ui/docs --filter=@yopem-ui/oxlint-plugin",
     "registry:build": "bun run --cwd packages/registry build",
     "release": "bun scripts/release.ts",
     "version": "changeset version && bun install",
