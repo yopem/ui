@@ -10,7 +10,7 @@ pre-commit:
 post-commit:
   commands:
     changeset:
-      run: bun scripts/changeset.mjs
+      run: bun scripts/changeset.ts
 
 pre-push:
   commands:

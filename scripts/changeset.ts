@@ -1,14 +1,14 @@
-import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
 import { writeFileSync } from "node:fs"
+import { z } from "zod"
 
-// This hook must pass Git credentials and disable nested Lefthook runs.
-// oxlint-disable-next-line quality/no-environment-access
-const env = { ...process.env, LEFTHOOK: "0" }
+import { gitHookEnvironment } from "./env"
+
+const env = gitHookEnvironment()
 
 delete env.GIT_INDEX_FILE
 
-function git(...args) {
+function git(...args: string[]) {
   return execFileSync("git", args, { encoding: "utf8", env })
 }
 
@@ -77,10 +77,12 @@ function createChangeset() {
     const manifest = `${directory}package.json`
 
     if (!manifests.has(manifest)) continue
-    const pkg = JSON.parse(git("show", `${commit}:${manifest}`))
+
+    const pkg = z
+      .object({ name: z.string().regex(/\S/), private: z.boolean().optional() })
+      .parse(JSON.parse(git("show", `${commit}:${manifest}`)))
 
     if (pkg.private) continue
-    assert.match(pkg.name, /\S/, `Missing package name: ${manifest}`)
     releases.push(`${JSON.stringify(pkg.name)}: ${bump}`)
   }
 

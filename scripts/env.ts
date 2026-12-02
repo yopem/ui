@@ -6,3 +6,7 @@ export const browserTestEnvironment = {
   port: process.env.PLAYWRIGHT_PORT ?? "3100",
   production: process.env.PLAYWRIGHT_PRODUCTION === "1",
 }
+
+export function gitHookEnvironment(): NodeJS.ProcessEnv {
+  return { ...process.env, LEFTHOOK: "0" }
+}
