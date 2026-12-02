@@ -1,0 +1,20 @@
+.yp-block-sidebar-11-frame {
+  position: relative;
+  block-size: 100svh;
+  min-block-size: 0;
+  overflow: hidden;
+  background-color: var(--background);
+}
+
+@media (min-width: 800px) {
+  .yp-block-sidebar-11-panel {
+    position: absolute;
+    block-size: auto;
+  }
+}
+
+.yp-block-sidebar-11-page-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
