@@ -6,6 +6,7 @@ import uiPlugin, {
 import { afterAll, expect, test } from "bun:test"
 import { mkdirSync, rmSync, writeFileSync } from "node:fs"
 import { resolve } from "node:path"
+import { z } from "zod"
 
 type JsonValue = boolean | null | number | string | JsonObject | JsonValue[]
 
@@ -50,8 +51,13 @@ function lint(source: string, rules: JsonObject) {
     { cwd: directory },
   )
 
-  const report: { diagnostics: { code?: string; message: string }[] } =
-    JSON.parse(result.stdout.toString())
+  const report = z
+    .object({
+      diagnostics: z.array(
+        z.object({ code: z.string().optional(), message: z.string() }),
+      ),
+    })
+    .parse(JSON.parse(result.stdout.toString()))
 
   return {
     status: result.exitCode,
