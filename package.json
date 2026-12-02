@@ -24,7 +24,8 @@
     "test": "bun run registry:build && bun run --cwd packages/oxlint-plugin build && bun test ./tests/cli ./tests/docs ./tests/oxlint-plugin",
     "test:e2e": "bun run build && PLAYWRIGHT_PRODUCTION=1 playwright test",
     "test:a11y": "bun run build && FULL_A11Y=1 PLAYWRIGHT_PRODUCTION=1 playwright test --project=chromium --grep @a11y",
-    "lint": "oxlint lint .",
+    "check:names": "bun scripts/check-names.ts",
+    "lint": "bun run check:names && oxlint lint .",
     "fmt": "oxfmt fmt .",
     "fmt:check": "oxfmt --check ."
   },
