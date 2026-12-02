@@ -41,6 +41,16 @@ const arkModules = import.meta.glob<{ Preview: FunctionComponent }>(
   "./previews/ark-ui/*.tsx",
 )
 
+const baseBlockModules = import.meta.glob<Record<string, FunctionComponent>>(
+  "./*-[0-9][0-9].tsx",
+  { base: "../../../../packages/registry/src/components/blocks" },
+)
+
+const arkBlockModules = import.meta.glob<Record<string, FunctionComponent>>(
+  ["./*-[0-9][0-9].tsx", "!./dashboard-*.tsx"],
+  { base: "../../../../packages/registry/src/ark-preview-generated" },
+)
+
 const compositionOverrides = new Map<
   string,
   Pick<CatalogItem, "name" | "title">
@@ -182,13 +192,39 @@ export function createCatalogPreview(
   return { component: Object.assign(lazy(preload), { preload }), title }
 }
 
-const previewCatalog = Object.entries(modules)
-  .map(([path, load]): CatalogItem => {
+function blockPreviewLoader(
+  load: () => Promise<Record<string, FunctionComponent>>,
+  slug: string,
+) {
+  const name = componentIdentifier(slug)
+
+  return async function loadBlockPreview() {
+    const Preview = (await load())[name]
+
+    if (!Preview) throw new Error(`Missing block preview export: ${name}`)
+
+    return { Preview }
+  }
+}
+
+const previewLoaders = new Map([
+  ...Object.entries(baseBlockModules).map(([path, load]) => {
+    const slug = path.slice(2, -4)
+
+    return [slug, blockPreviewLoader(load, slug)] as const
+  }),
+  ...Object.entries(modules).map(([path, load]) => {
     const slug =
       path === messagePreviewPath
         ? "message"
         : path.slice(path.lastIndexOf("/") + 1, -4)
 
+    return [slug, load] as const
+  }),
+])
+
+const previewCatalog = [...previewLoaders]
+  .map(([slug, load]): CatalogItem => {
     const override = compositionOverrides.get(slug)
     const title = override?.title ?? titleCase(slug)
 
@@ -215,13 +251,17 @@ export const catalog = previewCatalog.filter(
 )
 
 function withArkPreview(item: CatalogItem) {
+  const { slug } = item
+  const blockModule = arkBlockModules[`./${slug}.tsx`]
+
   const load =
-    arkModules[`./previews/ark-ui/${item.slug}.tsx`] ??
+    arkModules[`./previews/ark-ui/${slug}.tsx`] ??
     arkSharedModules[
-      item.slug === "message"
+      slug === "message"
         ? messagePreviewPath
-        : `./previews/provider-shared/${item.slug}.tsx`
-    ]
+        : `./previews/provider-shared/${slug}.tsx`
+    ] ??
+    (blockModule && blockPreviewLoader(blockModule, slug))
 
   return {
     ...item,
