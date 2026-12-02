@@ -74,6 +74,15 @@ test("native API references include public hook inputs and re-exports", async ()
       ?.props.map((prop) => prop.name),
   ).toContain("query")
 
+  const sidebar = apiDoc.parse(
+    JSON.parse(await json("ark-ui-svelte/docs/sidebar-13.json")),
+  )
+
+  expect(sidebar.exports[0]?.props).toContainEqual({
+    name: "defaultOpen",
+    type: "boolean",
+  })
+
   const chart = apiDoc.parse(
     JSON.parse(await json("ark-ui-svelte/docs/chart.json")),
   )

@@ -4,7 +4,12 @@ import { basename } from "node:path"
 import ts from "typescript-api"
 
 function componentProps(source: string) {
-  const script = /<script\b[^>]*>([\s\S]*?)<\/script>/.exec(source)?.[1] ?? ""
+  const script = Array.from(
+    source.matchAll(
+      /<script\b(?:"[^"]*"|'[^']*'|[^'">])*?>([\s\S]*?)<\/script>/g,
+    ),
+    (match) => match[1],
+  ).join("\n")
 
   const file = ts.createSourceFile(
     "component.ts",
@@ -30,12 +35,27 @@ function componentProps(source: string) {
       })
     }
 
-    ts.forEachChild(node, visit)
+    if (ts.isTypeLiteralNode(node)) node.members.forEach(visit)
+
+    if (ts.isIntersectionTypeNode(node) || ts.isUnionTypeNode(node))
+      node.types.forEach(visit)
   }
 
   for (const statement of file.statements) {
     if (ts.isTypeAliasDeclaration(statement) && statement.name.text === "Props")
       visit(statement.type)
+
+    if (ts.isVariableStatement(statement)) {
+      for (const declaration of statement.declarationList.declarations) {
+        if (
+          declaration.type &&
+          declaration.initializer &&
+          ts.isCallExpression(declaration.initializer) &&
+          declaration.initializer.expression.getText(file) === "$props"
+        )
+          visit(declaration.type)
+      }
+    }
   }
 
   return [...props.values()]
