@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test"
 
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
+import { registryItemSchema } from "@registry/schema"
 
 import { openDocsPage } from "./helpers"
 
@@ -773,7 +774,9 @@ test("copy block installation and source from the gallery", async ({
     const url =
       provider === "ark-ui" ? "/r/ark-ui/sidebar-01.json" : "/r/sidebar-01.json"
 
-    const item = await (await page.request.get(url)).json()
+    const item = registryItemSchema.parse(
+      await (await page.request.get(url)).json(),
+    )
 
     for (const file of item.files) {
       await card.getByRole("combobox", { name: "Source file" }).click()

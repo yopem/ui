@@ -1,17 +1,15 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
+import { accessibilityLimit, fullAccessibility } from "@tests/env"
 
 import { getBasePreviewSlugs } from "./helpers"
 
 test.skip(
-  !process.env.FULL_A11Y,
+  !fullAccessibility,
   "Set FULL_A11Y=1 to run the full component accessibility matrix",
 )
 
-const previews = (await getBasePreviewSlugs()).slice(
-  0,
-  process.env.A11Y_LIMIT ? Number(process.env.A11Y_LIMIT) : undefined,
-)
+const previews = (await getBasePreviewSlugs()).slice(0, accessibilityLimit)
 
 for (const provider of ["base-ui", "ark-ui"]) {
   for (const theme of ["light", "dark"] as const) {

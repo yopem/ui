@@ -98,7 +98,7 @@ for (const scenario of scenarios) {
         (node) => node.parentId === markerNode?.nodeId,
       )
 
-      const text = tree.nodes.find(
+      const text: unknown = tree.nodes.find(
         (node) =>
           node.parentId === contentNode?.nodeId &&
           node.role?.value === "StaticText",
