@@ -741,15 +741,23 @@ const existingBlocks: SourceItem[] = [
         type: "registry:ui",
       },
       ...(parts.includes("select") ? [blockSelectFile] : []),
-      ...(sharedPath
-        ? [
-            {
-              path: sharedPath,
-              target: `@/${sharedPath}`,
-              type: "registry:ui" as const,
-            },
-          ]
-        : []),
+      ...[
+        ...(sharedPath ? [sharedPath] : []),
+        ...(auth
+          ? [
+              name.endsWith("-05")
+                ? "components/blocks/auth-email.tsx"
+                : "components/blocks/auth-form.tsx",
+            ]
+          : []),
+        ...(auth && (name.endsWith("-04") || name.endsWith("-05"))
+          ? ["components/blocks/auth-extras.tsx"]
+          : []),
+      ].map((path) => ({
+        path,
+        target: `@/${path}`,
+        type: "registry:ui" as const,
+      })),
     ],
   }
 

@@ -99,6 +99,22 @@ for (const provider of ["base-ui", "ark-ui"]) {
         ).toBe(hasSocialButtons)
         expect(item.registryDependencies).toContain("base")
 
+        if (group === "login" || group === "signup") {
+          expect(item.files).toContainEqual(
+            expect.objectContaining({
+              target: `@/components/blocks/${number === 5 ? "auth-email" : "auth-form"}.tsx`,
+            }),
+          )
+
+          if (number >= 4) {
+            expect(item.files).toContainEqual(
+              expect.objectContaining({
+                target: "@/components/blocks/auth-extras.tsx",
+              }),
+            )
+          }
+        }
+
         if (group === "feed" || group === "blog-post") {
           expect(item.files).toContainEqual(
             expect.objectContaining({
