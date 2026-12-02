@@ -18,8 +18,11 @@ the installed plugin before using options from newer documentation.
 
 Read `provider` in the `ui.json` for the package that owns the copied source. A
 missing value selects `base-ui`. The `ark-ui` value selects Ark UI React. Use
-the same lint rules for both providers. Check the copied component props before
-you apply a lint recommendation.
+the same lint rules for both React providers. Check the copied component props
+before you apply a lint recommendation.
+
+If `provider` is `ark-ui-svelte`, do not assume the React lint rules apply to
+`.svelte` source. Check the installed tool support before you add rules.
 
 The plugin namespace is `yopem-ui`. Registration alone enables no rules. The
 recommended preset contains four error rules:
