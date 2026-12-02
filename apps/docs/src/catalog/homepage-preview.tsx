@@ -26,7 +26,7 @@ import { ChartThumbnail } from "./chart-examples/thumbnail"
 import { Preview as FileUploadPreview } from "./previews/base-ui/file-upload"
 import { Preview as FramePreview } from "./previews/base-ui/frame"
 import { Preview as ProsePreview } from "./previews/base-ui/prose"
-import { Preview as MessageThumbnail } from "./previews/provider-shared/message"
+import { Preview as MessageThumbnail } from "./previews/provider-shared/message-examples/basic-conversation"
 
 const styles = stylex.create({
   pageHeading: { fontSize: "2.25rem" },

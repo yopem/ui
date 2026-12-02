@@ -92,8 +92,8 @@ export function arkPreview(): Plugin {
       return raw
         ? `export default ${JSON.stringify(source)}`
         : source.replaceAll(
-            /"(\.\/(?:message-demo-parts|message-examples\/basic-conversation))"/g,
-            '"$1.tsx?ark-preview"',
+            '"./message-demo-parts"',
+            '"./message-demo-parts.tsx?ark-preview"',
           )
     },
   }

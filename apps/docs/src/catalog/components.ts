@@ -19,14 +19,21 @@ export interface CatalogItem {
   title: string
 }
 
+const messagePreviewPath =
+  "./previews/provider-shared/message-examples/basic-conversation.tsx"
+
 const modules = import.meta.glob<{ Preview: FunctionComponent }>([
   "./previews/*.tsx",
   "./previews/base-ui/*.tsx",
   "./previews/provider-shared/*.tsx",
+  "./previews/provider-shared/message-examples/basic-conversation.tsx",
 ])
 
 const arkSharedModules = import.meta.glob<{ Preview: FunctionComponent }>(
-  "./previews/provider-shared/*.tsx",
+  [
+    "./previews/provider-shared/*.tsx",
+    "./previews/provider-shared/message-examples/basic-conversation.tsx",
+  ],
   { query: "?ark-preview" },
 )
 
@@ -178,10 +185,9 @@ export function createCatalogPreview(
 const previewCatalog = Object.entries(modules)
   .map(([path, load]): CatalogItem => {
     const slug =
-      path
-        .split("/")
-        .at(-1)
-        ?.replace(/\.tsx$/, "") ?? path
+      path === messagePreviewPath
+        ? "message"
+        : path.slice(path.lastIndexOf("/") + 1, -4)
 
     const override = compositionOverrides.get(slug)
     const title = override?.title ?? titleCase(slug)
@@ -211,7 +217,11 @@ export const catalog = previewCatalog.filter(
 function withArkPreview(item: CatalogItem) {
   const load =
     arkModules[`./previews/ark-ui/${item.slug}.tsx`] ??
-    arkSharedModules[`./previews/provider-shared/${item.slug}.tsx`]
+    arkSharedModules[
+      item.slug === "message"
+        ? messagePreviewPath
+        : `./previews/provider-shared/${item.slug}.tsx`
+    ]
 
   return {
     ...item,
