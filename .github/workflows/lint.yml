@@ -15,5 +15,5 @@ jobs:
         with:
           node-version: 24
       - run: bun install --frozen-lockfile
-      - run: bun run --cwd packages/registry docs:generate
+      - run: bun run registry:build
       - run: bun run lint

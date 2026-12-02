@@ -23,6 +23,7 @@
         "turbo": "^2.11.13",
         "typescript": "catalog:",
         "typescript-api": "catalog:",
+        "vite": "^8.4.1",
         "zod": "catalog:",
       },
     },
