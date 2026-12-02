@@ -1169,12 +1169,12 @@
     padding: var(--spacing) calc(var(--spacing) * 2);
   }
   :where(
-    [data-slot]:is(
-      [data-part="item"],
-      [data-part="checkbox-item"],
-      [data-part="radio-item"],
-      [data-part="trigger-item"]
-    )
+    [data-slot]:not([data-slot="toggle-group-item"]):is(
+        [data-part="item"],
+        [data-part="checkbox-item"],
+        [data-part="radio-item"],
+        [data-part="trigger-item"]
+      )
   ) {
     align-items: center;
     border-radius: var(--radius-sm);
