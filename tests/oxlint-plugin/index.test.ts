@@ -622,6 +622,8 @@ test.each([
   ["@/components/blocks/footer-shared", "FooterFrame"],
   ["@/components/blocks/feed-shared", "FeedItemTitle"],
   ["@registry/components/blocks/blog-post-shared", "BlogPostByline"],
+  ["@registry/components/blocks/member-directory-shared", "DirectoryList"],
+  ["@/components/blocks/member-directory-shared", "DirectoryList"],
 ])("styling rules recognize Yopem components from %s", (source, component) => {
   const result = lint(
     `import * as sx from "@stylexjs/stylex";
