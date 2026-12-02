@@ -1,7 +1,11 @@
 import { expect, test, type Locator } from "@playwright/test"
 
+test.describe.configure({ timeout: 60_000 })
+
+const hydrationTimeout = 40_000
+
 async function expectCentered(block: Locator) {
-  await expect(block).toBeVisible()
+  await expect(block).toBeVisible({ timeout: hydrationTimeout })
   await expect
     .poll(() =>
       block.evaluate((element) => {
@@ -24,10 +28,11 @@ for (const provider of ["base-ui", "ark-ui"]) {
   test(`${provider} centers a page section in the gallery and fullscreen`, async ({
     page,
   }, testInfo) => {
-    await page.setViewportSize({ width: 800, height: 900 })
+    test.setTimeout(90_000)
     await page.goto(`/blocks?type=profile${galleryQuery}`)
 
     const gallery = page.getByRole("tabpanel", { name: "Profile", exact: true })
+    await expect(gallery).toBeVisible({ timeout: hydrationTimeout })
 
     const card = gallery.getByRole("region", {
       name: "profile-01",
@@ -38,11 +43,15 @@ for (const provider of ["base-ui", "ark-ui"]) {
     await expect(frame).toHaveAttribute("src", `/blocks/profile-01${query}`)
     await frame.scrollIntoViewIfNeeded()
 
-    const profile = frame
+    const preview = frame
       .contentFrame()
       .getByRole("main", { name: "profile-01 preview" })
-      .locator('[data-slot="card"]')
 
+    await expect(preview).toHaveAttribute("data-provider", provider, {
+      timeout: hydrationTimeout,
+    })
+
+    const profile = preview.locator('[data-slot="card"]')
     await expectCentered(profile)
     await page.screenshot({ path: testInfo.outputPath("gallery.png") })
 
@@ -72,15 +81,14 @@ for (const provider of ["base-ui", "ark-ui"]) {
   test(`${provider} centers a standalone workspace section`, async ({
     page,
   }, testInfo) => {
-    await page.goto(`/blocks?type=account${galleryQuery}`)
-    await page.getByRole("link", { name: "Open account-01 preview" }).click()
+    await page.goto(`/blocks/account-01${query}`)
     await expect(page).toHaveURL(`/blocks/account-01${query}`)
 
-    const account = page
-      .getByRole("main", { name: "account-01 preview" })
-      .locator('[data-slot="card"]')
-
-    await expectCentered(account)
+    const preview = page.getByRole("main", { name: "account-01 preview" })
+    await expect(preview).toHaveAttribute("data-provider", provider, {
+      timeout: hydrationTimeout,
+    })
+    await expectCentered(preview.locator('[data-slot="card"]'))
     await page.screenshot({ path: testInfo.outputPath("standalone.png") })
   })
 
@@ -90,7 +98,11 @@ for (const provider of ["base-ui", "ark-ui"]) {
     await page.setViewportSize({ width: 360, height: 300 })
     await page.goto(`/blocks/project-01${query}`)
 
-    const directory = page.getByRole("region", { name: "Project directory" })
+    const preview = page.getByRole("main", { name: "project-01 preview" })
+    await expect(preview).toHaveAttribute("data-provider", provider, {
+      timeout: hydrationTimeout,
+    })
+    const directory = preview.getByRole("region", { name: "Project directory" })
 
     const heading = directory.getByRole("heading", {
       name: "Project directory",

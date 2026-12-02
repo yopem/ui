@@ -89,8 +89,8 @@ function getPreviewLayout(name: string) {
 function BlockPreview() {
   const { name } = Route.useLoaderData()
 
-  const search = Route.useSearch()
-  const { provider } = useHydrated() ? search : {}
+  const { provider: selectedProvider = "base-ui" } = Route.useSearch()
+  const provider = useHydrated() ? selectedProvider : undefined
   const { setTheme } = useTheme()
 
   useLayoutEffect(() => {
@@ -112,9 +112,9 @@ function BlockPreview() {
   }, [setTheme])
 
   const Preview =
-    !provider && name === "sidebar-13"
+    provider !== "ark-ui" && name === "sidebar-13"
       ? SettingsPreview
-      : !provider && name === "sidebar-10"
+      : provider !== "ark-ui" && name === "sidebar-10"
         ? ActionsPreview
         : getBlockPreview(name, provider)?.component
 
@@ -131,7 +131,9 @@ function BlockPreview() {
   return (
     <>
       <Box
-        render={<main aria-label={`${name} preview`} />}
+        render={
+          <main aria-label={`${name} preview`} data-provider={provider} />
+        }
         xstyle={[
           layout === "auth" && styles.authPage,
           layout === "section" && styles.sectionPage,
