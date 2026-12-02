@@ -91,12 +91,9 @@ for (const { name } of blockItems.filter(({ name }) =>
   test(`Ark ${name} preview keeps its provider boundary`, async () => {
     const shared = name.startsWith("pricing-")
 
-    const entry = resolve(
-      catalog,
-      "previews",
-      shared ? "" : "ark-ui",
-      `${name}.tsx`,
-    )
+    const entry = shared
+      ? resolve(catalog, "previews", `${name}.tsx`)
+      : resolve(registry, "ark-preview-generated", `${name}.tsx`)
 
     const { metafile, success } = await Bun.build({
       entrypoints: [entry],
