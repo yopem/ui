@@ -105,6 +105,16 @@ test("publish Svelte docs and live previews for the native catalog @a11y", async
     expect(markdown.ok(), route).toBe(true)
     expect(source).toContain("```svelte")
 
+    const addCommands = [
+      ...source.matchAll(/^.*@yopem-ui\/cli add ([^\n]+)$/gm),
+    ].map((match) => match[1])
+
+    expect(addCommands, route).toContain(name)
+    expect(
+      addCommands.every((item) => /^[a-z0-9-]+$/.test(item)),
+      route,
+    ).toBe(true)
+
     const importPath =
       type === "registry:hook"
         ? `../hooks/${name}`

@@ -27,7 +27,10 @@ export function createSvelteLlmsSection(origin: string) {
 ## Ark UI Svelte
 
 Use these native Svelte components in SvelteKit or Astro with Svelte. Do not use React examples for this provider.
-Import named components from the installed \`components/ui/<name>/index.ts\` file.
+Import named UI parts from the installed \`components/ui/<name>/index.ts\` file. Import numbered blocks as default Svelte components.
+Use Svelte 5 bindings and snippets. Keep related Ark UI parts in one hydrated Svelte component in Astro.
+In a new Astro app with React and Svelte installed, interactive init asks which UI framework to use. An explicit provider skips this prompt.
+The CLI stores the provider in ui.json. Add and update use that provider. Run one add command per registry item.
 
 ${shellAlternatives(svelteInit)}
 
@@ -66,7 +69,7 @@ export function createSvelteComponentText(item: SvelteCatalogItem) {
     `# ${item.title} · Ark UI Svelte`,
     item.description,
     `- [Ark UI Svelte catalog](${svelteCatalogPath}.md)\n- [Registry item](${svelteRegistryPath}/${item.name}.json)`,
-    `## Installation\n\n${shellAlternatives(`${svelteInstall} ${install.join(" ")}`)}`,
+    `## Installation\n\n${shellAlternatives(svelteInstall(install))}`,
     "## Usage\n\nSave this example next to the `ui` directory. Adjust the import path if you use a different location.",
     `\`\`\`svelte\n${source}\n\`\`\``,
     ...notes,

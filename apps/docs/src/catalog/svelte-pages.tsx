@@ -60,7 +60,7 @@ export function SvelteComponentPage({
           </Box>
           <Heading>Installation</Heading>
           <CopyableCode
-            code={`${svelteInstall} ${data.install.join(" ")}`}
+            code={svelteInstall(data.install)}
             language="sh"
             title={`Install ${title}`}
           />

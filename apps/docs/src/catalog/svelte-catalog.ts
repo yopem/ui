@@ -63,7 +63,9 @@ export const svelteSetupPages = svelteCatalog.length ? svelteSetup : []
 export const svelteInit =
   "bunx --bun @yopem-ui/cli init --provider ark-ui-svelte"
 
-export const svelteInstall = "bunx --bun @yopem-ui/cli add"
+export function svelteInstall(items: string[]) {
+  return items.map((item) => `bunx --bun @yopem-ui/cli add ${item}`).join("\n")
+}
 
 export type SvelteCatalogItem = (typeof svelteCatalog)[number]
 
