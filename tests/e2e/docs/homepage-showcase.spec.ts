@@ -564,6 +564,11 @@ test("block category filters stay on one keyboard-accessible row", async ({
   await page.keyboard.press("ArrowRight")
   await expect(last).toBeFocused()
   await expect(last).toBeInViewport({ ratio: 1 })
+  const viewport = page.getByRole("group", { name: "Block categories" })
+  await expect(viewport.getByRole("tab", { name: "Integration" })).toBeFocused()
+  await expect
+    .poll(() => viewport.evaluate((element) => element.scrollLeft))
+    .toBeGreaterThan(0)
 })
 
 test("blocks gallery separates filters and groups preview actions", async ({
