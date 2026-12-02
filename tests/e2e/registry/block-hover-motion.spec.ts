@@ -1,4 +1,4 @@
-import type { Locator } from "@playwright/test"
+import type { Locator, Page } from "@playwright/test"
 
 import { expect, test } from "@playwright/test"
 
@@ -6,32 +6,43 @@ function hasHoverTransition(control: Locator, property = "translate") {
   return control.evaluate((node, name) => {
     const style = getComputedStyle(node)
 
-    return (
-      style.transitionProperty.split(/,\s*/).includes(name) &&
-      style.transitionDuration
-        .split(/,\s*/)
-        .some((value) => parseFloat(value) > 0)
-    )
+    const durations = style.transitionDuration.split(/,\s*/)
+
+    return style.transitionProperty.split(/,\s*/).some((value, index) => {
+      const duration = durations[index % durations.length] ?? "0s"
+
+      return (value === name || value === "all") && parseFloat(duration) > 0
+    })
   }, property)
 }
 
-for (const provider of ["base-ui", "ark-ui"]) {
+async function openPreview(page: Page, name: string, provider: string) {
   const query = provider === "ark-ui" ? "?provider=ark-ui" : ""
+  await page.goto(`/blocks/${name}${query}`)
 
+  const preview = page.getByRole("main", { name: `${name} preview` })
+  await expect(preview).toHaveAttribute("data-provider", provider, {
+    timeout: 20_000,
+  })
+
+  return preview
+}
+
+for (const provider of ["base-ui", "ark-ui"]) {
   test(`${provider} block actions ease in and return without moving static content`, async ({
     page,
     isMobile,
   }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" })
-    await page.goto(`/blocks/pricing-01${query}`)
+    const preview = await openPreview(page, "pricing-01", provider)
 
-    const action = page.getByRole("link", {
+    const action = preview.getByRole("link", {
       name: "About this Starter example",
     })
 
-    const heading = page
-      .getByRole("main", { name: "pricing-01 preview" })
-      .getByRole("heading", { name: "One plan to get started" })
+    const heading = preview.getByRole("heading", {
+      name: "One plan to get started",
+    })
 
     const resting = await action.evaluate(
       (node) => getComputedStyle(node).translate,
@@ -61,9 +72,9 @@ for (const provider of ["base-ui", "ark-ui"]) {
     isMobile,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
-    await page.goto(`/blocks/pricing-01${query}`)
+    const preview = await openPreview(page, "pricing-01", provider)
 
-    const action = page.getByRole("link", {
+    const action = preview.getByRole("link", {
       name: "About this Starter example",
     })
 
@@ -88,13 +99,16 @@ for (const provider of ["base-ui", "ark-ui"]) {
   }) => {
     test.skip(isMobile, "This check uses a hover-capable pointer.")
     await page.emulateMedia({ reducedMotion: "no-preference" })
-    await page.goto(`/blocks/notification-01${query}`)
+    const preview = await openPreview(page, "notification-01", provider)
 
-    const toggle = page.getByRole("switch", { name: "Email notifications" })
+    const toggle = preview.getByRole("switch", { name: "Email notifications" })
 
     const control = toggle.locator(
       "xpath=ancestor-or-self::*[@data-slot='switch'][1]",
     )
+
+    if (provider === "ark-ui")
+      await expect(control).toHaveAttribute("data-scope", "switch")
 
     const resting = await control.evaluate(
       (node) => getComputedStyle(node).translate,
@@ -105,11 +119,12 @@ for (const provider of ["base-ui", "ark-ui"]) {
     await control.hover()
     await expect(control).not.toHaveCSS("translate", resting)
 
-    await toggle.focus()
+    await page.keyboard.press("Tab")
+    await expect(toggle).toBeFocused()
+    await expect(control).toHaveCSS("translate", resting)
     await page.keyboard.press("Space")
     await expect(toggle).toBeFocused()
     await expect(toggle).not.toBeChecked()
-    await expect(control).toHaveCSS("translate", resting)
   })
 
   test(`${provider} select moves the trigger without moving the options`, async ({
@@ -118,9 +133,14 @@ for (const provider of ["base-ui", "ark-ui"]) {
   }) => {
     test.skip(isMobile, "This check uses a hover-capable pointer.")
     await page.emulateMedia({ reducedMotion: "no-preference" })
-    await page.goto(`/blocks/integration-01${query}`)
+    const preview = await openPreview(page, "integration-01", provider)
 
-    const trigger = page.getByRole("combobox", { name: "Integration category" })
+    const trigger = preview.getByRole("combobox", {
+      name: "Integration category",
+    })
+
+    if (provider === "ark-ui")
+      await expect(trigger).toHaveAttribute("data-scope", "select")
 
     const resting = await trigger.evaluate(
       (node) => getComputedStyle(node).translate,
@@ -133,7 +153,14 @@ for (const provider of ["base-ui", "ark-ui"]) {
 
     const option = page.getByRole("option", { name: "Planning" })
     await expect(option).toBeVisible()
+
+    const optionResting = await option.evaluate(
+      (node) => getComputedStyle(node).translate,
+    )
+
     expect(await hasHoverTransition(option)).toBe(false)
+    await option.hover()
+    await expect(option).toHaveCSS("translate", optionResting)
   })
 
   test(`${provider} disabled block actions do not move`, async ({
@@ -142,9 +169,9 @@ for (const provider of ["base-ui", "ark-ui"]) {
   }) => {
     test.skip(isMobile, "This check uses a hover-capable pointer.")
     await page.emulateMedia({ reducedMotion: "no-preference" })
-    await page.goto(`/blocks/security-01${query}`)
+    const security = await openPreview(page, "security-01", provider)
 
-    const endSession = page.getByRole("button", {
+    const endSession = security.getByRole("button", {
       name: "End session on Safari on iPhone",
     })
 
@@ -156,7 +183,7 @@ for (const provider of ["base-ui", "ark-ui"]) {
     await expect(endSession).not.toHaveCSS("translate", resting)
     await endSession.click()
 
-    const ended = page.getByRole("button", {
+    const ended = security.getByRole("button", {
       name: "Ended session on Safari on iPhone",
     })
 
@@ -164,9 +191,9 @@ for (const provider of ["base-ui", "ark-ui"]) {
     expect(await hasHoverTransition(ended)).toBe(false)
     await expect(ended).toHaveCSS("translate", resting)
 
-    await page.goto(`/blocks/file-05${query}`)
-    const copy = page.getByRole("button", { name: "Copy manifest" })
-    const browse = page.getByRole("button", { name: "Browse files" })
+    const file = await openPreview(page, "file-05", provider)
+    const copy = file.getByRole("button", { name: "Copy manifest" })
+    const browse = file.getByRole("button", { name: "Browse files" })
     await expect(copy).toBeDisabled()
     expect(await hasHoverTransition(copy)).toBe(false)
     expect(await hasHoverTransition(browse)).toBe(true)

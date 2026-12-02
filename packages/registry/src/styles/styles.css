@@ -144,11 +144,11 @@
     a[href="#"]
   ) {
     &:is([data-block-hover="control"], button) {
-      transition-property: box-shadow, translate;
+      transition-property: box-shadow, translate !important;
 
       &:not([data-slot="switch"][role="switch"]) {
-        transition-duration: 150ms;
-        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        transition-duration: 150ms !important;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
       }
 
       &:hover:not(:focus-visible, :has(:focus-visible)) {
@@ -157,7 +157,7 @@
     }
 
     &[data-slot="switch"][role="switch"] {
-      transition-property: background-color, box-shadow, translate;
+      transition-property: background-color, box-shadow, translate !important;
     }
 
     &:where(a[data-block-hover="link"], [data-block-hover="prose"] a) {
