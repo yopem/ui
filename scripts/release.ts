@@ -3,14 +3,16 @@ import { appendFile, readFile, writeFile } from "node:fs/promises"
 import process from "node:process"
 import { z } from "zod"
 
+import { changesetsOutput } from "./env"
+
 const manifestSchema = z.object({ name: z.string(), version: z.string() })
 
 const packages = ["cli", "oxlint-plugin"]
 
 const dryRun = process.argv.includes("--dry-run")
 
-if (process.env.CHANGESETS_OUTPUT) {
-  await writeFile(process.env.CHANGESETS_OUTPUT, "")
+if (changesetsOutput) {
+  await writeFile(changesetsOutput, "")
 }
 
 for (const name of packages) {
@@ -63,9 +65,9 @@ for (const name of packages) {
 
   if ((await git.exited) !== 0) throw new Error(`Failed to tag ${tag}`)
 
-  if (process.env.CHANGESETS_OUTPUT) {
+  if (changesetsOutput) {
     await appendFile(
-      process.env.CHANGESETS_OUTPUT,
+      changesetsOutput,
       `${JSON.stringify({ type: "git-tag", tag, packageName: manifest.name })}\n`,
     )
   }

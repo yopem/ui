@@ -1,9 +1,9 @@
 import { defineConfig, devices } from "@playwright/test"
 import { resolve } from "node:path"
 
-const production = process.env.PLAYWRIGHT_PRODUCTION === "1"
+import { browserTestEnvironment } from "./scripts/env"
 
-const port = process.env.PLAYWRIGHT_PORT ?? "3100"
+const { ci, fullAccessibility, port, production } = browserTestEnvironment
 
 const root = import.meta.dirname
 
@@ -12,8 +12,8 @@ export default defineConfig({
   fullyParallel: true,
   workers: 1,
   outputDir: "test-results/artifacts",
-  grepInvert: process.env.FULL_A11Y ? undefined : /@full-a11y/,
-  reporter: process.env.CI
+  grepInvert: fullAccessibility ? undefined : /@full-a11y/,
+  reporter: ci
     ? "github"
     : [
         ["list"],
@@ -34,7 +34,7 @@ export default defineConfig({
       ? `PORT=${port} bun run start --inspector-port=0 --persist-to=${JSON.stringify(resolve(root, ".wrangler/test", port))}`
       : `bun run dev --port ${port}`,
     cwd: resolve(root, "apps/docs"),
-    reuseExistingServer: !process.env.CI && !production,
+    reuseExistingServer: !ci && !production,
     timeout: 120_000,
     url: `http://localhost:${port}/components`,
   },
