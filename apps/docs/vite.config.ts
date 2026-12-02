@@ -11,6 +11,8 @@ import { resolve } from "node:path"
 import remarkGfm from "remark-gfm"
 import { defineConfig } from "vite"
 
+import { arkPreview } from "./ark-preview.ts"
+
 const root = resolve(import.meta.dirname, "../..")
 
 const previews = resolve(import.meta.dirname, "src/catalog/previews")
@@ -123,6 +125,7 @@ const config = defineConfig({
   resolve: { dedupe: ["react", "react-dom"], tsconfigPaths: true },
   ssr: { noExternal: ["@ark-ui/react", "@base-ui/react", "@base-ui/utils"] },
   plugins: [
+    arkPreview(),
     devtools({ injectSource: { enabled: false } }),
     babel({ plugins: stylexPlugins }),
     {
@@ -221,6 +224,7 @@ const config = defineConfig({
           ...[
             ...readdirSync(previews),
             ...readdirSync(resolve(previews, "base-ui")),
+            ...readdirSync(resolve(previews, "provider-shared")),
           ]
             .filter((name) => name.endsWith(".tsx"))
             .flatMap((name) => {

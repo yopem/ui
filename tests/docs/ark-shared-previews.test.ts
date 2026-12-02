@@ -1,3 +1,4 @@
+import { arkSource } from "@docs/ark-preview"
 import { blockItems } from "@registry/items/blocks"
 import { rewriteImports } from "@registry/source-files"
 import { expect, test } from "bun:test"
@@ -19,12 +20,34 @@ const cases = [
 for (const provider of ["ark-ui", "base-ui"] as const) {
   for (const [preview, shared, dependencies] of cases) {
     test(`${provider} ${preview} preview resolves its own UI dependencies`, async () => {
-      const entry = resolve(catalog, "previews", provider, `${preview}.tsx`)
+      const entry = resolve(
+        catalog,
+        "previews",
+        preview === "input" ? "provider-shared" : provider,
+        `${preview}.tsx`,
+      )
+
+      const canonical = await Bun.file(entry).text()
+
+      const source =
+        preview === "input" && provider === "ark-ui"
+          ? arkSource(entry, canonical)
+          : canonical
 
       const { metafile } = await Bun.build({
         entrypoints: [entry],
         metafile: true,
         packages: "external",
+        plugins: [
+          {
+            name: "preview-source",
+            setup(builder) {
+              builder.onLoad({ filter: /[\\/]previews[\\/]/ }, ({ path }) => {
+                if (path === entry) return { contents: source, loader: "tsx" }
+              })
+            },
+          },
+        ],
       })
 
       const sharedImport = metafile?.inputs[
@@ -53,7 +76,7 @@ for (const provider of ["ark-ui", "base-ui"] as const) {
         ).toEqual([expected])
       }
 
-      const example = rewriteImports(await Bun.file(entry).text())
+      const example = rewriteImports(source)
       expect(example).toContain(`from "@/components/ui/${shared}"`)
       expect(example).not.toContain("@registry/")
     })

@@ -13,6 +13,7 @@ export async function getBasePreviewSlugs() {
   const entries = await Promise.all([
     readdir(previews),
     readdir(resolve(previews, "base-ui")),
+    readdir(resolve(previews, "provider-shared")),
   ])
 
   return entries

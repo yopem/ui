@@ -47,3 +47,16 @@ test("cards support bordered and borderless surfaces", async ({
     contentType: "image/png",
   })
 })
+
+for (const prefix of ["", "ark-ui/"]) {
+  test(`${prefix || "base-ui/"}card keeps its equipment selection`, async ({
+    page,
+  }) => {
+    await openPreview(page, `${prefix}card`)
+    const preview = page.getByLabel("Equipment reservation card live preview")
+    const equipment = preview.getByRole("combobox").first()
+    await equipment.click()
+    await page.getByRole("option", { name: "Audio recording" }).click()
+    await expect(equipment).toContainText("Audio recording")
+  })
+}

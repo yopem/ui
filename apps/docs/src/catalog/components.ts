@@ -22,7 +22,13 @@ export interface CatalogItem {
 const modules = import.meta.glob<{ Preview: FunctionComponent }>([
   "./previews/*.tsx",
   "./previews/base-ui/*.tsx",
+  "./previews/provider-shared/*.tsx",
 ])
+
+const arkSharedModules = import.meta.glob<{ Preview: FunctionComponent }>(
+  "./previews/provider-shared/*.tsx",
+  { query: "?ark-preview" },
+)
 
 const arkModules = import.meta.glob<{ Preview: FunctionComponent }>(
   "./previews/ark-ui/*.tsx",
@@ -214,7 +220,9 @@ export const catalog = previewCatalog.filter(
 )
 
 function withArkPreview(item: CatalogItem) {
-  const load = arkModules[`./previews/ark-ui/${item.slug}.tsx`]
+  const load =
+    arkModules[`./previews/ark-ui/${item.slug}.tsx`] ??
+    arkSharedModules[`./previews/provider-shared/${item.slug}.tsx`]
 
   return {
     ...item,

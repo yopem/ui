@@ -24,8 +24,8 @@ const sources = import.meta.glob<string>(
 const previewSources = import.meta.glob<string>(
   [
     "./previews/*.tsx",
-    "./previews/{base-ui,ark-ui}/*.tsx",
-    "./previews/{base-ui,ark-ui}/message-examples/*.tsx",
+    "./previews/{base-ui,ark-ui,provider-shared}/*.tsx",
+    "./previews/{base-ui,ark-ui,provider-shared}/message-examples/*.tsx",
     "./previews/ark-ui/toolbar-examples/*.tsx",
   ],
   {
@@ -33,6 +33,21 @@ const previewSources = import.meta.glob<string>(
     import: "default",
   },
 )
+
+const arkSharedSources = import.meta.glob<string>(
+  "./previews/provider-shared/{*,message-examples/*}.tsx",
+  { import: "default", query: "?ark-preview-source" },
+)
+
+function getPreviewSource(provider: ComponentProvider, path: string) {
+  const sharedPath = `./previews/provider-shared/${path}.tsx`
+
+  return (
+    previewSources[`./previews/${provider}/${path}.tsx`] ??
+    (provider === "ark-ui" ? arkSharedSources : previewSources)[sharedPath] ??
+    previewSources[`./previews/${path}.tsx`]
+  )
+}
 
 const documentationSources = import.meta.glob<(typeof componentDocs)[number]>(
   ["../../public/r/docs/*.json", "../../public/r/ark-ui/docs/*.json"],
@@ -67,13 +82,12 @@ export async function getDocumentation({
     }),
   )
 
-  const examplesDirectory = `./previews/${provider}/${slug}-examples`
+  const examplesDirectory = `${slug}-examples`
 
   const previewLoader =
     slug === "message"
-      ? previewSources[`${examplesDirectory}/basic-conversation.tsx`]
-      : (previewSources[`./previews/${provider}/${slug}.tsx`] ??
-        previewSources[`./previews/${slug}.tsx`])
+      ? getPreviewSource(provider, `${examplesDirectory}/basic-conversation`)
+      : getPreviewSource(provider, slug)
 
   const previewSource =
     slug === "chart"
@@ -84,7 +98,7 @@ export async function getDocumentation({
 
   const sharedExampleLoader =
     slug === "message"
-      ? previewSources[`${examplesDirectory}/message-demo-parts.tsx`]
+      ? getPreviewSource(provider, `${examplesDirectory}/message-demo-parts`)
       : undefined
 
   const sharedExampleSource = sharedExampleLoader
@@ -100,7 +114,10 @@ export async function getDocumentation({
 
   const examples = await Promise.all(
     exampleDetails.map(async (example) => {
-      const load = previewSources[`${examplesDirectory}/${example.id}.tsx`]
+      const load = getPreviewSource(
+        provider,
+        `${examplesDirectory}/${example.id}`,
+      )
 
       if (!load) throw new Error(`Missing example source: ${example.id}`)
 
