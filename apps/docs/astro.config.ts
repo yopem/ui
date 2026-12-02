@@ -4,18 +4,19 @@ import type { Plugin } from "vite"
 import react from "@astrojs/react"
 import mdx from "@mdx-js/rollup"
 import babel from "@rolldown/plugin-babel"
+import stylexPostcss from "@stylexjs/postcss-plugin"
 import { defineConfig } from "astro/config"
-import { createRequire } from "node:module"
 import { resolve } from "node:path"
 import remarkGfm from "remark-gfm"
 
 import { arkPreview } from "./ark-preview.ts"
+import { development } from "./env.ts"
 
 const root = resolve(import.meta.dirname, "../..")
 
 const stylexOptions = {
   aliases: { "@registry/*": [resolve(root, "packages/registry/src/*")] },
-  dev: process.env.NODE_ENV !== "production",
+  dev: development,
   runtimeInjection: false,
   treeshakeCompensation: true,
   unstable_moduleResolution: { rootDir: root, type: "commonJS" as const },
@@ -25,15 +26,7 @@ const stylexPlugins: [string, object][] = [
   ["@stylexjs/babel-plugin", stylexOptions],
 ]
 
-const loadStylexPostcss: unknown = createRequire(import.meta.url)(
-  "@stylexjs/postcss-plugin",
-)
-
-// oxlint-disable-next-line quality/no-runtime-typeof -- SAFETY: validate dynamic export before call.
-if (typeof loadStylexPostcss !== "function")
-  throw new Error("StyleX PostCSS plugin unavailable")
-
-const stylexPostcssPlugin: unknown = loadStylexPostcss({
+const stylexPostcssPlugin = stylexPostcss({
   cwd: import.meta.dirname,
   include: [
     "src/**/*.{js,jsx,ts,tsx}",
@@ -46,20 +39,6 @@ const stylexPostcssPlugin: unknown = loadStylexPostcss({
   },
   useCSSLayers: false,
 })
-
-function isPostcssPlugin(value: unknown): value is { postcssPlugin: string } {
-  return (
-    // oxlint-disable-next-line quality/no-runtime-typeof -- SAFETY: validate unknown plugin shape.
-    typeof value === "object" &&
-    value !== null &&
-    "postcssPlugin" in value &&
-    // oxlint-disable-next-line quality/no-runtime-typeof -- SAFETY: plugin contract requires string name.
-    typeof value.postcssPlugin === "string"
-  )
-}
-
-if (!isPostcssPlugin(stylexPostcssPlugin))
-  throw new Error("Invalid StyleX PostCSS plugin")
 
 const devAsset =
   /^\/(?:@fs\/|@id\/|@vite\/|@react-refresh(?:\?|$)|src\/|node_modules\/)/
