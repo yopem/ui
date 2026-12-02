@@ -148,10 +148,10 @@ pnpm dlx @yopem-ui/cli init --framework sveltekit --provider ark-ui-svelte
 yarn dlx @yopem-ui/cli init --framework sveltekit --provider ark-ui-svelte
 ```
 
-For Astro with Svelte, use `astro` as the framework. Name the root layout `src/layouts/layout.astro`. In a fresh Astro project
-with both React and Svelte installed, interactive init offers a UI framework
-choice. SvelteKit selects Svelte automatically. Use the provider flag to skip
-the choice in scripts.
+For Astro with Svelte, use `astro` as the framework. Name the root layout
+`src/layouts/layout.astro`. In a fresh Astro project with both React and Svelte
+installed, interactive init offers a UI framework choice. SvelteKit selects
+Svelte automatically. Use the provider flag to skip the choice in scripts.
 
 The CLI stores `base-ui`, `ark-ui`, or `ark-ui-svelte` in `ui.json`. Add and
 update use the saved provider. Existing tracked projects cannot switch providers
