@@ -1321,11 +1321,44 @@
     opacity: 0.64;
   }
   :where([data-slot="marquee-viewport"]) {
+    flex: 1;
+    min-inline-size: 0;
     overflow: hidden;
   }
   :where([data-slot="marquee-content"]) {
-    display: flex;
+    animation: yopem-marquee var(--marquee-duration) linear var(--marquee-delay)
+      var(--marquee-loop-count);
     gap: var(--marquee-spacing, calc(var(--spacing) * 4));
+    padding-inline: calc(var(--marquee-spacing, 0px) / 2);
+  }
+  :where([data-slot="marquee-content"][data-orientation="vertical"]) {
+    --marquee-x: 0%;
+    --marquee-y: var(--marquee-translate);
+    padding-block: calc(var(--marquee-spacing, 0px) / 2);
+    padding-inline: 0;
+  }
+  :where([data-slot="marquee-content"][data-reverse]) {
+    animation-direction: reverse;
+  }
+  :where([data-slot="marquee"][data-paused] [data-slot="marquee-content"]) {
+    animation-play-state: paused;
+  }
+  :where([data-slot="marquee-pause"]) {
+    align-self: center;
+    background: var(--secondary);
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: var(--secondary-foreground);
+    min-block-size: 2rem;
+    padding-inline: calc(var(--spacing) * 2);
+  }
+  @keyframes yopem-marquee {
+    to {
+      transform: translate(
+        var(--marquee-x, var(--marquee-translate)),
+        var(--marquee-y, 0%)
+      );
+    }
   }
   :where([data-slot="codeblock"]) {
     background: var(--code);
@@ -1484,8 +1517,14 @@
     :where([data-slot="spinner"], [data-slot="button-loading-indicator"]) {
       animation: none;
     }
-    :where([data-slot="marquee"] [data-part="item"]) {
+    :where([data-slot="marquee-content"]) {
       animation: none;
+    }
+    :where(
+      [data-slot="marquee-content"][data-clone],
+      [data-slot="marquee-pause"]
+    ) {
+      display: none;
     }
     :where([data-slot="marquee-viewport"]) {
       overflow: auto;
