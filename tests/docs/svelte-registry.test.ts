@@ -2,6 +2,7 @@ import { registryItemSchema, registrySchema } from "@registry/schema"
 import { expect, test } from "bun:test"
 import { createHash } from "node:crypto"
 import { readFile } from "node:fs/promises"
+import { z } from "zod"
 
 const registry = new URL("../../packages/registry/dist/r/", import.meta.url)
 
@@ -51,4 +52,34 @@ test("Svelte publishes the Ark inventory with native sources and verified integr
       )
     }
   }
+})
+
+const apiDoc = z.object({
+  exports: z.array(
+    z.object({
+      name: z.string(),
+      props: z.array(z.object({ name: z.string(), type: z.string() })),
+    }),
+  ),
+})
+
+test("native API references include public hook inputs and re-exports", async () => {
+  const hook = apiDoc.parse(
+    JSON.parse(await json("ark-ui-svelte/docs/use-media-query.json")),
+  )
+
+  expect(
+    hook.exports
+      .find((part) => part.name === "useMediaQuery")
+      ?.props.map((prop) => prop.name),
+  ).toContain("query")
+
+  const chart = apiDoc.parse(
+    JSON.parse(await json("ark-ui-svelte/docs/chart.json")),
+  )
+
+  const names = chart.exports.map((part) => part.name)
+
+  for (const name of ["Chart", "ChartConfig", "useChart"])
+    expect(names).toContain(name)
 })

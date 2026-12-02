@@ -73,12 +73,42 @@ export function getSvelteApi(item: RegistryItem, preview: string) {
 
   if (item.type === "registry:hook") {
     const source = item.files.find((file) => file.path.startsWith("hooks/"))
-    const name = /export function (\w+)/.exec(source?.content ?? "")?.[1]
 
-    if (!name) throw new Error(`Missing native hook export: ${item.name}`)
+    if (!source?.content)
+      throw new Error(`Missing native hook source: ${item.name}`)
+
+    const file = ts.createSourceFile(
+      source.path,
+      source.content,
+      ts.ScriptTarget.Latest,
+      true,
+    )
+
+    const exports = file.statements
+      .filter(ts.isFunctionDeclaration)
+      .filter((fn) =>
+        fn.modifiers?.some(
+          (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword,
+        ),
+      )
+      .map((fn) => ({
+        name: fn.name?.text ?? "default",
+        description: item.description,
+        props: fn.parameters.map((param) => ({
+          name: param.name.getText(file),
+          type: param.type?.getText(file) ?? "inferred",
+          description:
+            param.initializer || param.questionToken
+              ? "Optional argument."
+              : "Required argument.",
+        })),
+      }))
+
+    if (!exports.length)
+      throw new Error(`Missing native hook export: ${item.name}`)
 
     return {
-      exports: [{ name, description: item.description, props: [] }],
+      exports,
       install: [item.name],
       notes: [
         "Import the function into a Svelte component script.",
@@ -116,6 +146,43 @@ export function getSvelteApi(item: RegistryItem, preview: string) {
       return { name, description, props: componentProps(content) }
     },
   )
+
+  const module = ts.createSourceFile(
+    barrel.path,
+    barrel.content,
+    ts.ScriptTarget.Latest,
+    true,
+  )
+
+  for (const declaration of module.statements) {
+    if (
+      !ts.isExportDeclaration(declaration) ||
+      !declaration.exportClause ||
+      !ts.isNamedExports(declaration.exportClause)
+    )
+      continue
+
+    const target =
+      declaration.moduleSpecifier &&
+      ts.isStringLiteral(declaration.moduleSpecifier)
+        ? declaration.moduleSpecifier.text
+        : item.name
+
+    for (const specifier of declaration.exportClause.elements) {
+      const name = specifier.name.text
+
+      if (parts.some((part) => part.name === name)) continue
+
+      const kind =
+        declaration.isTypeOnly || specifier.isTypeOnly ? "Type" : "Export"
+
+      parts.push({
+        name,
+        description: `${kind} from ${target}. Import ${name} from the ${item.name} entry point.`,
+        props: [],
+      })
+    }
+  }
 
   if (!parts.length)
     throw new Error(`No public Svelte components in ${item.name}`)
