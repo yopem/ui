@@ -57,12 +57,6 @@ export function useCopyToClipboard({
     status.setCopied(false)
 
     try {
-      if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
-        throw new Error(
-          "Clipboard unavailable. Select the code and copy it manually.",
-        )
-      }
-
       await navigator.clipboard.writeText(value)
       status.setCopied(true, timeout)
       onCopy?.()
