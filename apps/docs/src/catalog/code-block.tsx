@@ -17,6 +17,8 @@ import {
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
 import { useHydrated } from "@/hooks/use-hydrated"
 
+import type { HighlightedCode as HighlightedCodeView } from "./highlighted-code"
+
 const primitiveStyles = stylex.create({
   box: {
     inlineSize: "max-content",
@@ -165,11 +167,15 @@ const primitiveStyles = stylex.create({
   },
 })
 
-const HighlightedCode = lazy(() =>
-  import("./highlighted-code").then((module) => ({
-    default: module.HighlightedCode,
-  })),
-)
+const { "./highlighted-code.tsx": loadHighlightedCode } = import.meta.glob<
+  typeof HighlightedCodeView
+>("./highlighted-code.tsx", { import: "HighlightedCode" })
+
+const HighlightedCode = lazy(async () => {
+  if (!loadHighlightedCode) throw new Error("Missing code highlighter")
+
+  return { default: await loadHighlightedCode() }
+})
 
 export function useCopyableCodeSource(code: string, language?: string) {
   const command =
@@ -306,7 +312,7 @@ export function CopyableCode({
   )
 }
 
-function CodeBlockControls({
+export function CodeBlockControls({
   header,
   command,
   hydrated,

@@ -15,7 +15,7 @@ import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import { ScrollArea } from "@registry/providers/base-ui/components/ui/scroll-area"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { ArrowRight } from "lucide-react"
+import { ArrowRightIcon } from "lucide-react"
 import { startTransition, Suspense, useRef, useState } from "react"
 
 import type { CatalogItem } from "./components"
@@ -261,7 +261,7 @@ export function ShowcaseCard({ item }: { item: CatalogItem }) {
         </Text>
         <a href={`/components/${item.slug}`} {...stylex.props(styles.link)}>
           {item.title} source and API
-          <ArrowRight size={16} aria-hidden="true" />
+          <ArrowRightIcon size={16} aria-hidden="true" />
         </a>
       </Stack>
       {submitted ? (
@@ -292,7 +292,7 @@ export function Introduction() {
               render={
                 <a href="/docs/getting-started">
                   Get started
-                  <ArrowRight size={16} aria-hidden="true" />
+                  <ArrowRightIcon size={16} aria-hidden="true" />
                 </a>
               }
             />

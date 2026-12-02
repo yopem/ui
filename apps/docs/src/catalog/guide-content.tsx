@@ -109,7 +109,7 @@ const styles = stylex.create({
   },
 })
 
-function GuideH2({ children, id }: ComponentProps<"h2">) {
+export function GuideH2({ children, id }: ComponentProps<"h2">) {
   return (
     <Heading
       render={<h2>{children}</h2>}
@@ -119,7 +119,7 @@ function GuideH2({ children, id }: ComponentProps<"h2">) {
   )
 }
 
-function GuideH3({ children, id }: ComponentProps<"h3">) {
+export function GuideH3({ children, id }: ComponentProps<"h3">) {
   return (
     <Heading
       render={<h3>{children}</h3>}
@@ -129,7 +129,7 @@ function GuideH3({ children, id }: ComponentProps<"h3">) {
   )
 }
 
-function GuideCode({ children }: { children?: ReactNode }) {
+export function GuideCode({ children }: { children?: ReactNode }) {
   if (isValidElement<ComponentProps<"code">>(children)) {
     const code = children.props.children
     const language = children.props.className?.match(/\blanguage-(\S+)/)?.[1]

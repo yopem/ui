@@ -281,7 +281,7 @@ function createCategoryEvents() {
   }
 }
 
-function BlockCategoryTabs() {
+export function BlockCategoryTabs() {
   const [events] = useState(createCategoryEvents)
 
   return (

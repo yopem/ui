@@ -254,7 +254,7 @@ export function ComponentPage({
   )
 }
 
-function ComponentExamples({
+export function ComponentExamples({
   data,
   name,
   provider,
@@ -303,7 +303,7 @@ function ComponentExamples({
   )
 }
 
-function ComponentApi({
+export function ComponentApi({
   parts,
 }: {
   parts: Parameters<typeof ApiReference>[0]["parts"]

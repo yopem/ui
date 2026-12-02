@@ -65,7 +65,7 @@ const styles = stylex.create({
   padded: { paddingInline: "1rem" },
 })
 
-function CustomHeading(props: ComponentProps<"h5">) {
+export function CustomHeading(props: ComponentProps<"h5">) {
   return <Heading render={<h5>{props.children}</h5>} {...props} />
 }
 

@@ -34,7 +34,7 @@ const styles = stylex.create({
   box: { marginBlock: "2rem", minInlineSize: "calc(var(--spacing) * 0)" },
 })
 
-function ThemeFiles() {
+export function ThemeFiles() {
   const themeFiles = useContext(ThemeSources)
 
   return (

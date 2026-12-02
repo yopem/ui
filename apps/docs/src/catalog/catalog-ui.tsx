@@ -86,7 +86,13 @@ export function PreviewPanel({
   )
 }
 
-function PreviewSource({ name, source }: { name: string; source: string }) {
+export function PreviewSource({
+  name,
+  source,
+}: {
+  name: string
+  source: string
+}) {
   return (
     <>
       <CopyableCode code={source} preview title={`${name} source`} />

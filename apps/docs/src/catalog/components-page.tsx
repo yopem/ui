@@ -10,7 +10,7 @@ import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import { Label } from "@registry/providers/base-ui/components/ui/label"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
-import { ArrowRight } from "lucide-react"
+import { ArrowRightIcon } from "lucide-react"
 import { useRef, useState } from "react"
 
 import { getCatalog } from "@/catalog/components"
@@ -193,7 +193,7 @@ export function ComponentsPage({ provider }: { provider: ComponentProvider }) {
               >
                 <HStack xstyle={styles.cardHeader}>
                   <Heading render={<h2>{item.title}</h2>} xstyle={styles.h2} />
-                  <ArrowRight
+                  <ArrowRightIcon
                     aria-hidden="true"
                     {...stylex.props(styles.arrow)}
                   />

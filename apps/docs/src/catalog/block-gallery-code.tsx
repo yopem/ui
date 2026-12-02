@@ -57,7 +57,7 @@ async function loadFiles(url: string) {
   }
 }
 
-function FileViewer({
+export function FileViewer({
   files,
   items,
 }: NonNullable<Awaited<ReturnType<typeof loadFiles>>>) {
@@ -92,7 +92,7 @@ function FileViewer({
   )
 }
 
-function SourceFiles({ url }: { url: string }) {
+export function SourceFiles({ url }: { url: string }) {
   const [files] = useState(() => loadFiles(url))
 
   return (
@@ -102,7 +102,11 @@ function SourceFiles({ url }: { url: string }) {
   )
 }
 
-function SourceFilesResult({ files }: { files: ReturnType<typeof loadFiles> }) {
+export function SourceFilesResult({
+  files,
+}: {
+  files: ReturnType<typeof loadFiles>
+}) {
   const result = use(files)
 
   return result ? (

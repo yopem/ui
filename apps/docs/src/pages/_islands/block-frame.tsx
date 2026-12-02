@@ -51,7 +51,7 @@ function getPreviewLayout(name: string) {
   }
 }
 
-function BlockPreview({ name }: { name: string }) {
+export function BlockPreview({ name }: { name: string }) {
   const search = useBlockSearch()
 
   const provider =

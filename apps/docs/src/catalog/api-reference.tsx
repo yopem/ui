@@ -206,7 +206,7 @@ const styles = stylex.create({
   },
 })
 
-function PropertiesTable({
+export function PropertiesTable({
   properties,
   label = "Prop",
 }: {
@@ -295,7 +295,7 @@ function PropertiesTable({
   )
 }
 
-function PartReference({
+export function PartReference({
   part,
   alias,
 }: {
