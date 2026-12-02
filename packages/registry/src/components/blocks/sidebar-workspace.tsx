@@ -1,9 +1,21 @@
-import type { ReactNode } from "react"
+import type { MouseEventHandler, ReactNode } from "react"
 
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
+import {
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+  SidebarMenuText,
+} from "@registry/providers/base-ui/components/ui/sidebar"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
+import { FileTextIcon } from "lucide-react"
 
 export const sidebarVersionOptions = [
   "1.0.1",
@@ -226,4 +238,121 @@ export function SidebarIdentity({
       </Stack>
     </Stack>
   )
+}
+
+interface SidebarSection {
+  title: string
+  items: string[]
+}
+
+interface SidebarSelection {
+  selected: string
+  handleSelection: MouseEventHandler<HTMLElement>
+}
+
+export function SidebarMenuLinks({
+  items,
+  contentId,
+  selected,
+  handleSelection,
+  search,
+}: SidebarSelection & { items: string[]; contentId: string; search?: string }) {
+  const query = search?.toLowerCase()
+
+  const matches = query
+    ? items.filter((label) => label.toLowerCase().includes(query))
+    : items
+
+  return (
+    <SidebarMenuSub>
+      {matches.map((label) => (
+        <SidebarMenuSubItem key={label}>
+          <SidebarMenuSubButton
+            data-block-hover="control"
+            href={`#${contentId}`}
+            isActive={selected === label}
+            data-selection={label}
+            onClick={handleSelection}
+          >
+            {label}
+          </SidebarMenuSubButton>
+        </SidebarMenuSubItem>
+      ))}
+    </SidebarMenuSub>
+  )
+}
+
+export function SidebarDocumentationSections({
+  sections,
+  contentId,
+  selected,
+  handleSelection,
+}: SidebarSelection & { sections: SidebarSection[]; contentId: string }) {
+  return sections.map((section) => (
+    <SidebarGroup key={section.title}>
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarGroupLabel>{section.title}</SidebarGroupLabel>
+          <SidebarMenuLinks
+            items={section.items}
+            contentId={contentId}
+            selected={selected}
+            handleSelection={handleSelection}
+          />
+        </SidebarMenuItem>
+      </SidebarMenu>
+    </SidebarGroup>
+  ))
+}
+
+export function SidebarNavigationItems({
+  items,
+  navigationIcons,
+  selected,
+  handleSelection,
+}: SidebarSelection & {
+  items: string[]
+  navigationIcons: ReadonlyMap<string, ReactNode>
+}) {
+  return (
+    <SidebarMenu>
+      {items.map((label) => (
+        <SidebarMenuItem key={label}>
+          <SidebarMenuButton
+            data-block-hover="control"
+            isActive={label === selected}
+            data-selection={label}
+            onClick={handleSelection}
+          >
+            {navigationIcons.get(label) ?? (
+              <FileTextIcon aria-hidden="true" size={16} />
+            )}
+            <SidebarMenuText>{label}</SidebarMenuText>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      ))}
+    </SidebarMenu>
+  )
+}
+
+export function SidebarNavigationGroups({
+  groups,
+  navigationIcons,
+  selected,
+  handleSelection,
+}: SidebarSelection & {
+  groups: SidebarSection[]
+  navigationIcons: ReadonlyMap<string, ReactNode>
+}) {
+  return groups.map((group) => (
+    <SidebarGroup key={group.title}>
+      <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
+      <SidebarNavigationItems
+        items={group.items}
+        navigationIcons={navigationIcons}
+        selected={selected}
+        handleSelection={handleSelection}
+      />
+    </SidebarGroup>
+  ))
 }

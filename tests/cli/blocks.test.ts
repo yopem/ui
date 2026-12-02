@@ -115,6 +115,24 @@ for (const provider of ["base-ui", "ark-ui"]) {
           }
         }
 
+        if (group === "sidebar") {
+          for (const [helper, variants] of [
+            [
+              "sidebar-workspace",
+              Array.from({ length: count }, (_, index) => index + 1),
+            ],
+            ["sidebar-disclosures", [7, 8, 10, 15, 16]],
+            ["sidebar-account", [7, 8, 9, 12, 15, 16]],
+            ["sidebar-calendars", [12, 15]],
+          ] as const) {
+            expect(
+              item.files.some(
+                ({ target }) => target === `@/components/blocks/${helper}.tsx`,
+              ),
+            ).toBe(variants.some((variant) => variant === number))
+          }
+        }
+
         if (group === "feed" || group === "blog-post") {
           expect(item.files).toContainEqual(
             expect.objectContaining({

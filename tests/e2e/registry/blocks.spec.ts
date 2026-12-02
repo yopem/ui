@@ -145,6 +145,12 @@ for (const provider of ["base-ui", "ark-ui"]) {
 
             const panel = mobile ? page.getByRole("dialog") : preview
 
+            if (number === 16) {
+              await titleArea
+                .getByRole("searchbox", { name: "Search navigation" })
+                .fill("hIsToRy")
+            }
+
             if (mobile)
               await expect(async () => {
                 if (!(await panel.isVisible())) await toggle.click()
@@ -161,7 +167,28 @@ for (const provider of ["base-ui", "ark-ui"]) {
               await expect(viewport).toBeVisible()
             }
 
-            if (number === 6) {
+            if (number === 3 || number === 4) {
+              const link = panel.getByRole("link", {
+                name: "Project Structure",
+                exact: true,
+              })
+
+              await link.click()
+              await expect(link).toHaveAttribute("data-active", "true")
+              await expect(
+                titleArea.getByRole("heading", { name: "Project Structure" }),
+              ).toBeVisible()
+            } else if (number === 16) {
+              await expect(
+                panel.getByRole("link", { name: "Starred", exact: true }),
+              ).toHaveCount(0)
+              await panel
+                .getByRole("link", { name: "History", exact: true })
+                .click()
+              await expect(
+                titleArea.getByRole("heading", { name: "History" }),
+              ).toBeVisible()
+            } else if (number === 6) {
               await panel
                 .getByRole("button", { name: "Getting Started", exact: true })
                 .click()

@@ -3,7 +3,6 @@
 import type { ComponentProps, MouseEvent, ReactNode } from "react"
 
 import { BlockSelect } from "@registry/components/blocks/block-select"
-import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import { useEventCallback } from "@registry/hooks/use-event-callback"
@@ -16,13 +15,7 @@ import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import {
   Sidebar,
   SidebarContent,
-  SidebarGroup,
-  SidebarGroupLabel,
   SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarMenuText,
   SidebarProvider,
   SidebarRail,
 } from "@registry/providers/base-ui/components/ui/sidebar"
@@ -31,7 +24,6 @@ import * as stylex from "@stylexjs/stylex"
 import {
   BellIcon,
   CheckIcon,
-  FileTextIcon,
   GlobeIcon,
   HomeIcon,
   KeyboardIcon,
@@ -44,6 +36,8 @@ import {
   VideoIcon,
 } from "lucide-react"
 import { useState } from "react"
+
+import { SidebarNavigationGroups, SidebarWorkspace } from "./sidebar-workspace"
 
 const groups = [
   {
@@ -152,28 +146,12 @@ export function Sidebar13({
                 <Text>Settings</Text>
               </SidebarHeader>
               <SidebarContent>
-                {groups.map((group) => (
-                  <SidebarGroup key={group.title}>
-                    <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
-                    <SidebarMenu>
-                      {group.items.map((label) => (
-                        <SidebarMenuItem key={label}>
-                          <SidebarMenuButton
-                            data-block-hover="control"
-                            isActive={label === selected}
-                            data-selection={label}
-                            onClick={handleSelection}
-                          >
-                            {navigationIcons.get(label) ?? (
-                              <FileTextIcon aria-hidden="true" size={16} />
-                            )}
-                            <SidebarMenuText>{label}</SidebarMenuText>
-                          </SidebarMenuButton>
-                        </SidebarMenuItem>
-                      ))}
-                    </SidebarMenu>
-                  </SidebarGroup>
-                ))}
+                <SidebarNavigationGroups
+                  groups={groups}
+                  navigationIcons={navigationIcons}
+                  selected={selected}
+                  handleSelection={handleSelection}
+                />
               </SidebarContent>
               <SidebarRail />
             </Sidebar>

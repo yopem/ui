@@ -680,6 +680,12 @@ const contentBlocks = [
   items: [description: string, parts: string[], dependencies?: string[]][]
 }[]
 
+const sidebarHelpers = [
+  { file: "sidebar-disclosures", variants: [7, 8, 10, 15, 16] },
+  { file: "sidebar-account", variants: [7, 8, 9, 12, 15, 16] },
+  { file: "sidebar-calendars", variants: [12, 15] },
+]
+
 const existingBlocks: SourceItem[] = [
   ...definitions,
   ...headerDefinitions.map(([description, ...parts], index) => {
@@ -752,6 +758,13 @@ const existingBlocks: SourceItem[] = [
           : []),
         ...(auth && (name.endsWith("-04") || name.endsWith("-05"))
           ? ["components/blocks/auth-extras.tsx"]
+          : []),
+        ...(sidebar
+          ? sidebarHelpers.flatMap(({ file, variants }) =>
+              variants.includes(Number(name.slice(-2)))
+                ? [`components/blocks/${file}.tsx`]
+                : [],
+            )
           : []),
       ].map((path) => ({
         path,

@@ -2,23 +2,12 @@
 
 import type { MouseEvent } from "react"
 
-import {
-  SidebarWorkspace,
-  SidebarIdentity,
-} from "@registry/components/blocks/sidebar-workspace"
 import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import {
   Sidebar,
   SidebarContent,
-  SidebarGroup,
-  SidebarGroupLabel,
   SidebarHeader,
-  SidebarMenu,
-  SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
@@ -27,6 +16,12 @@ import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { GalleryVerticalEndIcon } from "lucide-react"
 import { useId, useState } from "react"
+
+import {
+  SidebarDocumentationSections,
+  SidebarWorkspace,
+  SidebarIdentity,
+} from "./sidebar-workspace"
 
 const sections = [
   { title: "Getting Started", items: ["Installation", "Project Structure"] },
@@ -112,30 +107,12 @@ export function Sidebar03() {
           />
         </SidebarHeader>
         <SidebarContent>
-          {sections.map((section) => (
-            <SidebarGroup key={section.title}>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarGroupLabel>{section.title}</SidebarGroupLabel>
-                  <SidebarMenuSub>
-                    {section.items.map((label) => (
-                      <SidebarMenuSubItem key={label}>
-                        <SidebarMenuSubButton
-                          data-block-hover="control"
-                          href={`#${contentId}`}
-                          isActive={selected === label}
-                          data-selection={label}
-                          onClick={handleSelection}
-                        >
-                          {label}
-                        </SidebarMenuSubButton>
-                      </SidebarMenuSubItem>
-                    ))}
-                  </SidebarMenuSub>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroup>
-          ))}
+          <SidebarDocumentationSections
+            sections={sections}
+            contentId={contentId}
+            selected={selected}
+            handleSelection={handleSelection}
+          />
         </SidebarContent>
         <SidebarRail />
       </Sidebar>

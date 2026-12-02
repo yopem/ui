@@ -3,18 +3,7 @@
 import type { ComponentProps, MouseEvent, ReactNode } from "react"
 
 import { BlockSelect } from "@registry/components/blocks/block-select"
-import {
-  sidebarLayoutStyles,
-  SidebarIdentity,
-  SidebarWorkspace,
-  sidebarWorkspaceOptions,
-} from "@registry/components/blocks/sidebar-workspace"
 import { useEventCallback } from "@registry/hooks/use-event-callback"
-import {
-  Collapsible,
-  CollapsiblePanel,
-  CollapsibleTrigger,
-} from "@registry/providers/base-ui/components/ui/collapsible"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import {
   Popover,
@@ -24,13 +13,10 @@ import {
 import {
   Sidebar,
   SidebarContent,
-  SidebarGroup,
-  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuText,
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
@@ -40,10 +26,8 @@ import * as stylex from "@stylexjs/stylex"
 import { GalleryVerticalEndIcon } from "lucide-react"
 import { EllipsisIcon } from "lucide-react"
 import {
-  ChevronRightIcon,
   BlocksIcon,
   CalendarIcon,
-  FileTextIcon,
   HomeIcon,
   InboxIcon,
   MessageCircleQuestionIcon,
@@ -53,6 +37,14 @@ import {
   Trash2Icon,
 } from "lucide-react"
 import { useState } from "react"
+
+import { SidebarWorkspaceSections } from "./sidebar-disclosures"
+import {
+  SidebarNavigationGroups,
+  SidebarIdentity,
+  SidebarWorkspace,
+  sidebarWorkspaceOptions,
+} from "./sidebar-workspace"
 
 const workspaces = [
   {
@@ -185,65 +177,18 @@ export function Sidebar10({
           />
         </SidebarHeader>
         <SidebarContent>
-          <SidebarGroup>
-            <SidebarGroupLabel>Workspaces</SidebarGroupLabel>
-            {workspaces.map((workspace) => (
-              <Collapsible key={workspace.name}>
-                <CollapsibleTrigger
-                  data-block-hover="control"
-                  xstyle={sidebarLayoutStyles.row}
-                >
-                  {workspace.name}
-                  <ChevronRightIcon
-                    aria-hidden="true"
-                    size={14}
-                    {...stylex.props(sidebarLayoutStyles.chevron)}
-                  />
-                </CollapsibleTrigger>
-                <CollapsiblePanel>
-                  <SidebarMenu>
-                    {workspace.pages.map((label) => (
-                      <SidebarMenuItem key={label}>
-                        <SidebarMenuButton
-                          data-block-hover="control"
-                          isActive={label === selected}
-                          data-selection={label}
-                          onClick={handleSelection}
-                        >
-                          {navigationIcons.get(label) ?? (
-                            <FileTextIcon aria-hidden="true" size={16} />
-                          )}
-                          <SidebarMenuText>{label}</SidebarMenuText>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    ))}
-                  </SidebarMenu>
-                </CollapsiblePanel>
-              </Collapsible>
-            ))}
-          </SidebarGroup>
-          {groups.map((group) => (
-            <SidebarGroup key={group.title}>
-              <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
-              <SidebarMenu>
-                {group.items.map((label) => (
-                  <SidebarMenuItem key={label}>
-                    <SidebarMenuButton
-                      data-block-hover="control"
-                      isActive={label === selected}
-                      data-selection={label}
-                      onClick={handleSelection}
-                    >
-                      {navigationIcons.get(label) ?? (
-                        <FileTextIcon aria-hidden="true" size={16} />
-                      )}
-                      <SidebarMenuText>{label}</SidebarMenuText>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroup>
-          ))}
+          <SidebarWorkspaceSections
+            workspaces={workspaces}
+            navigationIcons={navigationIcons}
+            selected={selected}
+            handleSelection={handleSelection}
+          />
+          <SidebarNavigationGroups
+            groups={groups}
+            navigationIcons={navigationIcons}
+            selected={selected}
+            handleSelection={handleSelection}
+          />
         </SidebarContent>
         <SidebarRail />
       </Sidebar>

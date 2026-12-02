@@ -2,26 +2,15 @@
 
 import type { MouseEvent } from "react"
 
-import {
-  sidebarLayoutStyles,
-  SidebarWorkspace,
-} from "@registry/components/blocks/sidebar-workspace"
+import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
 import { HStack } from "@registry/components/ui/hstack"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import { useEventCallback } from "@registry/hooks/use-event-callback"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import {
-  Menu,
-  MenuTrigger,
-  MenuPopup,
-  MenuRadioGroup,
-  MenuRadioItem,
-} from "@registry/providers/base-ui/components/ui/menu"
-import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarHeader,
@@ -43,6 +32,8 @@ import {
   TrashIcon,
 } from "lucide-react"
 import { useRef, useState } from "react"
+
+import { SidebarAccount } from "./sidebar-account"
 
 const messages = [
   {
@@ -239,34 +230,11 @@ export function Sidebar09() {
                 </SidebarMenu>
               </SidebarGroup>
             </SidebarContent>
-            <SidebarFooter>
-              <Menu>
-                <MenuTrigger
-                  data-block-hover="control"
-                  xstyle={sidebarLayoutStyles.row}
-                >
-                  Account
-                </MenuTrigger>
-                <MenuPopup portalProps={sidebarPortalProps}>
-                  <MenuRadioGroup value={selected}>
-                    <MenuRadioItem
-                      value="Profile"
-                      data-selection="Profile"
-                      onClick={handleFolderSelection}
-                    >
-                      Profile
-                    </MenuRadioItem>
-                    <MenuRadioItem
-                      value="Preferences"
-                      data-selection="Preferences"
-                      onClick={handleFolderSelection}
-                    >
-                      Preferences
-                    </MenuRadioItem>
-                  </MenuRadioGroup>
-                </MenuPopup>
-              </Menu>
-            </SidebarFooter>
+            <SidebarAccount
+              selected={selected}
+              portalProps={sidebarPortalProps}
+              handleSelection={handleFolderSelection}
+            />
           </Sidebar>
           <Sidebar collapsible="none" xstyle={styles.messages}>
             <SidebarHeader>
