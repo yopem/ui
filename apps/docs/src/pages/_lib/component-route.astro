@@ -1,0 +1,34 @@
+---
+import type { ComponentProvider } from "@/catalog/provider"
+
+import { loadComponent } from "@/catalog/catalog-routes"
+import { ComponentPage } from "@/catalog/component-page"
+import { getCatalogItem } from "@/catalog/components"
+import { componentPath } from "@/catalog/provider"
+import Docs from "@/layouts/docs.astro"
+
+interface Props {
+  name: string
+  provider: ComponentProvider
+}
+
+const { name, provider } = Astro.props
+
+const data = await loadComponent(name, provider)
+
+if (!data) throw new Error(`Missing component documentation: ${name}`)
+
+const title = getCatalogItem(name, provider)?.title ?? data.title
+
+const suffix = provider === "ark-ui" ? " · Ark UI" : ""
+
+const canonical = componentPath(`/components/${name}`, provider)
+---
+
+<Docs
+  title={`${title}${suffix} · Yopem UI`}
+  description={`${title} source, preview, usage, and API reference for React and StyleX${suffix}.`}
+  {canonical}
+>
+  <ComponentPage {data} {name} {provider} client:load />
+</Docs>

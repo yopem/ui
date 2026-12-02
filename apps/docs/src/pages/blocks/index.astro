@@ -1,0 +1,12 @@
+---
+import Docs from "@/layouts/docs.astro"
+
+import { BlockGallery } from "@/pages/_islands/block-gallery"
+
+const description =
+  "Browse live blocks for settings, directories, and page sections. Open a preview or view its source and install command."
+---
+
+<Docs title="Blocks · Yopem UI" {description} canonical="/blocks">
+  <BlockGallery {description} client:load />
+</Docs>

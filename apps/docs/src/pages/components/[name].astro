@@ -1,0 +1,14 @@
+---
+import ComponentRoute from "@/pages/_lib/component-route.astro"
+import { catalogPaths } from "@/pages/_lib/catalog-paths"
+
+export function getStaticPaths() {
+  return catalogPaths("base-ui")
+}
+
+const { name } = Astro.params
+
+if (!name) throw new Error("Missing component name")
+---
+
+<ComponentRoute {name} provider="base-ui" />

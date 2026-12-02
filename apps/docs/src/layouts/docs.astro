@@ -1,0 +1,41 @@
+---
+import "@fontsource-variable/geist"
+import "@fontsource-variable/geist-mono"
+import "@/styles.css"
+
+import { getRootThemeProps, ThemeScript } from "@registry/theme/theme"
+
+import { createSeo, siteJsonLd, siteOrigin } from "@/lib/seo"
+
+interface Props {
+  title: string
+  description: string
+  canonical: string | URL
+}
+
+const { title, description, canonical } = Astro.props
+
+const url = new URL(canonical, siteOrigin)
+
+const { className } = getRootThemeProps("light")
+
+const { meta, pageJsonLd } = createSeo({ title, description, canonical: url })
+---
+
+<!doctype html>
+<html class={className} data-theme="light" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ThemeScript />
+    <title>{title}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={url.href} />
+    {meta.map(({ content, name, property }) => <meta {content} {name} {property} />)}
+    <script is:inline type="application/ld+json" set:html={siteJsonLd} />
+    <script is:inline type="application/ld+json" set:html={pageJsonLd} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

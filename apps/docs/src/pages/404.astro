@@ -1,0 +1,11 @@
+---
+import Docs from "@/layouts/docs.astro"
+
+import { NotFound } from "./_islands/not-found"
+
+const description = "This address does not match a documentation page."
+---
+
+<Docs title="Page not found · Yopem UI" {description} canonical="/404">
+  <NotFound {description} client:load />
+</Docs>

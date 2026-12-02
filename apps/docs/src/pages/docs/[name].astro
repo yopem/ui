@@ -1,0 +1,28 @@
+---
+import type { InferGetStaticPropsType } from "astro"
+
+import { getDocumentation } from "@/catalog/docs.functions"
+import Docs from "@/layouts/docs.astro"
+
+import { Guide } from "@/pages/_islands/guide"
+import { guideMetadata } from "@/pages/_lib/guide-metadata"
+
+export function getStaticPaths() {
+  return guideMetadata.map((guide) => ({
+    params: { name: guide.name },
+    props: guide,
+  }))
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+
+const { name, title, description } = Astro.props
+
+const themeFiles = name === "theming"
+  ? (await getDocumentation({ data: "theme" })).files.filter(({ path }) => path.startsWith("theme/"))
+  : []
+---
+
+<Docs {title} {description} canonical={`/docs/${name}`}>
+  <Guide {name} {themeFiles} client:load />
+</Docs>

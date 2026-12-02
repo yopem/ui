@@ -29,8 +29,8 @@ export const siteJsonLd = JSON.stringify({
 }).replaceAll("<", "\\u003c")
 
 interface SeoOptions {
+  canonical: URL
   description: string
-  path: string
   title: string
 }
 
@@ -42,14 +42,13 @@ export function createSitemap(paths: string[]) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`
 }
 
-export function createSeo({ description, path, title }: SeoOptions) {
-  const url = new URL(path, siteOrigin).href
+export function createSeo({ canonical, description, title }: SeoOptions) {
+  const url = canonical.href
+  const path = canonical.pathname
   const image = new URL(`/og${path === "/" ? "/index" : path}.png`, siteOrigin)
 
   return {
-    links: [{ href: url, rel: "canonical" }],
     meta: [
-      { title },
       { content: description, name: "description" },
       { content: "index, follow, max-image-preview:large", name: "robots" },
       { content: title, property: "og:title" },
@@ -71,23 +70,18 @@ export function createSeo({ description, path, title }: SeoOptions) {
       { content: image.href, name: "twitter:image" },
       { content: `${title} — ${description}`, name: "twitter:image:alt" },
     ],
-    scripts: [
-      {
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "WebPage",
-          description,
-          isPartOf: {
-            "@id": `${siteOrigin}/#website`,
-            "@type": "WebSite",
-            name: siteName,
-            url: siteOrigin,
-          },
-          name: title,
-          url,
-        }).replaceAll("<", "\\u003c"),
-        type: "application/ld+json",
+    pageJsonLd: JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      description,
+      isPartOf: {
+        "@id": `${siteOrigin}/#website`,
+        "@type": "WebSite",
+        name: siteName,
+        url: siteOrigin,
       },
-    ],
+      name: title,
+      url,
+    }).replaceAll("<", "\\u003c"),
   }
 }

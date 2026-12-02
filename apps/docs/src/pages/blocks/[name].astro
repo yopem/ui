@@ -1,0 +1,24 @@
+---
+import type { InferGetStaticPropsType } from "astro"
+
+import { blockItems } from "@registry/items/blocks"
+
+import Docs from "@/layouts/docs.astro"
+
+import { BlockFrame } from "@/pages/_islands/block-frame"
+
+export function getStaticPaths() {
+  return blockItems.map(({ name, description }) => ({
+    params: { name },
+    props: { name, description },
+  }))
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+
+const { name, description } = Astro.props
+---
+
+<Docs title={`${name} · Yopem UI`} {description} canonical={`/blocks/${name}`}>
+  <BlockFrame {name} client:load />
+</Docs>
