@@ -5,7 +5,7 @@ import { CopyableCode } from "@/catalog/code-block"
 
 import { useChartPreviewParts } from "./preview-parts"
 
-export const chartUsageSources = {
+const chartUsageSources = {
   area: `"use client"
 
 import { Chart, ChartContainer, ChartLegendContent, ChartTooltipContent } from "@/components/ui/chart"
