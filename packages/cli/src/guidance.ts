@@ -42,6 +42,10 @@ Init installs the base files. Install each component before you use it.
 - Keep \`${imports.css}\` loaded at the application root.
 - Use the installed source and component documentation as the API reference.
 - Use CSS custom properties for semantic colors, spacing, and typography.
+- Use AbsoluteCenter and Float in a positioned parent. Use logical placement on Float.
+- Use \`variant="card"\` on Table for a card surface.
+- Set the size and variant on TabsList. Use the Ark LocaleProvider for right-to-left tabs.
+- Set placement on \`createToaster\` for a custom toast position. Use logical start and end values.
 - Keep light and dark themes usable.
 - Keep accessible names, form labels, and visible focus styles.
 - Preserve keyboard operation, focus management, and reduced motion.

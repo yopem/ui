@@ -12,6 +12,10 @@ The first release is copy/paste-only and does not publish an npm package.
 - Export components by name from `components/ui/<name>/index.ts`.
 - Keep public aliases on the same native part. Export Ark Svelte namespaces for upstream primitives.
 - Use native attributes, `data-slot` selectors, and CSS custom properties instead of StyleX helpers.
+- Use `axis` on AbsoluteCenter and logical `placement` on Float. Put both components in a positioned parent.
+- Use `variant="card"` on Table for a card surface. Use `rowBorders` for row dividers.
+- Set `size` and `variant` on TabsList. Use the Ark LocaleProvider for right-to-left tabs.
+- Set `placement` on `createToaster` for a custom toast position. Use logical start and end values.
 - Call the accessor from `useAutocompleteFilter` or `useComboboxFilter` to read its filter methods.
 - Use `SidebarMobileContent` inside an Ark Dialog positioner. Give it an accessible name.
 - Use Svelte 5 examples. Do not copy React props, callbacks, or composition rules into Svelte guidance.

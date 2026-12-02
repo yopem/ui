@@ -21,7 +21,9 @@ const cssNotes = new Set([
 const nativeNotes = new Map<string, string[]>([
   [
     "absolute-center",
-    ["Use CSS inset and translate properties to center on one axis."],
+    [
+      "Set axis to horizontal or vertical to center on one axis. The default is both.",
+    ],
   ],
   [
     "autocomplete",
@@ -35,7 +37,18 @@ const nativeNotes = new Map<string, string[]>([
       "Call useComboboxFilter in the component script. Call the returned accessor to get contains, startsWith, and endsWith.",
     ],
   ],
-  ["float", ["Set logical CSS inset properties to change the position."]],
+  [
+    "float",
+    [
+      "Set placement to a side or center alignment. The default is top-end. Start and end follow the text direction.",
+    ],
+  ],
+  [
+    "chart",
+    [
+      "Pass items to set legend rows. Use nameKey to find a series key in each row or its payload. Use snippets to format tooltip values.",
+    ],
+  ],
   [
     "form",
     [
@@ -55,7 +68,27 @@ const nativeNotes = new Map<string, string[]>([
       "Use SidebarMobileContent inside an Ark Dialog positioner. Give it an accessible name. Use useSidebar inside SidebarProvider to read sidebar state.",
     ],
   ],
-  ["table", ["Use Card around Table for a card surface."]],
+  [
+    "table",
+    [
+      "Set variant to card to give the table body a card surface. Set rowBorders to add row dividers.",
+    ],
+  ],
+  [
+    "tabs",
+    [
+      "Set size on TabsList to set the default size for its tabs. Set size on a tab to override the list size.",
+      "Set variant to underline to show a line indicator. Use the Ark LocaleProvider for right-to-left tabs.",
+      "Render TabsPrimitive.Indicator when you supply a custom list host and need a selection indicator.",
+    ],
+  ],
+  [
+    "toast",
+    [
+      "Set placement on createToaster and pass the toaster to ToastProvider. The shared manager uses bottom-end.",
+      "Use top or bottom for center placement. Add -start or -end for a logical edge. Set dir or use the Ark LocaleProvider.",
+    ],
+  ],
   [
     "toolbar",
     [
@@ -64,7 +97,7 @@ const nativeNotes = new Map<string, string[]>([
   ],
 ])
 
-function componentProps(source: string) {
+function componentProps(source: string, typesSource?: string) {
   const script = Array.from(
     source.matchAll(
       /<script\b(?:"[^"]*"|'[^']*'|[^'">])*?>([\s\S]*?)<\/script>/g,
@@ -86,10 +119,10 @@ function componentProps(source: string) {
 
   function visit(node: ts.Node) {
     if (ts.isPropertySignature(node) && node.type) {
-      const name = node.name.getText(file)
+      const name = node.name.getText()
       props.set(name, {
         name,
-        type: node.type.getText(file),
+        type: node.type.getText(),
         description: node.questionToken
           ? "Optional component property."
           : "Required component property.",
@@ -102,9 +135,32 @@ function componentProps(source: string) {
       node.types.forEach(visit)
   }
 
+  function visitProps(type: ts.TypeNode) {
+    if (!typesSource || !ts.isTypeReferenceNode(type)) {
+      visit(type)
+
+      return
+    }
+
+    const types = ts.createSourceFile(
+      "types.ts",
+      typesSource,
+      ts.ScriptTarget.Latest,
+      true,
+    )
+
+    const name = type.typeName.getText()
+
+    const alias = types.statements
+      .filter(ts.isTypeAliasDeclaration)
+      .find((entry) => entry.name.text === name)
+
+    if (alias) visit(alias.type)
+  }
+
   for (const statement of file.statements) {
     if (ts.isTypeAliasDeclaration(statement) && statement.name.text === "Props")
-      visit(statement.type)
+      visitProps(statement.type)
 
     if (ts.isVariableStatement(statement)) {
       for (const declaration of statement.declarationList.declarations) {
@@ -114,7 +170,7 @@ function componentProps(source: string) {
           ts.isCallExpression(declaration.initializer) &&
           declaration.initializer.expression.getText(file) === "$props"
         )
-          visit(declaration.type)
+          visitProps(declaration.type)
       }
     }
   }
@@ -204,6 +260,10 @@ export function getSvelteApi(item: RegistryItem, preview: string) {
 
   if (!barrel?.content) throw new Error(`Missing Svelte barrel: ${item.name}`)
 
+  const typesSource = item.files.find(
+    (file) => file.path === `components/ui/${item.name}/types.ts`,
+  )?.content
+
   const parts = Array.from(
     barrel.content.matchAll(
       /export\s*\{\s*default as (\w+)\s*\}\s*from\s*["']\.\/([^"']+)["']/g,
@@ -224,7 +284,7 @@ export function getSvelteApi(item: RegistryItem, preview: string) {
           ? `Accepts native ${element} attributes and events.`
           : `Import ${name} from the ${item.name} component directory.`
 
-      return { name, description, props: componentProps(content) }
+      return { name, description, props: componentProps(content, typesSource) }
     },
   )
 
