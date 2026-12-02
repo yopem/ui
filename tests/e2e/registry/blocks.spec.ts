@@ -46,7 +46,13 @@ for (const provider of ["base-ui", "ark-ui"]) {
         })
 
         expect(response?.status()).toBe(200)
-        const preview = page.getByRole("main", { name: `${slug} preview` })
+
+        const preview = page.getByRole("main", {
+          name: `${slug} preview`,
+          includeHidden: true,
+        })
+
+        await expect(preview).toHaveAttribute("data-provider", provider)
 
         if (group === "sidebar") {
           if (number === 13) {

@@ -75,8 +75,12 @@ test("both provider inventories keep public file paths and resolve canonical sou
         ["ark-ui", ark],
       ] as const) {
         const path = getSourcePath(file, provider)
+
+        const sharedOrOverride =
+          provider === "ark-ui" ? (file.arkPath ?? file.path) : file.path
+
         expect(path).toBe(
-          paired ? `providers/${provider}/${file.path}` : file.path,
+          paired ? `providers/${provider}/${file.path}` : sharedOrOverride,
         )
         expect(await Bun.file(resolve(sourceRoot, path)).exists()).toBe(true)
         const published = listing.items.find(({ name }) => name === item.name)
