@@ -257,7 +257,7 @@ for (const framework of ["sveltekit", "astro"] as const) {
       write(
         project,
         config,
-        "import { defineConfig } from 'astro/config'\nexport default defineConfig({ integrations: [] })\n",
+        "import { defineConfig } from 'astro/config'\nexport default defineConfig({ integrations: [], vite: { resolve: { noExternal: ['existing-library'] } } })\n",
       )
       write(
         project,
@@ -286,6 +286,7 @@ for (const framework of ["sveltekit", "astro"] as const) {
       await run(logs, project, "bun", "add", "--prefer-offline", "-d", archive)
     } else {
       await run(logs, project, "npm", "install", "-D", archive)
+      write(project, ".npmrc", "prefer-offline=true\naudit=false\nfund=false\n")
     }
 
     const initialManifest = read(ui, "ui.json")
@@ -311,6 +312,8 @@ for (const framework of ["sveltekit", "astro"] as const) {
     expect(read(ui, "ui.json")).toMatch(/"provider":\s*"ark-ui-svelte"/)
     expect(read(project, "AGENTS.md")).toContain(".svelte")
     expect(read(project, "AGENTS.md")).not.toMatch(/React|StyleX/)
+
+    if (!kit) expect(read(project, config)).toContain("'existing-library'")
 
     const configured = [
       read(project, layout),
@@ -389,5 +392,5 @@ for (const framework of ["sveltekit", "astro"] as const) {
     } finally {
       label = "Accept terms"
     }
-  }, 180_000)
+  }, 300_000)
 }

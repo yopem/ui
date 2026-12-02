@@ -1666,6 +1666,60 @@ function svelteKitConfig(
   return applyEdits(content, edits)
 }
 
+function includeArkSvelte(
+  source: ts.SourceFile,
+  config: ts.ObjectLiteralExpression,
+  path: string,
+  edits: Edit[],
+) {
+  const name = "@ark-ui/svelte"
+  const entry = JSON.stringify(name)
+  const setting = `noExternal: [${entry}]`
+  const vite = property(config, "vite")
+
+  if (!vite) {
+    addProperty(source, config, `vite: { resolve: { ${setting} } }`, edits)
+
+    return
+  }
+
+  const viteOptions = objectValue(vite, path)
+  const resolution = property(viteOptions, "resolve")
+
+  if (!resolution) {
+    addProperty(source, viteOptions, `resolve: { ${setting} }`, edits)
+
+    return
+  }
+
+  const resolveOptions = objectValue(resolution, path)
+  const value = property(resolveOptions, "noExternal")?.initializer
+
+  if (!value) {
+    addProperty(source, resolveOptions, setting, edits)
+  } else if (ts.isArrayLiteralExpression(value)) {
+    if (
+      !value.elements.some(
+        (item) => ts.isStringLiteral(item) && item.text === name,
+      )
+    ) {
+      addArrayEntries(source, value, [entry], edits)
+    }
+  } else if (value.kind !== ts.SyntaxKind.TrueKeyword) {
+    if (!ts.isStringLiteral(value) && !ts.isRegularExpressionLiteral(value)) {
+      throw new Error(`Unsupported Vite noExternal in ${path}`)
+    }
+
+    if (ts.isStringLiteral(value) && value.text === name) return
+
+    edits.push({
+      start: value.getStart(source),
+      end: value.end,
+      text: `[${value.getText(source)}, ${entry}]`,
+    })
+  }
+}
+
 function astroSvelteConfig(content: string, path: string) {
   const source = parsed(path, content)
   const config = configObject(source, path)
@@ -1695,16 +1749,15 @@ function astroSvelteConfig(content: string, path: string) {
     }
 
     if (
-      list.elements.some(
+      !list.elements.some(
         (entry) =>
           ts.isCallExpression(entry) &&
           ts.isIdentifier(entry.expression) &&
           entry.expression.text === binding,
       )
-    )
-      return content
-
-    addArrayEntries(source, list, [integration], edits)
+    ) {
+      addArrayEntries(source, list, [integration], edits)
+    }
   } else {
     addProperty(source, config, `integrations: [${integration}]`, edits)
   }
@@ -1715,6 +1768,8 @@ function astroSvelteConfig(content: string, path: string) {
       end: 0,
       text: 'import yopemSvelte from "@astrojs/svelte"\n',
     })
+
+  includeArkSvelte(source, config, path, edits)
 
   return applyEdits(content, edits)
 }
