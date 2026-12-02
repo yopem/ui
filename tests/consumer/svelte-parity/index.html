@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Svelte parity</title>
+  </head>
+  <body>
+    <main id="fixture"></main>
+    <script type="module">
+      import "@registry/providers/ark-ui-svelte/styles/styles.css"
+      import { mount } from "svelte"
+
+      import Parity from "./Parity.svelte"
+
+      mount(Parity, {
+        target: document.querySelector("#fixture"),
+        props: {
+          scenario: new URLSearchParams(location.search).get("parity") ?? "",
+        },
+      })
+    </script>
+  </body>
+</html>
