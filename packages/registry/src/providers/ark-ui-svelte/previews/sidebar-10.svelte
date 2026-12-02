@@ -2,4 +2,4 @@
   import Sidebar10 from "@registry/providers/ark-ui-svelte/components/blocks/sidebar-10.svelte"
 </script>
 
-<Sidebar10 />
+<Sidebar10 defaultOpen={false} />
