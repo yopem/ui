@@ -30,7 +30,7 @@
     "typecheck": "astro check"
   },
   "dependencies": {
-    "@ark-ui/react": "^5.40.1",
+    "@ark-ui/react": "catalog:",
     "@astrojs/react": "^7.1.9",
     "@astrojs/svelte": "^9.1.6",
     "@daypicker/react": "catalog:",
@@ -40,12 +40,12 @@
     "@mdx-js/rollup": "^3.1.1",
     "@remixicon/react": "^4.9.0",
     "@resvg/resvg-js": "^2.6.2",
-    "@shikijs/core": "^4.6.0",
-    "@shikijs/engine-javascript": "^4.6.0",
-    "@shikijs/langs": "^4.6.0",
-    "@shikijs/themes": "^4.6.0",
+    "@shikijs/core": "catalog:",
+    "@shikijs/engine-javascript": "catalog:",
+    "@shikijs/langs": "catalog:",
+    "@shikijs/themes": "catalog:",
     "@stylexjs/stylex": "catalog:",
-    "@tanstack/charts": "^1.5.0",
+    "@tanstack/charts": "catalog:",
     "@tanstack/react-table": "^9.3.1",
     "astro": "^7.4.14",
     "d3-shape": "^3.2.1",
@@ -55,7 +55,7 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "satori": "^0.64.3",
-    "svelte": "^5.59.2",
+    "svelte": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -76,8 +76,8 @@
     "effect": "4.2.0",
     "oxc-transform-react": "^0.158.0",
     "remark-gfm": "^4.0.1",
-    "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "vite": "^8.4.1",
+    "typescript": "catalog:typescript-compat",
+    "vite": "catalog:",
     "wrangler": "4.170.0"
   }
 }

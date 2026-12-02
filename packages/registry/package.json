@@ -17,20 +17,20 @@
     "typecheck:svelte": "svelte-check --tsconfig ./tsconfig.svelte.json --fail-on-warnings"
   },
   "dependencies": {
-    "@ark-ui/react": "^5.40.1",
+    "@ark-ui/react": "catalog:",
     "@ark-ui/svelte": "^5.25.2",
     "@base-ui/react": "^1.9.0",
     "@daypicker/react": "catalog:",
     "@lucide/svelte": "^1.86.0",
-    "@shikijs/core": "^4.6.0",
-    "@shikijs/engine-javascript": "^4.6.0",
-    "@shikijs/langs": "^4.6.0",
-    "@shikijs/themes": "^4.6.0",
+    "@shikijs/core": "catalog:",
+    "@shikijs/engine-javascript": "catalog:",
+    "@shikijs/langs": "catalog:",
+    "@shikijs/themes": "catalog:",
     "@stylexjs/stylex": "catalog:",
-    "@tanstack/charts": "^1.5.0",
+    "@tanstack/charts": "catalog:",
     "clsx": "^2.1.1",
     "lucide-react": "catalog:",
-    "svelte": "^5.59.2",
+    "svelte": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -43,7 +43,7 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "svelte-check": "^4.7.9",
-    "typescript": "^6.0.2",
+    "typescript": "catalog:typescript-compat",
     "typescript-api": "catalog:"
   },
   "peerDependencies": {
