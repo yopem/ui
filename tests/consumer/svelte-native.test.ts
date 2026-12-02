@@ -15,6 +15,7 @@ const example = `<script lang="ts">
   import { onMount } from "svelte"
   import { Checkbox } from "@consumer/ui/widgets/checkbox"
   import { Dialog, DialogBackdrop, DialogClose, DialogDescription, DialogPopup, DialogPortal, DialogTitle, DialogTrigger, DialogViewport } from "@consumer/ui/widgets/dialog"
+  import Team from "@consumer/ui/sections/blocks/team-05.svelte"
   import Login from "@consumer/ui/sections/blocks/login-01.svelte"
 
   let ready = $state(false)
@@ -37,6 +38,7 @@ const example = `<script lang="ts">
       </DialogViewport>
     </DialogPortal>
   </Dialog>
+  <section aria-label="Team fixture"><Team /></section>
   <Login onSubmit={(data) => { email = String(data.get("email")) }} />
   <output>{email}</output>
 </main>
@@ -195,6 +197,11 @@ async function checkBrowser(output: string, framework: string, logs: string[]) {
         expect(response?.status()).toBe(200)
         await ssr.locator('main[data-ready="false"]').waitFor()
         await ssr
+          .getByRole("region", { name: "Team fixture" })
+          .locator('svg[aria-hidden="true"]')
+          .first()
+          .waitFor()
+        await ssr
           .getByRole("checkbox", { name: "Send order updates" })
           .waitFor({ state: "attached" })
         await ssr.getByRole("button", { name: "Review preferences" }).waitFor()
@@ -281,7 +288,7 @@ test("packed CLI builds and hydrates native registry source in SvelteKit and Ast
   const server = serveFiles(registry, logs)
 
   try {
-    for (const name of ["base", "checkbox", "dialog", "login-01"]) {
+    for (const name of ["base", "checkbox", "dialog", "login-01", "team-05"]) {
       const path = join(registry, "r/ark-ui-svelte", `${name}.json`)
       expect(
         await Bun.file(path).exists(),
@@ -321,7 +328,7 @@ test("packed CLI builds and hydrates native registry source in SvelteKit and Ast
         ...source,
       )
 
-      for (const name of ["checkbox", "dialog", "login-01"]) {
+      for (const name of ["checkbox", "dialog", "login-01", "team-05"]) {
         await run(
           logs,
           project,
@@ -351,6 +358,8 @@ test("packed CLI builds and hydrates native registry source in SvelteKit and Ast
       ).text()
 
       expect(lockfile).toContain('"@ark-ui/svelte"')
+      expect(lockfile).toContain('"@lucide/svelte"')
+      expect(lockfile).not.toContain("lucide-svelte")
       expect(lockfile).not.toMatch(
         /"(?:[^"\s]*\/node_modules\/|node_modules\/)?(?:react(?:-dom)?|@astrojs\/react|@ark-ui\/react|@base-ui\/react|@stylexjs\/[^"\s]+)"\s*:/,
       )
