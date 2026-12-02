@@ -24,6 +24,8 @@ build/
 /apps/docs/public/r/
 /apps/docs/public/schema/
 /packages/registry/src/docs.generated.json
+/packages/registry/src/providers/ark-ui-svelte/docs-index.generated.json
+/packages/registry/src/providers/ark-ui-svelte/docs/
 /packages/registry/src/ark-preview-generated/
 .tanstack/
 .output/

@@ -11,6 +11,20 @@ import manifest from "#manifest"
 
 const directory = join(import.meta.dirname, "providers/ark-ui-svelte")
 
+const nativeDescriptions = new Map([
+  [
+    "base",
+    "Provides native CSS tokens, reset styles, and component styles for Svelte.",
+  ],
+  ["box", "Wraps content with a native element and accepts native attributes."],
+  ["rating", "Provides a keyboard-accessible star rating with Ark UI Svelte."],
+  [
+    "input",
+    "Provides a styled text input with native attributes and Svelte value binding.",
+  ],
+  ["form", "Groups form controls for native submission and validation."],
+])
+
 function owner(path: string) {
   if (path === "styles/styles.css" || path === "styles/catalog.css")
     return "base"
@@ -158,6 +172,7 @@ export async function buildSvelteItems(version: string) {
 
     return registryItemSchema.parse({
       ...item,
+      description: nativeDescriptions.get(item.name) ?? item.description,
       $schema: "https://ui.yopem.com/schema/registry-item.json",
       registryVersion: version,
       schemaVersion: 1,

@@ -13,6 +13,7 @@ import { z } from "zod"
 
 import { componentDocs, createComponentDocs } from "./docs"
 import { compactDocs, extractDocs } from "./docs-extract"
+import { getSvelteApi } from "./svelte-docs"
 import { buildSvelteItems } from "./svelte-registry"
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
@@ -143,7 +144,56 @@ for (const item of arkItems) {
 
 await publish(arkItems, "ark-ui")
 
-await publish(await buildSvelteItems(version), "ark-ui-svelte")
+const svelteItems = await buildSvelteItems(version)
+
+const svelteRoot = resolve(root, "src/providers/ark-ui-svelte")
+
+const svelteCatalog = []
+
+for (const item of svelteItems) {
+  if (item.type !== "registry:ui" || item.categories.includes("blocks"))
+    continue
+
+  const preview = await readFile(
+    resolve(svelteRoot, "previews", `${item.name}.svelte`),
+    "utf8",
+  )
+
+  const api = getSvelteApi(item, preview)
+  item.docs = {
+    api: api.exports.map((part) => part.name),
+    usage: preview.replaceAll(
+      "@registry/providers/ark-ui-svelte/components/ui/",
+      "@/components/ui/",
+    ),
+  }
+
+  const group = item.categories.includes("layout")
+    ? "Layout"
+    : item.categories.includes("typography")
+      ? "Typography"
+      : "Components"
+
+  svelteCatalog.push({
+    name: item.name,
+    title: item.title,
+    description: item.description,
+    group,
+  })
+  await writeJson(resolve(svelteRoot, "docs", `${item.name}.json`), api)
+  await writeJson(
+    resolve(dist, "r/ark-ui-svelte/docs", `${item.name}.json`),
+    api,
+  )
+}
+
+await writeJson(resolve(svelteRoot, "docs-index.generated.json"), {
+  items: svelteCatalog,
+})
+
+await writeJson(resolve(dist, "r/ark-ui-svelte/docs.json"), svelteCatalog)
+
+await publish(svelteItems, "ark-ui-svelte")
 
 const blockNames = new Set(blockItems.map(({ name }) => name))
 
