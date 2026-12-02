@@ -2,6 +2,7 @@
 
 import type { FormEvent } from "react"
 
+import { BlockSelect } from "@registry/components/blocks/block-select"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
 import { useEventCallback } from "@registry/hooks/use-event-callback"
@@ -16,8 +17,6 @@ import { Heading } from "@registry/providers/base-ui/components/ui/heading"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { useId, useState } from "react"
-
-import { BlockSelect } from "./block-select"
 
 const languageOptions = [
   { value: "en", label: "English" },

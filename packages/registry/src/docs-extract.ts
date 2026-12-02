@@ -45,6 +45,9 @@ export function extractDocs(ark = false) {
   if (ark)
     parsed.options.paths = {
       ...parsed.options.paths,
+      "@registry/components/blocks/block-select": [
+        resolve(root, "providers/ark-ui/components/blocks/block-select.tsx"),
+      ],
       "@registry/providers/base-ui/components/ui/*": [
         resolve(root, "providers/ark-ui/components/ui/*"),
       ],
@@ -614,6 +617,10 @@ if (import.meta.main) {
           .replaceAll(
             '"@registry/components/ui/file-upload"',
             '"./file-upload"',
+          )
+          .replaceAll(
+            '"@registry/components/blocks/block-select"',
+            '"./block-select"',
           ),
       )
     }),

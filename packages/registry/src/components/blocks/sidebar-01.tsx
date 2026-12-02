@@ -2,6 +2,7 @@
 
 import type { ChangeEvent, MouseEvent } from "react"
 
+import { BlockSelect } from "@registry/components/blocks/block-select"
 import {
   SidebarIdentity,
   SidebarWorkspace,
@@ -28,8 +29,6 @@ import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { GalleryVerticalEndIcon } from "lucide-react"
 import { useState } from "react"
-
-import { BlockSelect } from "./block-select"
 
 const sections = [
   { title: "Getting Started", items: ["Installation", "Project Structure"] },

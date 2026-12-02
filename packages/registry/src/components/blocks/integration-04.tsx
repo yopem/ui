@@ -1,5 +1,6 @@
 "use client"
 
+import { BlockSelect } from "@registry/components/blocks/block-select"
 import { Stack } from "@registry/components/ui/stack"
 import { Strong } from "@registry/components/ui/strong"
 import { Text } from "@registry/components/ui/text"
@@ -10,7 +11,6 @@ import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { useId, useState } from "react"
 
-import { BlockSelect } from "./block-select"
 import { integrationStyles } from "./integration-shared"
 
 interface ActivityRun {

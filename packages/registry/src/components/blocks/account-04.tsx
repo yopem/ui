@@ -2,6 +2,7 @@
 
 import type { FormEvent } from "react"
 
+import { BlockSelect } from "@registry/components/blocks/block-select"
 import { Grid } from "@registry/components/ui/grid"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
@@ -18,8 +19,6 @@ import { Textarea } from "@registry/providers/base-ui/components/ui/textarea"
 import { tokens } from "@registry/styles/tokens.stylex"
 import * as stylex from "@stylexjs/stylex"
 import { useId, useState } from "react"
-
-import { BlockSelect } from "./block-select"
 
 const availabilityOptions = [
   { value: "available", label: "Available" },

@@ -2,6 +2,7 @@
 
 import type { ComponentProps, MouseEvent, ReactNode } from "react"
 
+import { BlockSelect } from "@registry/components/blocks/block-select"
 import {
   sidebarLayoutStyles,
   SidebarIdentity,
@@ -52,8 +53,6 @@ import {
   Trash2Icon,
 } from "lucide-react"
 import { useState } from "react"
-
-import { BlockSelect } from "./block-select"
 
 const workspaces = [
   {

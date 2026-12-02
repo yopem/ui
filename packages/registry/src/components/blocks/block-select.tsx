@@ -1,5 +1,6 @@
 "use client"
 
+import { useEventCallback } from "@registry/hooks/use-event-callback"
 import {
   Select,
   SelectItem,
@@ -32,9 +33,9 @@ export function BlockSelect({
   required,
   ...labelProps
 }: BlockSelectProps) {
-  function selectValue(nextValue: string | null) {
+  const selectValue = useEventCallback((nextValue: string | null) => {
     if (nextValue !== null) onValueChange?.(nextValue)
-  }
+  })
 
   return (
     <Select

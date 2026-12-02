@@ -1,5 +1,6 @@
 "use client"
 
+import { BlockSelect } from "@registry/components/blocks/block-select"
 import { Clipboard } from "@registry/components/ui/clipboard"
 import { Grid } from "@registry/components/ui/grid"
 import { Pre } from "@registry/components/ui/pre"
@@ -12,7 +13,6 @@ import { Label } from "@registry/providers/base-ui/components/ui/label"
 import * as stylex from "@stylexjs/stylex"
 import { useId, useState } from "react"
 
-import { BlockSelect } from "./block-select"
 import { integrationStyles } from "./integration-shared"
 
 const triggerOptions = [

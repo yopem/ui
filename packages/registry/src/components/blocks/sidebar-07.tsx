@@ -2,6 +2,7 @@
 
 import type { MouseEvent, ReactNode } from "react"
 
+import { BlockSelect } from "@registry/components/blocks/block-select"
 import {
   sidebarLayoutStyles,
   SidebarIdentity,
@@ -55,8 +56,6 @@ import {
   SquareTerminalIcon,
 } from "lucide-react"
 import { useRef, useId, useState } from "react"
-
-import { BlockSelect } from "./block-select"
 
 const sections = [
   { title: "Playground", items: ["History", "Starred", "Settings"] },

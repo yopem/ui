@@ -5,6 +5,51 @@ import { resolve } from "node:path"
 for (const provider of ["base-ui", "ark-ui"]) {
   const prefix = provider === "ark-ui" ? "ark-ui/" : ""
 
+  test(`published ${provider} block selects include their helper and dependencies`, async () => {
+    for (const name of [
+      "account-03",
+      "account-04",
+      "integration-01",
+      "integration-03",
+      "integration-04",
+      "sidebar-01",
+      "sidebar-02",
+      "sidebar-07",
+      "sidebar-10",
+      "sidebar-13",
+      "sidebar-15",
+    ]) {
+      const file = Bun.file(
+        resolve(
+          import.meta.dirname,
+          `../../apps/docs/public/r/${prefix}${name}.json`,
+        ),
+      )
+
+      const item = registryItemSchema.parse(await file.json())
+
+      expect(item.registryDependencies).toContain("select")
+      expect(item.registryDependencies).toContain("use-event-callback")
+      expect(item.registryDependencies).not.toContain("native-select")
+      expect(item.files).toContainEqual(
+        expect.objectContaining({
+          target: "@/components/blocks/block-select.tsx",
+        }),
+      )
+      expect(item.files).toContainEqual(
+        expect.objectContaining({
+          target: `@/components/blocks/${name}.tsx`,
+          content: expect.stringContaining('from "./block-select"'),
+        }),
+      )
+      expect(
+        item.dependencies.some((dependency) =>
+          dependency.startsWith("@ark-ui/react@"),
+        ),
+      ).toBe(provider === "ark-ui")
+    }
+  })
+
   for (const [group, count] of [
     ["login", 5],
     ["signup", 5],

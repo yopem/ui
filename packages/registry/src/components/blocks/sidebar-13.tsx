@@ -2,6 +2,7 @@
 
 import type { ComponentProps, MouseEvent, ReactNode } from "react"
 
+import { BlockSelect } from "@registry/components/blocks/block-select"
 import { SidebarWorkspace } from "@registry/components/blocks/sidebar-workspace"
 import { Stack } from "@registry/components/ui/stack"
 import { Text } from "@registry/components/ui/text"
@@ -43,8 +44,6 @@ import {
   VideoIcon,
 } from "lucide-react"
 import { useState } from "react"
-
-import { BlockSelect } from "./block-select"
 
 const groups = [
   {

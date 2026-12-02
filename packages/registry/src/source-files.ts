@@ -19,6 +19,7 @@ export const sourceImportReplacements = [
   ["@registry/providers/ark-ui/components/ui/", "@/components/ui/"],
   ["@registry/ark-preview-generated/", "@/components/ui/"],
   ["@registry/components/icons/", "@/components/icons/"],
+  ['"@registry/components/blocks/block-select"', '"./block-select"'],
   ["@registry/components/blocks/", "@/components/blocks/"],
   ["@registry/components/ui/", "@/components/ui/"],
   ["@registry/hooks/", "@/hooks/"],
