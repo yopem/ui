@@ -90,7 +90,7 @@
         {draft}
       </Pre><Clipboard
         data-block-hover="control"
-        aria-label="Copy route draft"
+        label="Copy route draft"
         value={draft}
         class={integrationStyles.end}
       >
