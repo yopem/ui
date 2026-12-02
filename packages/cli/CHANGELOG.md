@@ -1,5 +1,38 @@
 # @yopem-ui/cli
 
+## 0.8.0
+
+### Minor Changes
+
+- [`a219ddb`](https://github.com/yopem/ui/commit/a219ddb69f7c37af205b11cf72af00d66169535e)
+  Thanks [@karyanayandi](https://github.com/karyanayandi)! - feat(cli): choose
+  UI framework in Astro
+
+  Offer React and Svelte when both are present. Keep the saved provider\nand
+  explicit provider flags. Test cancellation before file writes.
+
+- [`e5cc676`](https://github.com/yopem/ui/commit/e5cc676834092ba60855abd42750ba1ce58e7fc5)
+  Thanks [@karyanayandi](https://github.com/karyanayandi)! - feat(cli): install
+  Svelte sources
+
+  Configure native Svelte projects and map shared package imports.\nExercise
+  install and update with SvelteKit and Astro fixtures.
+
+### Patch Changes
+
+- [`594fc6d`](https://github.com/yopem/ui/commit/594fc6db7e886c2b3e118dfb449cd778007ea9fc)
+  Thanks [@karyanayandi](https://github.com/karyanayandi)! - fix: use lowercase
+  Astro and Svelte paths
+
+  Use lowercase filenames in docs examples and generated test projects. Prefer
+  layout.astro while supporting existing consumer layouts.
+
+- [`23780b6`](https://github.com/yopem/ui/commit/23780b60815272e6ff38340df1c1fbd9efc8b598)
+  Thanks [@karyanayandi](https://github.com/karyanayandi)! - fix(cli): configure
+  SvelteKit aliases
+
+  Keep aliases available in shared Svelte workspaces.
+
 ## 0.7.0
 
 ### Minor Changes
