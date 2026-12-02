@@ -1547,10 +1547,49 @@
     max-block-size: 18rem;
     overflow: auto;
   }
+  :where([data-slot="toast-viewport"]) {
+    --toast-inset: 1rem;
+    --toast-width: min(
+      22.5rem,
+      calc(100vw - var(--viewport-offset-left) - var(--viewport-offset-right))
+    );
+    direction: ltr;
+  }
+  @media (min-width: 640px) {
+    :where([data-slot="toast-viewport"]) {
+      --toast-inset: 2rem;
+    }
+  }
   :where([data-slot="toast"]) {
     align-items: start;
     display: flex;
     gap: calc(var(--spacing) * 2);
+    inline-size: var(--toast-width);
+    min-inline-size: 0;
+    opacity: var(--opacity, 1);
+    transform: translate3d(var(--x, 0), var(--y, 0), 0);
+    z-index: var(--z-index);
+  }
+  :where([data-slot="toast"]:dir(rtl)) {
+    direction: rtl;
+  }
+  :where([data-slot="toast"][data-side="top"]) {
+    transform-origin: center top;
+  }
+  :where([data-slot="toast"][data-side="bottom"]) {
+    transform-origin: center bottom;
+  }
+  :where([data-slot="toast"][data-overlap][data-sibling]) {
+    block-size: var(--height);
+    scale: max(0, calc(1 - var(--index) * 0.05));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :where([data-slot="toast"]) {
+      transition:
+        transform 250ms,
+        opacity 250ms,
+        scale 250ms;
+    }
   }
   :where([data-slot="toast-title"]) {
     font-weight: 600;
