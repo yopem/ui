@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http"
 import type { Plugin } from "vite"
 
 import react from "@astrojs/react"
+import svelte from "@astrojs/svelte"
 import mdx from "@mdx-js/rollup"
 import babel from "@rolldown/plugin-babel"
 import stylexPostcss from "@stylexjs/postcss-plugin"
@@ -10,7 +11,7 @@ import { resolve } from "node:path"
 import remarkGfm from "remark-gfm"
 
 import { arkPreview } from "./ark-preview.ts"
-import { development } from "./env.ts"
+import { development } from "./src/env.ts"
 
 const root = resolve(import.meta.dirname, "../..")
 
@@ -114,7 +115,7 @@ export default defineConfig({
   server: { port: 3100 },
   devToolbar: { enabled: false },
   build: { assets: "assets", format: "file" },
-  integrations: [react({ compiler: true })],
+  integrations: [react({ compiler: true }), svelte()],
   vite: {
     server: { strictPort: true, watch: { ignored: ["**/.output/**"] } },
     css: { postcss: { plugins: [stylexPostcssPlugin] } },
