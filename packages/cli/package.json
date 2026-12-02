@@ -55,13 +55,13 @@
     "prepack": "bun run build"
   },
   "dependencies": {
-    "cross-spawn": "^7.0.6",
-    "semver": "^7.7.3",
+    "cross-spawn": "^8.0.0",
+    "semver": "^7.8.6",
     "typescript-api": "catalog:"
   },
   "devDependencies": {
     "@types/cross-spawn": "^6.0.6",
-    "@types/semver": "^7.7.1"
+    "@types/semver": "^7.8.0"
   },
   "engines": {
     "node": ">=22.20.0"
