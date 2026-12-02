@@ -6,6 +6,7 @@ import { Wrap } from "@registry/components/ui/wrap"
 import { blockItems } from "@registry/items/blocks"
 import { Box } from "@registry/providers/base-ui/components/ui/box"
 import { Heading } from "@registry/providers/base-ui/components/ui/heading"
+import { ScrollArea } from "@registry/providers/base-ui/components/ui/scroll-area"
 import {
   Tabs,
   TabsList,
@@ -104,12 +105,11 @@ const styles = stylex.create({
     paddingBlockEnd: `calc(${tokens["--spacing"]} * 5)`,
     borderBlockEnd: `1px solid ${tokens["--border"]}`,
   },
+  categoryScroll: { blockSize: "auto", minInlineSize: 0 },
   categoryList: {
+    inlineSize: "max-content",
     flexWrap: "nowrap",
-    overflowX: "auto",
-    minInlineSize: 0,
     justifyContent: "flex-start",
-    maxInlineSize: "100%",
   },
   categoryTab: { flexGrow: 0 },
   provider: {
@@ -162,19 +162,27 @@ function BlocksPage() {
             onValueChange={tabEvents.onValueChange}
           >
             <Wrap xstyle={styles.controls}>
-              <TabsList aria-label="Block type" xstyle={styles.categoryList}>
-                {filters.map((filter) => (
-                  <TabsTab
-                    key={filter}
-                    value={filter}
-                    xstyle={styles.categoryTab}
-                  >
-                    {filter === "blog-post"
-                      ? "Blog Post"
-                      : filter.charAt(0).toUpperCase() + filter.slice(1)}
-                  </TabsTab>
-                ))}
-              </TabsList>
+              <ScrollArea
+                aria-label="Block categories"
+                overscrollContain
+                scrollFade
+                scrollbarGutter
+                xstyle={styles.categoryScroll}
+              >
+                <TabsList aria-label="Block type" xstyle={styles.categoryList}>
+                  {filters.map((filter) => (
+                    <TabsTab
+                      key={filter}
+                      value={filter}
+                      xstyle={styles.categoryTab}
+                    >
+                      {filter === "blog-post"
+                        ? "Blog Post"
+                        : filter.charAt(0).toUpperCase() + filter.slice(1)}
+                    </TabsTab>
+                  ))}
+                </TabsList>
+              </ScrollArea>
               <Box
                 render={<nav aria-label="Block provider" />}
                 xstyle={styles.provider}
