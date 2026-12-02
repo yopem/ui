@@ -397,7 +397,7 @@
     [data-slot="card-title"],
     [data-slot="card-frame-title"],
     [data-slot="empty-title"],
-    [data-slot="frame-title"],
+    [data-slot="frame-panel-title"],
     [data-slot="alert-title"],
     [data-slot$="-dialog-title"],
     [data-slot="dialog-title"],

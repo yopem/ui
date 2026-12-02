@@ -1,13 +1,13 @@
 <script lang="ts">
   import type { SvelteHTMLElements } from "svelte/elements"
 
-  type Props = SvelteHTMLElements["h5"] & {
-    ref?: HTMLElementTagNameMap["h5"] | null
+  type Props = SvelteHTMLElements["div"] & {
+    ref?: HTMLElementTagNameMap["div"] | null
   }
 
   let { children, ref = $bindable(null), ...props }: Props = $props()
 </script>
 
-<h5 data-slot="alert-title" {...props} bind:this={ref}>
+<div data-slot="alert-title" {...props} bind:this={ref}>
   {@render children?.()}
-</h5>
+</div>
