@@ -51,6 +51,7 @@ export function SvelteComponentPage({
         <DocsDescription>{description}</DocsDescription>
         <DocsBody>
           <ProviderNavigation provider="ark-ui-svelte" name={name} />
+          <Heading>Live preview</Heading>
           <Box
             render={<section />}
             aria-label="Live preview"
