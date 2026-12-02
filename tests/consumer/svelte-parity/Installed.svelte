@@ -26,11 +26,13 @@
   import { CommandDialogPrimitive } from "@/components/ui/command"
   import { SidebarMobileContent } from "@/components/ui/sidebar"
 
-  const modules = import.meta.glob<Record<string, unknown>>(
+  const modules = import.meta.glob<object>(
     "@/components/ui/{autocomplete,avatar,card,checkbox,checkbox-group,combobox,command,field,fieldset,form,group,input,menu,meter,number-field,otp-field,pagination,popover,preview-card,progress,radio-group,select,separator,sidebar,slider,switch,textarea,toast,toggle,toggle-group,toolbar,tooltip}/index.ts",
     { eager: true },
   )
+
   const position: ToastPosition = "bottom-end"
+
   const typedProps = {
     center: { "aria-label": "Centered item" },
     box: { "aria-label": "Workspace" },
@@ -53,11 +55,17 @@
       Object.keys(module),
     ]),
   )
+
   let ready = $state(false)
+
   let query = $state("Cafe")
+
   const options = ["Café", "Cafeteria", "Tea"]
+
   const autocomplete = useAutocompleteFilter({ sensitivity: "base" })
+
   const combobox = useComboboxFilter({ sensitivity: "base" })
+
   onMount(() => {
     ready = true
   })
