@@ -1,9 +1,7 @@
 import { Pricing04 } from "@registry/components/blocks/pricing-04"
 
-import {
-  PricingPreviewNote,
-  previewStarterAndTeam,
-} from "./pricing/preview-data"
+import { previewStarterAndTeam } from "./pricing/preview-data"
+import { PricingPreviewNote } from "./pricing/preview-note"
 
 export function Preview() {
   return (

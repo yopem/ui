@@ -3,7 +3,8 @@ import {
   enterprisePlan,
 } from "@registry/components/blocks/pricing-05"
 
-import { PricingPreviewNote, withPreviewAction } from "./pricing/preview-data"
+import { withPreviewAction } from "./pricing/preview-data"
+import { PricingPreviewNote } from "./pricing/preview-note"
 
 const previewEnterprise = withPreviewAction(
   enterprisePlan,
