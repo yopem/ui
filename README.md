@@ -76,16 +76,19 @@ fragments. The CLI rejects redirects. See
 ## Ark UI Svelte
 
 `ark-ui-svelte` is the ID for native Svelte source. `ark-ui` remains the ID for
-Ark UI React. For a SvelteKit or Astro with Svelte project, check the published
-[documentation index](https://ui.yopem.com/llms.txt) for Ark UI Svelte setup. If
-the index has no Svelte section, do not use React setup as a substitute.
+Ark UI React. Read the
+[SvelteKit guide](https://ui.yopem.com/docs/ark-ui-svelte/sveltekit) or the
+[Astro with Svelte guide](https://ui.yopem.com/docs/ark-ui-svelte/astro). Use
+the [native catalog](https://ui.yopem.com/components/ark-ui-svelte) for blocks,
+components, and hooks.
 
 Use named exports from `components/ui/<name>/index.ts` in native Svelte source.
 Use the Svelte examples for part names, props, and events.
 
-In a fresh Astro project with React and Svelte installed, interactive init asks which UI framework to use.
-Choose React for Base UI or Svelte for Ark UI Svelte. An explicit provider skips this prompt.
-Use the saved `ui.json` provider for later add and update commands.
+In a fresh Astro project with React and Svelte installed, interactive init asks
+which UI framework to use. Choose React for Base UI or Svelte for Ark UI Svelte.
+An explicit provider skips this prompt. Use the saved `ui.json` provider for
+later add and update commands.
 
 For SvelteKit, run one command with your package manager:
 
@@ -96,8 +99,9 @@ pnpm dlx @yopem-ui/cli init --framework sveltekit --provider ark-ui-svelte
 yarn dlx @yopem-ui/cli init --framework sveltekit --provider ark-ui-svelte
 ```
 
-For Astro with Svelte, replace `sveltekit` with `astro`. Put interactive parts in one Svelte component.
-Apply `client:load` to that component in the Astro page. SvelteKit hydrates its page components without that directive.
+For Astro with Svelte, replace `sveltekit` with `astro`. Put interactive parts
+in one Svelte component. Apply `client:load` to that component in the Astro
+page. SvelteKit hydrates its page components without that directive.
 
 ## Install a block
 
