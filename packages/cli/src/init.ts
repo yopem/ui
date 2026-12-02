@@ -81,7 +81,7 @@ export interface InitOptions extends InstallOptions {
   guidance?: Guidance
 }
 
-function object(value: JsonValue | undefined): value is JsonObject {
+function object<Value>(value: Value | JsonObject): value is JsonObject {
   return isRecord(value)
 }
 
@@ -393,7 +393,7 @@ function migrateBabel(
   tokenPath = "src/styles/tokens.stylex.ts",
 ) {
   if (path === ".babelrc" || path === ".babelrc.json") {
-    const config: JsonValue = JSON.parse(content)
+    const config: unknown = JSON.parse(content)
 
     if (
       !object(config) ||
@@ -1484,7 +1484,7 @@ const lintRules = {
 }
 
 function lintConfig(content: string, uiPath: string, componentSource: string) {
-  const config: JsonValue = JSON.parse(content)
+  const config: unknown = JSON.parse(content)
 
   if (!object(config)) throw new Error("Invalid .oxlintrc.json")
   const plugins = config.jsPlugins ?? []
@@ -1660,7 +1660,7 @@ export async function initProject(
   }
 
   const packageText = await readFile(join(root, "package.json"), "utf8")
-  const manifest: JsonValue = JSON.parse(packageText)
+  const manifest: unknown = JSON.parse(packageText)
 
   if (
     !object(manifest) ||
@@ -1683,7 +1683,7 @@ export async function initProject(
     if (uiRoot === root)
       throw new Error("Shared UI package must differ from app")
 
-    const uiManifest: JsonValue = JSON.parse(
+    const uiManifest: unknown = JSON.parse(
       await readFile(join(uiRoot, "package.json"), "utf8"),
     )
 
@@ -1889,7 +1889,7 @@ export async function initProject(
     await plan(
       `${prefix}/package.json`,
       (content) => {
-        const value: JsonValue = JSON.parse(content)
+        const value: unknown = JSON.parse(content)
 
         if (
           !object(value) ||
@@ -2295,7 +2295,7 @@ export async function initProject(
     if (!(await existingFile(root, "package.json")))
       throw new Error("Missing package.json after installation")
     const packages = await readFile(join(root, "package.json"), "utf8")
-    const installed: JsonValue = JSON.parse(packages)
+    const installed: unknown = JSON.parse(packages)
 
     if (!object(installed))
       throw new Error("Invalid package.json after installation")
@@ -2329,9 +2329,9 @@ export async function initProject(
         if (!(await existingFile(root, path)))
           throw new Error("Missing UI package.json after installation")
         const current = await readFile(join(uiRoot, "package.json"), "utf8")
-        const before: JsonValue = JSON.parse(planned.before!)
-        const after: JsonValue = JSON.parse(planned.after)
-        const value: JsonValue = JSON.parse(current)
+        const before: unknown = JSON.parse(planned.before!)
+        const after: unknown = JSON.parse(planned.after)
+        const value: unknown = JSON.parse(current)
 
         if (
           !object(before) ||
@@ -2361,7 +2361,7 @@ export async function initProject(
       if (!(await existingFile(root, "package.json")))
         throw new Error("Missing package.json after installation")
       const before = await readFile(join(root, "package.json"), "utf8")
-      const latest: JsonValue = JSON.parse(before)
+      const latest: unknown = JSON.parse(before)
 
       if (!object(latest))
         throw new Error("Invalid package.json after installation")

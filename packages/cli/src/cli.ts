@@ -5,7 +5,7 @@ import { resolve } from "node:path"
 import { createInterface } from "node:readline"
 
 import type { InitOptions } from "./init.js"
-import type { InstallPaths, JsonValue } from "./install.js"
+import type { InstallPaths } from "./install.js"
 
 import { isGuidance } from "./guidance.js"
 import { initProject } from "./init.js"
@@ -148,7 +148,7 @@ export async function runCli(args: string[], options: InitOptions = {}) {
   if (command === "--version" || command === "-v") {
     if (rest.length) throw new Error(usage)
 
-    const manifest: JsonValue = JSON.parse(
+    const manifest: unknown = JSON.parse(
       await readFile(new URL("../package.json", import.meta.url), "utf8"),
     )
 

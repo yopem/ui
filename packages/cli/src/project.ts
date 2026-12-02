@@ -1,10 +1,11 @@
-import spawn from "cross-spawn"
+import { spawn } from "cross-spawn"
 import { readFile, realpath } from "node:fs/promises"
 import { dirname, join, matchesGlob, relative } from "node:path"
 import semver from "semver"
 
-import type { InstallOptions, JsonObject, JsonValue } from "./install.js"
+import type { InstallOptions, JsonObject } from "./install.js"
 
+import { packageManagerUserAgent } from "./env.js"
 import { existingFile, isRecord, isString, runBun } from "./install.js"
 
 type PackageManager = "bun" | "npm" | "pnpm" | "yarn"
@@ -23,7 +24,7 @@ export function isPackageName(value: unknown): value is string {
 export async function readPackage(root: string): Promise<JsonObject> {
   if (!(await existingFile(root, "package.json"))) return {}
 
-  const value: JsonValue = JSON.parse(
+  const value: unknown = JSON.parse(
     await readFile(join(root, "package.json"), "utf8"),
   )
 
@@ -201,7 +202,7 @@ export async function packageRunner(
     throw new Error("Package manager differs between target and workspace root")
   }
 
-  const agent = process.env.npm_config_user_agent?.split("/")[0]
+  const agent = packageManagerUserAgent()?.split("/")[0]
 
   const fallback =
     agent === "bun" || agent === "npm" || agent === "pnpm" || agent === "yarn"

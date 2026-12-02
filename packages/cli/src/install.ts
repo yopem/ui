@@ -1,4 +1,4 @@
-import spawn from "cross-spawn"
+import { spawn } from "cross-spawn"
 import { createHash } from "node:crypto"
 import {
   chmod,
@@ -363,7 +363,7 @@ async function registryItemJson(
     }
 
     try {
-      const value: JsonValue = await response.json()
+      const value: unknown = await response.json()
 
       return value
     } catch (cause) {
@@ -383,8 +383,8 @@ async function registryItemJson(
   }
 }
 
-export function isRecord(
-  value: JsonValue | Partial<InstallPaths> | undefined,
+export function isRecord<Value>(
+  value: Value | JsonObject,
 ): value is JsonObject {
   // oxlint-disable-next-line quality/no-runtime-typeof -- SAFETY: reject primitives before reading untrusted registry JSON.
   return typeof value === "object" && value !== null && !Array.isArray(value)
@@ -435,7 +435,7 @@ function validImportPrefix(value: unknown): value is string {
   return value === "@" || isPackageName(value)
 }
 
-function parseItem(value: JsonValue, name: string): RegistryItem {
+function parseItem<Value>(value: Value, name: string): RegistryItem {
   if (
     !isRecord(value) ||
     value.schemaVersion !== 1 ||
@@ -548,7 +548,7 @@ export async function existingFile(root: string, relative: string) {
 function readManifest(content: string | null): Manifest {
   if (content === null) return { version: 1, files: {} }
 
-  const value: JsonValue = JSON.parse(content)
+  const value: unknown = JSON.parse(content)
 
   if (
     !isRecord(value) ||
