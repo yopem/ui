@@ -7,6 +7,7 @@
   } from "@registry/providers/ark-ui-svelte/components/ui/codeblock"
 
   const source = 'const status = "ready"'
+
   let copied = $state(false)
 </script>
 

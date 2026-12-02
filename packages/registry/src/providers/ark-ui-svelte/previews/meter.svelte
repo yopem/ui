@@ -8,6 +8,7 @@
   } from "@registry/providers/ark-ui-svelte/components/ui/meter"
 
   const labelId = $props.id()
+
   const value = 64
 </script>
 

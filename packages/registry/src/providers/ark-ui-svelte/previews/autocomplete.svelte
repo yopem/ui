@@ -7,6 +7,7 @@
   } from "@registry/providers/ark-ui-svelte/components/ui/autocomplete"
   import { Combobox as ComboboxPrimitive } from "@ark-ui/svelte/combobox"
   import { createListCollection } from "@ark-ui/svelte/collection"
+
   const collection = createListCollection({ items: ["London", "Tokyo"] })
 </script>
 

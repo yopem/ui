@@ -10,6 +10,7 @@
     DialogDescription,
     DialogPortal,
   } from "@registry/providers/ark-ui-svelte/components/ui/dialog"
+
   let open = $state(false)
 </script>
 

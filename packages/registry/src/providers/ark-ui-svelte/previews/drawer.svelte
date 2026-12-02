@@ -10,6 +10,7 @@
     DrawerDescription,
     DrawerPortal,
   } from "@registry/providers/ark-ui-svelte/components/ui/drawer"
+
   let open = $state(false)
 </script>
 

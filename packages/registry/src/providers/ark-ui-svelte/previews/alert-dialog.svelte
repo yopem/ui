@@ -10,6 +10,7 @@
     AlertDialogClose,
     AlertDialogPortal,
   } from "@registry/providers/ark-ui-svelte/components/ui/alert-dialog"
+
   let open = $state(false)
 </script>
 
