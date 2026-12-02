@@ -3,9 +3,10 @@ name: yopem-ui-cli
 description: >-
   Install, add, and update Yopem UI source with @yopem-ui/cli using Bun, npm,
   pnpm, or Yarn 2 and later. Use when initializing StyleX in supported React
-  projects, selecting Base UI or Ark UI React, configuring shared UI workspaces,
-  selecting AGENTS.md or DESIGN.md guidance, previewing changes, resolving
-  registry or ui.json conflicts, or protecting local component edits.
+  projects, selecting Base UI, Ark UI React, or Ark UI Svelte, configuring
+  shared UI workspaces, selecting AGENTS.md or DESIGN.md guidance, previewing
+  changes, resolving registry or ui.json conflicts, or protecting local
+  component edits.
 ---
 
 # Yopem UI CLI
@@ -21,6 +22,17 @@ The CLI rejects provider changes while `ui.json` tracks installed files. Do not
 edit the manifest to bypass this check. For component examples, use the
 [Base UI catalog](https://ui.yopem.com/components.md) or the
 [Ark UI catalog](https://ui.yopem.com/components/ark-ui.md).
+
+## Native Ark UI Svelte
+
+`ark-ui-svelte` identifies the Svelte provider. Do not use `ark-ui` for Svelte.
+For SvelteKit and Astro with Svelte, follow the guide in the
+[documentation index](https://ui.yopem.com/llms.txt). If the index has no Svelte
+section, do not assume the CLI supports native Svelte installation.
+
+Inspect the installed component barrel. Use named exports from
+`components/ui/<name>/index.ts`. Do not assume React setup or installed paths
+apply to Svelte. The remaining setup instructions in this skill apply to React.
 
 ## Inspect before running commands
 
