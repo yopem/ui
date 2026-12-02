@@ -22,12 +22,12 @@ const items = [
   { label: "Torch", value: "torch" },
 ]
 
-function AutocompleteOptions() {
+export function AutocompleteOptions() {
   return (
     <AutocompletePopup>
       <AutocompleteEmpty>No equipment found.</AutocompleteEmpty>
       <AutocompleteList>
-        {(item) => (
+        {(item: (typeof items)[number]) => (
           <AutocompleteItem key={item.value} value={item}>
             {item.label}
           </AutocompleteItem>

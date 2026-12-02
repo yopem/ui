@@ -60,7 +60,7 @@ const kitOptions = [
   { label: "Trail mapping", value: "mapping" },
 ]
 
-function KitSelect() {
+export function KitSelect() {
   return (
     <Select defaultValue="birdwatching" items={kitOptions}>
       <SelectTrigger>
@@ -77,7 +77,7 @@ function KitSelect() {
   )
 }
 
-function ReservationForm() {
+export function ReservationForm() {
   return (
     <Form xstyle={styles.form}>
       <Field>

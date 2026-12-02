@@ -32,7 +32,7 @@ export function Preview() {
       <ComboboxPopup>
         <ComboboxEmpty>No equipment found.</ComboboxEmpty>
         <ComboboxList>
-          {(item) => (
+          {(item: (typeof items)[number]) => (
             <ComboboxItem key={item.value} value={item}>
               {item.label}
             </ComboboxItem>

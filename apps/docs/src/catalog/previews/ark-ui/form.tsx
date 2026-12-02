@@ -120,7 +120,7 @@ export function Preview() {
   )
 }
 
-function CheckboxForm() {
+export function CheckboxForm() {
   const compassId = useId()
   const [selection, setSelection] = useState("")
   const [compassIds] = useState(() => ({ hiddenInput: compassId }))

@@ -9,8 +9,8 @@ const composition = {
       'import { createListCollection } from "@ark-ui/react/select"\nimport { Flex }',
     ],
     [
-      "function KitSelect() {",
-      'const collection = createListCollection({ items: kitOptions })\n\nconst defaultEquipment = ["birdwatching"]\n\nfunction KitSelect() {',
+      "export function KitSelect() {",
+      'const collection = createListCollection({ items: kitOptions })\n\nconst defaultEquipment = ["birdwatching"]\n\nexport function KitSelect() {',
     ],
     [
       'defaultValue="birdwatching" items={kitOptions}',
